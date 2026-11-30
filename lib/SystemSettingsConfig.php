@@ -18,7 +18,6 @@ namespace OpenDxp;
 use Exception;
 use InvalidArgumentException;
 use OpenDxp\Cache\RuntimeCache;
-use OpenDxp\Config;
 use OpenDxp\Config\LocationAwareConfigRepository;
 use OpenDxp\Event\SystemEvents;
 use OpenDxp\Helper\SystemConfig;
