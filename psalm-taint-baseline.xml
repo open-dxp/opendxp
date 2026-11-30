@@ -1388,6 +1388,7 @@
     <TaintedUrlScheme>
       <code>$href</code>
       <code>$href</code>
+      <code>$href</code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Document/Editable/Pdf.php">
