@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.8
+- [BUGFIX] Copied objects and blocks from cache keep date range as CarbonPeriod
+
 ## 1.5.7
 - [BUGFIX] A kernel booted after another one in the same process reads its own system settings and languages. It read those of the first kernel before
 - [BUGFIX] Alt+R opens redirects. The SeoBundle registers the key binding. It failed with an error before
