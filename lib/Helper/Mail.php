@@ -18,10 +18,12 @@ namespace OpenDxp\Helper;
 
 use Exception;
 use Net_URL2;
+use OpenDxp;
 use OpenDxp\Mail as MailClient;
 use OpenDxp\Model;
 use OpenDxp\Tool;
 use Symfony\Component\Mime\Address;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
 /**
@@ -295,7 +297,7 @@ CSS;
                         $fileContent = file_get_contents($fileInfo['filePathNormalized']);
                     }
                 } elseif (str_starts_with($path, 'http')) {
-                    $fileContent = \OpenDxp\Tool::getHttpData($path);
+                    $fileContent = self::getRemoteStylesheet($path);
                     $fileInfo = [
                         'fileUrlNormalized' => $path,
                     ];
@@ -316,6 +318,17 @@ CSS;
         $cssToInlineStyles = new CssToInlineStyles();
 
         return $cssToInlineStyles->convert($string, $css);
+    }
+
+    private static function getRemoteStylesheet(string $url): string
+    {
+        $client = OpenDxp::getContainer()->get('opendxp.public_http_client');
+
+        try {
+            return $client->request('GET', $url, ['timeout' => 5])->getContent();
+        } catch (ExceptionInterface) {
+            return '';
+        }
     }
 
     /**
