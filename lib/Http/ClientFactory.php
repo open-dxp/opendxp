@@ -75,6 +75,12 @@ class ClientFactory
             $authorization = $settings['proxy_user'] . ':' . $settings['proxy_pass'] . '@';
         }
 
-        return $protocol . '://' . $authorization . ($settings['proxy_host'] ?? '') . ':' . ($settings['proxy_port'] ?? '');
+        return sprintf(
+            '%s://%s%s:%s',
+            $protocol,
+            $authorization,
+            $settings['proxy_host'] ?? '',
+            $settings['proxy_port'] ?? '',
+        );
     }
 }
