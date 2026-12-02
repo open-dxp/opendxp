@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\DataType;
 
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Exception;
 use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject\Data\BlockElement;
@@ -153,4 +155,10 @@ it('rejects a block item with an original index outside the saved block', functi
 
     expect(fn () => $block->getDataFromEditmode($submitted, $object))
         ->toThrow(Exception::class, 'item with orginal index 2 not found');
+});
+
+it('keeps a date range of a block a carbon period after the cache', function () {
+    $element = new BlockElement('period', 'dateRange', CarbonPeriod::create(Carbon::parse('2026-01-01'), Carbon::parse('2026-01-31')));
+
+    expect(unserialize(serialize($element))->getData())->toBeInstanceOf(CarbonPeriod::class);
 });
