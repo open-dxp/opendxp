@@ -90,6 +90,11 @@ services:
         class: \GuzzleHttp\Client
         factory: ['@OpenDxp\Http\ClientFactory', createClient]
 
+    opendxp.public_http_client:
+        public: true
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: ['@OpenDxp\Http\ClientFactory', createPublicNetworkClient]
+
     # DataObject Consent Service
     OpenDxp\DataObject\Consent\Service:
         public: true

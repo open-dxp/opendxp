@@ -21,6 +21,7 @@ use OpenDxp\Test\Factory\DocumentEmailFactory;
 use OpenDxp\Tests\Application\Brick\GreetingBrick;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Process\Process;
 
 function greetingMail(string $firstname): Mail
 {
@@ -88,4 +89,15 @@ it('logs the subject of a mail sent without rendering as it was sent', function 
     $mail->sendWithoutRendering(new Mailer(Transport::fromDsn('null://null')));
 
     expect($mail->getLastLogEntry()->getSubject())->toBe('Hi {{ 7*191 }}');
+});
+
+it('does not embed a stylesheet from a private network', function () {
+    $server = new Process([PHP_BINARY, '-S', '127.0.0.1:8099', '-t', dirname(fixture('Mail/mail.css'))]);
+    $server->start();
+    $server->waitUntil(fn (string $type, string $output): bool => str_contains($output, 'started'));
+
+    $mail = new Mail();
+    $mail->html('<link rel="stylesheet" href="http://127.0.0.1:8099/mail.css"><p>Hi</p>');
+
+    expect($mail->getBodyHtmlRendered())->not->toContain('color: red');
 });
