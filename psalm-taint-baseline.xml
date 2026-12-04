@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.26.0">
+<files psalm-version="7.27.0">
   <file src="bundles/CoreBundle/src/EventListener/Frontend/EditmodeListener.php">
     <TaintedFile>
       <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
@@ -184,7 +184,6 @@
   </file>
   <file src="lib/Config/LocationAwareConfigRepository.php">
     <TaintedFile>
-      <code>unlink($this-&gt;getVarConfigFile($key))</code>
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
@@ -1389,6 +1388,9 @@
       <code>'get' . ucfirst($this-&gt;getFieldname())</code>
       <code>'get' . ucfirst($this-&gt;getFieldname())</code>
     </TaintedCallable>
+    <TaintedTimingComparison>
+      <code>$newData != $oldData</code>
+    </TaintedTimingComparison>
   </file>
   <file src="models/DataObject/Classificationstore/CollectionConfig/Listing/Dao.php">
     <TaintedSql>
@@ -1728,6 +1730,12 @@
       <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
     </TaintedSql>
+    <TaintedTimingComparison>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertDataValue</code>
+      <code>$oldDataValue != $insertDataValue</code>
+    </TaintedTimingComparison>
   </file>
   <file src="models/DataObject/Concrete/Dao/InheritanceHelper.php">
     <TaintedSql>
@@ -2195,7 +2203,6 @@
       <code>$sql</code>
       <code>$sql</code>
       <code>$sql</code>
-      <code>$sql</code>
       <code>$viewQuery</code>
       <code>$viewQuery</code>
       <code>$viewQuery</code>
@@ -2320,7 +2327,6 @@
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
-      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
@@ -2333,11 +2339,16 @@
       <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
-      <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
     </TaintedSql>
+    <TaintedTimingComparison>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertDataValue</code>
+      <code>$oldDataValue != $insertDataValue</code>
+    </TaintedTimingComparison>
   </file>
   <file src="models/DataObject/Objectbrick.php">
     <TaintedCallable>
@@ -2497,6 +2508,12 @@
                 $dest, $classId, $src, $this-&gt;model-&gt;getType()
             )</code>
     </TaintedSql>
+    <TaintedTimingComparison>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertData</code>
+      <code>$oldDataValue != $insertDataValue</code>
+      <code>$oldDataValue != $insertDataValue</code>
+    </TaintedTimingComparison>
   </file>
   <file src="models/DataObject/Objectbrick/Definition.php">
     <TaintedFile>
