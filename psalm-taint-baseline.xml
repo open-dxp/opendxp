@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.22.1">
+<files psalm-version="7.26.0">
   <file src="bundles/CoreBundle/src/EventListener/Frontend/EditmodeListener.php">
     <TaintedFile>
       <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
       <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
+      <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
       <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
       <code>file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)</code>
     </TaintedSSRF>
@@ -18,11 +20,12 @@
       <code>'&lt;' . $canonical . '&gt;; rel="canonical"'</code>
       <code>'&lt;' . $canonical . '&gt;; rel="canonical"'</code>
       <code>'&lt;' . $canonical . '&gt;; rel="canonical"'</code>
-      <code>'&lt;' . $canonical . '&gt;; rel="canonical"'</code>
     </TaintedHeader>
   </file>
   <file src="bundles/CoreBundle/src/EventListener/Frontend/RoutingListener.php">
     <TaintedRedirect>
+      <code>$url</code>
+      <code>$url</code>
       <code>$url</code>
       <code>$url</code>
     </TaintedRedirect>
@@ -35,9 +38,23 @@
       <code>$sql</code>
     </TaintedSql>
   </file>
+  <file src="bundles/GlossaryBundle/src/Model/Glossary/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT * FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM glossary ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM glossary ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM glossary ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM glossary' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
   <file src="bundles/GlossaryBundle/src/Tool/Processor.php">
     <TaintedUrlScheme>
-      <code>$d['link']</code>
       <code>$d['link']</code>
       <code>$d['link']</code>
     </TaintedUrlScheme>
@@ -50,16 +67,30 @@
   <file src="bundles/SeoBundle/src/Controller/MiscController.php">
     <TaintedUnserialize>
       <code>unserialize($value)</code>
+      <code>unserialize($value)</code>
     </TaintedUnserialize>
   </file>
   <file src="bundles/SeoBundle/src/Controller/SiteDeclarationController.php">
     <TaintedHtml>
       <code>strtr($content, $values)</code>
       <code>strtr($content, $values)</code>
+      <code>strtr($content, $values)</code>
     </TaintedHtml>
+  </file>
+  <file src="bundles/SeoBundle/src/Model/Redirect/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT * FROM redirects' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM redirects' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM redirects' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM redirects' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
+    </TaintedSql>
   </file>
   <file src="bundles/SeoBundle/src/Redirect/RedirectHandler.php">
     <TaintedRedirect>
+      <code>$url</code>
       <code>$url</code>
       <code>$url</code>
     </TaintedRedirect>
@@ -72,11 +103,37 @@
   <file src="bundles/SimpleBackendSearchBundle/src/Model/Search/Backend/Data/Listing/Dao.php">
     <TaintedSql>
       <code>'SELECT * FROM search_backend_data' .  $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM search_backend_data' .  $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM search_backend_data' .  $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM search_backend_data' .  $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM search_backend_data' .  $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
+      <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
+      <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
+      <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
     </TaintedSql>
   </file>
+  <file src="bundles/UuidBundle/src/Model/Tool/UUID/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
+      <code>'SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
   <file src="bundles/WordExportBundle/src/Controller/TranslationController.php">
+    <TaintedCallable>
+      <code>'get' . ucfirst($definition-&gt;getName())</code>
+      <code>'get' . ucfirst($definition-&gt;getName())</code>
+      <code>'get' . ucfirst($definition-&gt;getName())</code>
+    </TaintedCallable>
     <TaintedSSRF>
       <code>file_get_contents($exportFile)</code>
       <code>fopen($exportFile, 'a+')</code>
@@ -84,7 +141,6 @@
   </file>
   <file src="bundles/XliffBundle/src/ExportDataExtractorService/DataExtractor/DataObjectDataExtractor.php">
     <TaintedCallable>
-      <code>$brickGetter</code>
       <code>$brickGetter</code>
     </TaintedCallable>
   </file>
@@ -131,7 +187,13 @@
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
       <code>unlink($this-&gt;getVarConfigFile($key))</code>
+      <code>unlink($this-&gt;getVarConfigFile($key))</code>
     </TaintedFile>
+  </file>
+  <file src="lib/DataObject/ClassBuilder/PHPObjectBrickContainerClassDumper.php">
+    <TaintedInclude>
+      <code>$file</code>
+    </TaintedInclude>
   </file>
   <file src="lib/Db/Helper.php">
     <TaintedSql>
@@ -143,27 +205,19 @@
     <TaintedShell>
       <code>$this-&gt;buildPageCountCommand()</code>
       <code>$this-&gt;buildPageCountCommand()</code>
-      <code>$this-&gt;buildPageCountCommand()</code>
     </TaintedShell>
   </file>
   <file src="lib/Document/Adapter/LibreOffice.php">
     <TaintedFile>
       <code>file_get_contents($tmpName)</code>
-      <code>file_get_contents($tmpName)</code>
-      <code>file_get_contents($tmpName)</code>
-      <code>unlink($tmpName)</code>
-      <code>unlink($tmpName)</code>
       <code>unlink($tmpName)</code>
     </TaintedFile>
     <TaintedSSRF>
-      <code>file_get_contents($tmpName)</code>
-      <code>file_get_contents($tmpName)</code>
       <code>file_get_contents($tmpName)</code>
     </TaintedSSRF>
   </file>
   <file src="lib/File.php">
     <TaintedFile>
-      <code>unlink($filePath)</code>
       <code>unlink($filePath)</code>
       <code>unlink($filePath)</code>
     </TaintedFile>
@@ -172,23 +226,16 @@
     <TaintedFile>
       <code>unlink($tmpFilePath)</code>
       <code>unlink($tmpFilePath)</code>
-      <code>unlink($tmpFilePath)</code>
     </TaintedFile>
   </file>
   <file src="lib/Helper/TemporaryFileHelperTrait.php">
     <TaintedFile>
       <code>fopen($stream, 'rb')</code>
-      <code>fopen($stream, 'rb')</code>
-      <code>fopen($stream, 'rb')</code>
-      <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($stream, 'rb')</code>
-      <code>fopen($stream, 'rb')</code>
-      <code>fopen($stream, 'rb')</code>
-      <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
     </TaintedSSRF>
@@ -198,20 +245,17 @@
       <code>$functionName</code>
       <code>$functionName</code>
       <code>$functionName</code>
+      <code>$functionName</code>
     </TaintedCallable>
     <TaintedFile>
       <code>$functionName($this-&gt;resource, $path, $quality)</code>
       <code>$functionName($this-&gt;resource, $path, $quality)</code>
-      <code>$functionName($this-&gt;resource, $path, $quality)</code>
-      <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
-      <code>file_get_contents($this-&gt;path)</code>
-      <code>getimagesize($this-&gt;path)</code>
       <code>getimagesize($this-&gt;path)</code>
       <code>getimagesize($this-&gt;path)</code>
     </TaintedSSRF>
@@ -220,34 +264,32 @@
     <TaintedFile>
       <code>fopen($this-&gt;imagePath, 'r')</code>
       <code>fopen($this-&gt;imagePath, 'r')</code>
-      <code>fopen($this-&gt;imagePath, 'r')</code>
-      <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($this-&gt;imagePath, 'r')</code>
       <code>fopen($this-&gt;imagePath, 'r')</code>
-      <code>fopen($this-&gt;imagePath, 'r')</code>
-      <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
     </TaintedSSRF>
+  </file>
+  <file src="lib/Image/HtmlToImage.php">
+    <TaintedFile>
+      <code>rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)</code>
+      <code>rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)</code>
+    </TaintedFile>
   </file>
   <file src="lib/Image/Optimizer.php">
     <TaintedFile>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
-      <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
       <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
-      <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
-      <code>unlink($tmpFile['path'])</code>
       <code>unlink($tmpFile['path'])</code>
       <code>unlink($tmpFile['path'])</code>
     </TaintedFile>
     <TaintedSSRF>
-      <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
     </TaintedSSRF>
@@ -260,6 +302,8 @@
   </file>
   <file src="lib/Localization/LocaleService.php">
     <TaintedInclude>
+      <code>$dataPath . $locale . '/country.php'</code>
+      <code>$dataPath . $locale . '/country.php'</code>
       <code>$dataPath . $locale . '/country.php'</code>
       <code>$dataPath . $locale . '/country.php'</code>
     </TaintedInclude>
@@ -312,10 +356,55 @@
       <code>$method</code>
       <code>$method</code>
       <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
     </TaintedCallable>
   </file>
   <file src="lib/Model/Dao/AbstractDao.php">
     <TaintedSql>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
@@ -334,6 +423,7 @@
     <TaintedUnserialize>
       <code>unserialize($data, $options)</code>
       <code>unserialize($data, $options)</code>
+      <code>unserialize($data, $options)</code>
     </TaintedUnserialize>
   </file>
   <file src="lib/Video/Adapter/Ffmpeg.php">
@@ -350,8 +440,6 @@
       <code>fopen($this-&gt;getConversionLogFile(), 'ab')</code>
       <code>unlink($this-&gt;getConversionLogFile())</code>
       <code>unlink($this-&gt;getDestinationFile())</code>
-      <code>unlink($this-&gt;getDestinationFile())</code>
-      <code>unlink($this-&gt;getDestinationFile())</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>copy(
@@ -365,15 +453,9 @@
   <file src="models/Asset.php">
     <TaintedFile>
       <code>fopen($tempFile, 'rb', false, File::getContext())</code>
-      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
-      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($tempFile, 'rb', false, File::getContext())</code>
-      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
-      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
-      <code>getimagesize($localFile)</code>
-      <code>getimagesize($localFile)</code>
       <code>getimagesize($localFile)</code>
       <code>getimagesize($localFile)</code>
       <code>getimagesize($localFile)</code>
@@ -384,10 +466,8 @@
     <TaintedFile>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
-      <code>file_get_contents($tempFile)</code>
     </TaintedFile>
     <TaintedSSRF>
-      <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
     </TaintedSSRF>
@@ -396,13 +476,10 @@
     <TaintedFile>
       <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
-      <code>file_get_contents($localFile)</code>
-      <code>imagejpeg($collage, $localFile, 60)</code>
       <code>imagejpeg($collage, $localFile, 60)</code>
       <code>imagejpeg($collage, $localFile, 60)</code>
     </TaintedFile>
     <TaintedSSRF>
-      <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
     </TaintedSSRF>
@@ -410,21 +487,13 @@
   <file src="models/Asset/Image.php">
     <TaintedFile>
       <code>exif_read_data($path)</code>
-      <code>exif_read_data($path)</code>
-      <code>exif_read_data($path)</code>
-      <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($path)</code>
-      <code>exif_read_data($path)</code>
-      <code>exif_read_data($path)</code>
       <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
-      <code>file_get_contents($tmpFile)</code>
-      <code>getimagesize($path)</code>
-      <code>getimagesize($path)</code>
       <code>getimagesize($path)</code>
     </TaintedSSRF>
   </file>
@@ -432,20 +501,15 @@
     <TaintedCallable>
       <code>[$image, $transformation['method']]</code>
       <code>[$image, $transformation['method']]</code>
+      <code>[$image, $transformation['method']]</code>
     </TaintedCallable>
     <TaintedFile>
       <code>exif_read_data($fileSystemPath)</code>
-      <code>exif_read_data($fileSystemPath)</code>
-      <code>exif_read_data($fileSystemPath)</code>
-      <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($fileSystemPath)</code>
-      <code>exif_read_data($fileSystemPath)</code>
-      <code>exif_read_data($fileSystemPath)</code>
-      <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
     </TaintedSSRF>
@@ -453,27 +517,16 @@
   <file src="models/Asset/MetaData/EmbeddedMetaDataTrait.php">
     <TaintedFile>
       <code>exif_read_data($filePath)</code>
-      <code>exif_read_data($filePath)</code>
-      <code>exif_read_data($filePath)</code>
-      <code>fopen($filePath, 'rb')</code>
-      <code>fopen($filePath, 'rb')</code>
       <code>fopen($filePath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($filePath)</code>
-      <code>exif_read_data($filePath)</code>
-      <code>exif_read_data($filePath)</code>
       <code>fopen($filePath, 'rb')</code>
-      <code>fopen($filePath, 'rb')</code>
-      <code>fopen($filePath, 'rb')</code>
-      <code>getimagesize($filePath, $info)</code>
-      <code>getimagesize($filePath, $info)</code>
       <code>getimagesize($filePath, $info)</code>
     </TaintedSSRF>
   </file>
   <file src="models/Asset/Service.php">
     <TaintedHeader>
-      <code>$headers</code>
       <code>$headers</code>
       <code>$headers</code>
     </TaintedHeader>
@@ -482,34 +535,44 @@
     <TaintedFile>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
-      <code>file_get_contents($tempFile)</code>
     </TaintedFile>
     <TaintedSSRF>
-      <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
     </TaintedSSRF>
   </file>
   <file src="models/Asset/Video/Thumbnail/Processor.php">
+    <TaintedCallable>
+      <code>[$converter, $transformation['method']]</code>
+      <code>[$converter, $transformation['method']]</code>
+      <code>[$converter, $transformation['method']]</code>
+    </TaintedCallable>
     <TaintedFile>
       <code>$streamFilesPath</code>
-      <code>$streamFilesPath</code>
-      <code>$streamFilesPath</code>
-      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
-      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
       <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
       <code>unlink($converter-&gt;getDestinationFile())</code>
-      <code>unlink($converter-&gt;getDestinationFile())</code>
-      <code>unlink($converter-&gt;getDestinationFile())</code>
-      <code>unlink($workerSourceFile)</code>
       <code>unlink($workerSourceFile)</code>
       <code>unlink($workerSourceFile)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
-      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
-      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
     </TaintedSSRF>
+  </file>
+  <file src="models/DataObject/AbstractObject.php">
+    <TaintedCallable>
+      <code>'get'.ucfirst($fieldName)</code>
+      <code>'get'.ucfirst($fieldName)</code>
+      <code>'get'.ucfirst($fieldName)</code>
+      <code>'set'.ucfirst($fieldName)</code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
+    </TaintedSql>
   </file>
   <file src="models/DataObject/ClassDefinition.php">
     <TaintedFile>
@@ -554,6 +617,16 @@
             $this-&gt;model-&gt;getName()
         )</code>
       <code>sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this-&gt;model-&gt;getName()
+        )</code>
+      <code>sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this-&gt;model-&gt;getName()
+        )</code>
+      <code>sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
 			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
 			  PRIMARY KEY  (`oo_id`),
@@ -570,6 +643,41 @@
 			) DEFAULT CHARSET=utf8mb4;",
             $objectDatastoreTable,
             self::getForeignKeyName($objectDatastoreTable, 'oo_id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTable,
+            self::getForeignKeyName($objectDatastoreTable, 'oo_id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this-&gt;model-&gt;getId(),
+            $this-&gt;model-&gt;getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this-&gt;model-&gt;getId(),
+            $this-&gt;model-&gt;getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
         )</code>
       <code>sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
@@ -661,30 +769,62 @@
             $objectDatastoreTableRelation,
             self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
         )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `id` BIGINT(20) NOT NULL PRIMARY KEY  AUTO_INCREMENT,
+              `src_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `dest_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `type` enum('object', 'asset','document') NOT NULL,
+              `fieldname` varchar(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              `ownertype` enum('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` varchar(70) NOT NULL DEFAULT '',
+              `position` varchar(70) NOT NULL DEFAULT '0',
+              INDEX `forward_lookup` (`src_id`, `ownertype`, `ownername`, `position`),
+              INDEX `reverse_lookup` (`dest_id`, `type`),
+              INDEX `fieldname` (`fieldname`),
+			  CONSTRAINT `%s` FOREIGN KEY (`src_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTableRelation,
+            self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
+        )</code>
+      <code>sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
+      <code>sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this-&gt;model-&gt;getId())</code>
+      <code>sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
       <code>sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
+      <code>sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this-&gt;model-&gt;getId())</code>
+      <code>sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)</code>
       <code>sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)</code>
       <code>sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)</code>
       <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this-&gt;model-&gt;getId())</code>
+      <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this-&gt;model-&gt;getId())</code>
+      <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this-&gt;model-&gt;getId())</code>
+      <code>sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this-&gt;model-&gt;getId())</code>
+      <code>sprintf('DROP VIEW IF EXISTS `object_%s`', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP VIEW IF EXISTS `object_%s`', $this-&gt;model-&gt;getId())</code>
       <code>sprintf('DROP VIEW IF EXISTS `object_%s`', $this-&gt;model-&gt;getId())</code>
     </TaintedSql>
@@ -694,6 +834,42 @@
       <code>$brickGetter</code>
       <code>$brickGetter</code>
       <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
@@ -710,6 +886,231 @@
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
@@ -728,51 +1129,234 @@
       <code>$method</code>
     </TaintedCallable>
   </file>
+  <file src="models/DataObject/ClassDefinition/Data/AdvancedManyToManyObjectRelation.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$setter</code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/AdvancedManyToManyRelation.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$setter</code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code>'SELECT '
+                    . $identifier . ' id, '
+                    . $typeCol . ' type' . $className
+                    . ' ,concat(' . $db-&gt;quoteIdentifier($pathCol) . ',' . $db-&gt;quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)'</code>
+      <code>'SELECT ' . $identifier . ' FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)'</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
+    </TaintedSql>
+  </file>
   <file src="models/DataObject/ClassDefinition/Data/Block.php">
+    <TaintedCallable>
+      <code>$blockGetter</code>
+      <code>$blockGetter</code>
+      <code>$brickGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$getter</code>
+      <code>$setter</code>
+    </TaintedCallable>
     <TaintedSql>
       <code>$query</code>
       <code>$query</code>
-      <code>$query</code>
-      <code>$query</code>
     </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Classificationstore.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>'get' . ucfirst($this-&gt;getName())</code>
+      <code>'set' . $this-&gt;getName()</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Consent.php">
+    <TaintedCallable>
+      <code>$getter</code>
+    </TaintedCallable>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/ExternalImage.php">
     <TaintedUrlScheme>
       <code>$data-&gt;getUrl()</code>
       <code>$data-&gt;getUrl()</code>
+      <code>$data-&gt;getUrl()</code>
     </TaintedUrlScheme>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Fieldcollections.php">
+    <TaintedCallable>
+      <code>$containerGetter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>'get' . $fd-&gt;getName()</code>
+      <code>'get' . $fd-&gt;getName()</code>
+      <code>'get' . $fd-&gt;getName()</code>
+    </TaintedCallable>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/Localizedfields.php">
     <TaintedCallable>
       <code>$brickContainerGetter</code>
       <code>$brickContainerGetter</code>
-      <code>$brickContainerGetter</code>
       <code>$brickGetter</code>
-      <code>$brickGetter</code>
-      <code>$brickGetter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>'get' . ucfirst($context['containerKey'])</code>
       <code>'get' . ucfirst($context['containerKey'])</code>
       <code>'get' . ucfirst($context['fieldname'])</code>
+      <code>'get' . ucfirst($context['fieldname'])</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
+      <code>'get' . ucfirst($fd-&gt;getName())</code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/Objectbricks.php">
     <TaintedCallable>
       <code>$classname</code>
       <code>$classname</code>
+      <code>$classname</code>
+      <code>$containerClass</code>
       <code>$containerClass</code>
       <code>$containerClass</code>
       <code>$getter</code>
       <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueGetter</code>
+      <code>$valueSetter</code>
+      <code>'get' . $fd-&gt;getName()</code>
+      <code>'get' . $fd-&gt;getName()</code>
+      <code>'get' . $fd-&gt;getName()</code>
+      <code>'get' . ucfirst($this-&gt;getName())</code>
+      <code>'get' . ucfirst($this-&gt;getName())</code>
+      <code>'get' . ucfirst($this-&gt;getName())</code>
+      <code>'get' . ucfirst($this-&gt;getName())</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Password.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$setter</code>
+      <code>$setter</code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/ReverseObjectRelation.php">
     <TaintedSql>
       <code>sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this-&gt;getOwnerClassId())</code>
-      <code>sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this-&gt;getOwnerClassId())</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/UrlSlug.php">
+    <TaintedCallable>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+    </TaintedCallable>
     <TaintedSql>
       <code>sprintf('DELETE FROM %s WHERE %s', Model\DataObject\Data\UrlSlug::TABLE_NAME, implode(' AND ', $conditionParts))</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Helper/ClassResolver.php">
+    <TaintedCallable>
+      <code>$class</code>
+      <code>$class</code>
+      <code>$class</code>
+      <code>$class</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Helper/Dao.php">
+    <TaintedSql>
+      <code>sprintf(
+                'ALTER TABLE %s ADD COLUMN %s %s%s %s;',
+                $this-&gt;db-&gt;quoteIdentifier($table),
+                $this-&gt;db-&gt;quoteIdentifier($colName),
+                $type,
+                $default,
+                $null
+            )</code>
+      <code>sprintf(
+                'ALTER TABLE %s CHANGE COLUMN %s %s %s%s %s;',
+                $this-&gt;db-&gt;quoteIdentifier($table),
+                $this-&gt;db-&gt;quoteIdentifier($existingColName),
+                $this-&gt;db-&gt;quoteIdentifier($colName),
+                $type,
+                $default,
+                $null
+            )</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/ClassDefinition/Layout.php">
@@ -781,9 +1365,55 @@
       <code>$method</code>
     </TaintedCallable>
   </file>
+  <file src="models/DataObject/ClassDefinition/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
   <file src="models/DataObject/ClassDefinition/Service.php">
     <TaintedSql>
       <code>sprintf('SHOW COLUMNS FROM %s', $tableName)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $tableName)</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>'get' . ucfirst($this-&gt;getFieldname())</code>
+      <code>'get' . ucfirst($this-&gt;getFieldname())</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Classificationstore/CollectionConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/CollectionGroupRelation/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this-&gt;getCondition()</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Classificationstore/Dao.php">
@@ -837,6 +1467,42 @@
       <code>sprintf(
             'CREATE TABLE IF NOT EXISTS `%s` (
             `id` INT(11) UNSIGNED NOT NULL,
+            `collectionId` BIGINT(20) NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `keyId` BIGINT(20) NOT NULL,
+            `value` LONGTEXT NULL,
+	        `value2` LONGTEXT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            `language` VARCHAR(10) NOT NULL,
+            `type` VARCHAR(50) NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`, `keyId`, `language`),
+            INDEX `keyId` (`keyId`),
+            INDEX `language` (`language`),
+            INDEX `groupKeys` (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`id`, `fieldname`, `groupId`) REFERENCES `%s` (`id`, `fieldname`, `groupId`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $dataTable,
+            self::getForeignKeyName($dataTable, 'id'),
+            self::getForeignKeyName($dataTable, 'id__fieldname__groupId'),
+            $groupsTable
+        )</code>
+      <code>sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`groupId`) REFERENCES `classificationstore_groups` (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $groupsTable,
+            self::getForeignKeyName($groupsTable, 'id'),
+            self::getForeignKeyName($groupsTable, 'groupId')
+        )</code>
+      <code>sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
             `groupId` INT(11) UNSIGNED NOT NULL,
             `fieldname` VARCHAR(70) NOT NULL,
             PRIMARY KEY (`id`, `fieldname`, `groupId`),
@@ -862,20 +1528,205 @@
         )</code>
       <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)</code>
       <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)</code>
+      <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)</code>
+      <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)</code>
       <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)</code>
       <code>sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)</code>
       <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)</code>
       <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)</code>
+      <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)</code>
+      <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)</code>
       <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)</code>
       <code>sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)</code>
     </TaintedSql>
   </file>
+  <file src="models/DataObject/Classificationstore/GroupConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/KeyConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/KeyGroupRelation/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
+      <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
+      <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/StoreConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
   <file src="models/DataObject/Concrete.php">
     <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
       <code>$method</code>
     </TaintedCallable>
     <TaintedSql>
       <code>sprintf('SELECT * FROM %s WHERE %s', $table, implode(' AND ', $conditionParts))</code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Concrete/Dao.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$method</code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code>sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this-&gt;model-&gt;getClassId()
+            )</code>
+      <code>sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this-&gt;model-&gt;getClassId()
+            )</code>
+      <code>sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this-&gt;model-&gt;getClassId()
+            )</code>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )</code>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )</code>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
+      <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Concrete/Dao/InheritanceHelper.php">
@@ -885,19 +1736,49 @@
       <code>$query</code>
       <code>$query</code>
       <code>$query</code>
+      <code>sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
+      <code>sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
+      <code>sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
+      <code>sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
+      <code>sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
+      <code>sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this-&gt;relationtable, $relationCondition
+                )</code>
       <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
-      <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
+      <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s FROM %s WHERE %s = ?', $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s FROM %s WHERE %s = ?', $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('SELECT %s FROM %s WHERE %s = ?', $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this-&gt;idField, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this-&gt;idField, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this-&gt;idField, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT * FROM %s WHERE %s = ?', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('SELECT * FROM %s WHERE %s = ?', $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('SELECT * FROM %s WHERE %s = ?', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('SELECT * FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('SELECT * FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('SELECT * FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;db-&gt;quoteIdentifier($this-&gt;idField))</code>
+      <code>sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;db-&gt;quoteIdentifier($this-&gt;idField))</code>
       <code>sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;db-&gt;quoteIdentifier($this-&gt;idField))</code>
       <code>sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;db-&gt;quoteIdentifier($this-&gt;idField))</code>
       <code>sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;db-&gt;quoteIdentifier($this-&gt;idField))</code>
@@ -1086,21 +1967,124 @@
             $table,
             self::getForeignKeyName($table, 'id')
         )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Data/ElementMetadata/Dao.php">
     <TaintedCallable>
       <code>$getter</code>
-      <code>$getter</code>
       <code>$setter</code>
     </TaintedCallable>
+    <TaintedSql>
+      <code>sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )</code>
+      <code>sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )</code>
+      <code>sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )</code>
+    </TaintedSql>
   </file>
   <file src="models/DataObject/Data/Link.php">
     <TaintedCallable>
       <code>$method</code>
+      <code>$method</code>
     </TaintedCallable>
     <TaintedUrlScheme>
-      <code>htmlspecialchars($href)</code>
       <code>htmlspecialchars($href)</code>
       <code>htmlspecialchars($href)</code>
     </TaintedUrlScheme>
@@ -1108,20 +2092,50 @@
   <file src="models/DataObject/Data/ObjectMetadata/Dao.php">
     <TaintedCallable>
       <code>$getter</code>
-      <code>$getter</code>
       <code>$setter</code>
     </TaintedCallable>
+    <TaintedSql>
+      <code>$query</code>
+      <code>$query</code>
+      <code>$query</code>
+    </TaintedSql>
   </file>
   <file src="models/DataObject/Data/UrlSlug.php">
     <TaintedCallable>
       <code>$getter</code>
       <code>$getter</code>
+      <code>$getter</code>
     </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection.php">
+    <TaintedCallable>
+      <code>$fieldGetter</code>
+      <code>$fieldGetter</code>
+      <code>$fieldGetter</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Dao.php">
+    <TaintedSql>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
+    </TaintedSql>
   </file>
   <file src="models/DataObject/Fieldcollection/Data/AbstractData.php">
     <TaintedCallable>
       <code>'set'.ucfirst($fieldName)</code>
-      <code>'set'.ucfirst($fieldName)</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Data/Dao.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/Fieldcollection/Definition.php">
@@ -1171,6 +2185,8 @@
   <file src="models/DataObject/Localizedfield.php">
     <TaintedCallable>
       <code>$brickContainerGetter</code>
+      <code>$brickContainerGetter</code>
+      <code>$brickGetter</code>
       <code>$brickGetter</code>
     </TaintedCallable>
   </file>
@@ -1178,8 +2194,23 @@
     <TaintedSql>
       <code>$sql</code>
       <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
       <code>$viewQuery</code>
       <code>$viewQuery</code>
+      <code>$viewQuery</code>
+      <code>$viewQuery</code>
+      <code>sprintf(
+                    "CREATE TABLE IF NOT EXISTS `%s` (
+                      `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+                      `language` varchar(10) NOT NULL DEFAULT '',
+                      PRIMARY KEY (`ooo_id`,`language`),
+                      INDEX `language` (`language`),
+                      CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+                    ) DEFAULT CHARSET=utf8mb4;",
+                    $queryTable,
+                    self::getForeignKeyName($queryTable, 'ooo_id')
+                )</code>
       <code>sprintf(
                     "CREATE TABLE IF NOT EXISTS `%s` (
                       `ooo_id` int(11) UNSIGNED NOT NULL default '0',
@@ -1235,6 +2266,21 @@
       <code>sprintf(
                 "CREATE TABLE IF NOT EXISTS `%s` (
               `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `index` INT(11) NOT NULL DEFAULT '0',
+              `fieldname` VARCHAR(190) NOT NULL DEFAULT '',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`, `language`, `index`, `fieldname`),
+              INDEX `index` (`index`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )</code>
+      <code>sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
               `language` varchar(10) NOT NULL DEFAULT '',
               PRIMARY KEY (`ooo_id`,`language`),
               INDEX `language` (`language`),
@@ -1254,30 +2300,207 @@
                 $table,
                 self::getForeignKeyName($table, 'ooo_id')
             )</code>
+      <code>sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`,`language`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
+      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
+      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
+      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
+      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this-&gt;getTableName())</code>
+      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this-&gt;getTableName())</code>
       <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this-&gt;getTableName())</code>
+      <code>sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this-&gt;getTableName())</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
+      <code>sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)</code>
+      <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
+      <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
       <code>sprintf('SHOW COLUMNS FROM `%s`', $tablename)</code>
     </TaintedSql>
   </file>
+  <file src="models/DataObject/Objectbrick.php">
+    <TaintedCallable>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$fieldGetter</code>
+      <code>$fieldGetter</code>
+      <code>$fieldGetter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>'get'.ucfirst($fieldName)</code>
+      <code>'get'.ucfirst($fieldName)</code>
+      <code>'get'.ucfirst($fieldName)</code>
+    </TaintedCallable>
+  </file>
   <file src="models/DataObject/Objectbrick/Dao.php">
     <TaintedCallable>
       <code>$brickClass</code>
-      <code>$brickClass</code>
-      <code>$setter</code>
       <code>$setter</code>
     </TaintedCallable>
   </file>
+  <file src="models/DataObject/Objectbrick/Data/AbstractData.php">
+    <TaintedCallable>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>'set'.ucfirst($fieldName)</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Objectbrick/Data/Dao.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$method</code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this-&gt;model-&gt;getType()
+            )</code>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this-&gt;model-&gt;getType()
+            )</code>
+      <code>sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this-&gt;model-&gt;getType()
+            )</code>
+    </TaintedSql>
+  </file>
   <file src="models/DataObject/Objectbrick/Definition.php">
     <TaintedFile>
+      <code>unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'))</code>
       <code>unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'))</code>
       <code>unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'))</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
@@ -1348,19 +2571,52 @@
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
     </TaintedSql>
   </file>
+  <file src="models/DataObject/QuantityValue/Unit/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
   <file src="models/DataObject/SelectOptions/Config/Dao.php">
     <TaintedFile>
       <code>unlink($this-&gt;model-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;model-&gt;getPhpClassFile())</code>
     </TaintedFile>
   </file>
+  <file src="models/DataObject/Service.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$listName</code>
+      <code>$listName</code>
+      <code>$listName</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
+      <code>'get' . ucfirst($key)</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Document/Dao.php">
+    <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+    </TaintedCallable>
+  </file>
   <file src="models/Document/Editable.php">
     <TaintedHtml>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
@@ -1377,11 +2633,6 @@
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
-      <code>echo $value . "\n";</code>
     </TaintedTextWithQuotes>
   </file>
   <file src="models/Document/Editable/Link.php">
@@ -1389,10 +2640,13 @@
       <code>$href</code>
       <code>$href</code>
       <code>$href</code>
+      <code>$href</code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Document/Editable/Pdf.php">
     <TaintedUrlScheme>
+      <code>$pdfPath</code>
+      <code>$pdfPath</code>
       <code>$pdfPath</code>
     </TaintedUrlScheme>
   </file>
@@ -1402,22 +2656,292 @@
       <code>$link</code>
     </TaintedUrlScheme>
   </file>
+  <file src="models/Element/Dao.php">
+    <TaintedSql>
+      <code>$highestWorkspaceQuery</code>
+      <code>$highestWorkspaceQuery</code>
+      <code>$highestWorkspaceQuery</code>
+      <code>$roleWorkspaceSql</code>
+      <code>$roleWorkspaceSql</code>
+      <code>$roleWorkspaceSql</code>
+    </TaintedSql>
+  </file>
   <file src="models/Element/Data/MarkerHotspotItem.php">
     <TaintedCallable>
       <code>$setter</code>
       <code>$setter</code>
+      <code>$setter</code>
+      <code>$setter</code>
     </TaintedCallable>
+  </file>
+  <file src="models/Element/Note/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Recyclebin/Item/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM recyclebin' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM recyclebin' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM recyclebin' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM recyclebin' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Service.php">
+    <TaintedSql>
+      <code>sprintf('SELECT id FROM %ss WHERE published = 1 AND id IN (?)', $elementType)</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Tag/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/WorkflowState/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
+      <code>'SELECT cid, ctype, workflow FROM element_workflow_state' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT cid, ctype, workflow FROM element_workflow_state' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT cid, ctype, workflow FROM element_workflow_state' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT cid, ctype, workflow FROM element_workflow_state' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Notification/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Schedule/Task/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM schedule_tasks' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM schedule_tasks' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM schedule_tasks' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM schedule_tasks' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Site/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Tool/Email/Blocklist/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
+      <code>'SELECT address FROM email_blocklist' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT address FROM email_blocklist' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT address FROM email_blocklist' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT address FROM email_blocklist' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Tool/Email/Log/Dao.php">
+    <TaintedCallable>
+      <code>$getter</code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Tool/Email/Log/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT * FROM email_log ' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM email_log ' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM email_log ' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM email_log ' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Translation/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )</code>
+      <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Translation/Listing/Dao.php">
+    <TaintedSql>
+      <code>sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )</code>
+      <code>sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )</code>
+      <code>sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )</code>
+      <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
+      <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
+    </TaintedSql>
   </file>
   <file src="models/User.php">
     <TaintedFile>
-      <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
-      <code>file_get_contents($targetFile)</code>
     </TaintedSSRF>
+  </file>
+  <file src="models/User/Listing/AbstractListing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM users ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM users ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM users ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id,type FROM users' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/User/Permission/Definition/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT * FROM users_permission_definitions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM users_permission_definitions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM users_permission_definitions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT * FROM users_permission_definitions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/Version/Listing/Dao.php">
+    <TaintedSql>
+      <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
+      <code>'SELECT id FROM versions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM versions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM versions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+      <code>'SELECT id FROM versions' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
+    </TaintedSql>
+  </file>
+  <file src="models/WebsiteSetting/Listing/Dao.php">
+    <TaintedSql>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>$sql</code>
+      <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
+      <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
+    </TaintedSql>
   </file>
 </files>
