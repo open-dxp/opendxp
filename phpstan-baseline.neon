@@ -337,12 +337,6 @@ parameters:
 			path: lib/Image/Adapter.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: lib/Image/Adapter/Imagick.php
-
-		-
 			message: '#^PHPDoc tag @var with type object is not subtype of native type Gotenberg\\Modules\\Chromium\.$#'
 			identifier: varTag.nativeType
 			count: 2
@@ -509,18 +503,6 @@ parameters:
 			identifier: ergebnis.declareStrictTypes
 			count: 1
 			path: models/Asset/Listing/Dao.php
-
-		-
-			message: '#^Call to function array_key_exists\(\) with 2 and array\{non\-falsy\-string, non\-empty\-string, string, string, non\-falsy\-string\} will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: models/Asset/Service.php
-
-		-
-			message: '#^Offset 1 on array\{non\-falsy\-string, non\-empty\-string, string, string, non\-falsy\-string\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: models/Asset/Service.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'

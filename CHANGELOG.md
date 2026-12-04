@@ -4,6 +4,7 @@
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-060] Mails fetch remote stylesheets from public hosts only
   1. Only if your project sends mails through a proxy with a private address and links remote stylesheets in them: load these stylesheets from a local path.
 - [BUGFIX] Copied objects and blocks from cache keep date range as CarbonPeriod
+- [BUGFIX] Numeric and quantity value fields reject decimal scale larger than precision with their own message. They named the range of the scale before
 
 ## 1.5.7
 - [BUGFIX] A kernel booted after another one in the same process reads its own system settings and languages. It read those of the first kernel before

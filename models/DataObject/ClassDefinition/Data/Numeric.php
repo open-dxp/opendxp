@@ -259,7 +259,7 @@ class Numeric extends Data implements ResourcePersistenceAwareInterface, QueryRe
             throw new InvalidArgumentException('Decimal precision must be a value between 1 and 65');
         }
 
-        if ($scale < 0 || $scale > 30 || $scale > $precision) {
+        if ($scale < 0 || $scale > 30) {
             throw new InvalidArgumentException('Decimal scale must be a value between 0 and 30');
         }
 
