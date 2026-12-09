@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0
+- [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
+
 ## 1.5.8
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-060] Mails fetch remote stylesheets from public hosts only
   1. Only if your project sends mails through a proxy with a private address and links remote stylesheets in them: load these stylesheets from a local path.

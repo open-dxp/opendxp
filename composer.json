@@ -211,6 +211,13 @@
     "extra": {
         "branch-alias": {
             "dev-1.x": "1.5.x-dev"
+        },
+        "opendxp": {
+            "database": {
+                "mariadb": "10.11",
+                "mysql": "8.0",
+                "percona-server": "8.0"
+            }
         }
     },
     "config": {
