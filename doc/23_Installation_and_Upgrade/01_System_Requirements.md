@@ -45,9 +45,9 @@ Both **mod_php** and **FCGI (FPM)** are supported.
 - [mysqli](https://php.net/mysqli) (PDO although is still required for parameter mappings)
   
 ### Database Server
-- MariaDB >= 10.3
+- MariaDB >= 10.11
 - MySQL >= 8.0
-- Percona Server (supported versions see MySQL)
+- Percona Server >= 8.0
 - [AWS Aurora](https://aws.amazon.com/de/about-aws/whats-new/2021/11/amazon-aurora-mysql-8-0/) (supported versions see MySQL)
 
 #### Features
