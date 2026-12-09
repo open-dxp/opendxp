@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0
+- [ENHANCEMENT] Support PHP 8.6
+
 ## 1.5.8
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-060] Mails fetch remote stylesheets from public hosts only
   1. Only if your project sends mails through a proxy with a private address and links remote stylesheets in them: load these stylesheets from a local path.
