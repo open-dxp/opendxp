@@ -20,8 +20,8 @@ use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Workflows;
 use OpenDxp\TestFoundation\Container;
-use OpenDxp\Workflow\Manager;
 use OpenDxp\Tests\Application\Workflow\Ticket;
+use OpenDxp\Workflow\Manager;
 
 it('applies a transition of a Symfony workflow', function () {
     $ticket = new Ticket();
