@@ -283,13 +283,13 @@ final class Router implements RouterInterface, RequestMatcherInterface, Versatil
     protected function getSupportedNames(): array
     {
         if (null === $this->supportedNames) {
-            $this->supportedNames = [];
+            $supportedNames = [];
 
             foreach ($this->getStaticRoutes() as $route) {
-                $this->supportedNames[] = $route->getName();
+                $supportedNames[] = $route->getName();
             }
 
-            $this->supportedNames = array_unique($this->supportedNames);
+            $this->supportedNames = array_unique($supportedNames);
         }
 
         return $this->supportedNames;

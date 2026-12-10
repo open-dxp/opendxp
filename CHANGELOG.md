@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] Static route links work while the router loads its routes. They failed with "Not supported name" for the rest of the process before
 - [BUGFIX] A moved element keeps its own properties over inherited ones of the same name, and a moved document no longer rewrites the properties of assets and objects under the same path. Pages below a moved site root find their site without a cache clear
 - [BUGFIX] Moving an element changes only the path prefix of its children
 - [BUGFIX] Changes saved to a video during conversion are no longer lost
