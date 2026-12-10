@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.6.0
+- [BUGFIX] A workflow without `label` and a transition without `options` work. They failed with an error before
 - [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
 
 ## 1.5.8

@@ -1584,6 +1584,7 @@ final class Configuration implements ConfigurationInterface
                                                 ->end()
                                             ->end()
                                             ->arrayNode('options')
+                                                ->addDefaultsIfNotSet()
                                                 ->children()
                                                     ->scalarNode('label')->info('Nice name for the OpenDxp backend.')->end()
                                                     ->arrayNode('notes')

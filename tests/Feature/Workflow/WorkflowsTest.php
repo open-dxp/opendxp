@@ -20,6 +20,7 @@ use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Workflows;
 use OpenDxp\TestFoundation\Container;
+use OpenDxp\Workflow\Manager;
 use OpenDxp\Tests\Application\Workflow\Ticket;
 
 it('applies a transition of a Symfony workflow', function () {
@@ -45,4 +46,12 @@ it('tells that a transition cannot apply in the current place', function () {
     $canPublish = Container::get(Workflows::class)->can($page, 'test_review', 'publish');
 
     expect($canPublish)->toBeFalse();
+});
+
+it('applies a workflow without label whose transition has no options', function () {
+    $page = DocumentPageFactory::createOne();
+
+    Container::get(Workflows::class)->apply($page, 'test_plain', 'finish');
+
+    expect(Container::get(Manager::class)->getWorkflowConfig('test_plain')->getLabel())->toBe('test_plain');
 });

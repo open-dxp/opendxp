@@ -47,3 +47,17 @@ opendxp:
                     options:
                         label: Publish
                         changePublishedState: no_change
+        test_plain:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Page
+            initial_markings: [open]
+            places:
+                open:
+                    label: Open
+                done:
+                    label: Done
+            transitions:
+                finish:
+                    from: [open]
+                    to: [done]
