@@ -19,6 +19,7 @@ namespace OpenDxp\Tests\Feature\ClassDefinition;
 use OpenDxp\Model\DataObject\ClassDefinition\Layout\Text;
 use OpenDxp\Model\DataObject\Concrete;
 use OpenDxp\Test\Elements;
+use OpenDxp\Tests\Application\Service\RenderingDataRenderer;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
 
 function renderedLayoutText(string $html, Concrete $object): string
@@ -57,4 +58,13 @@ it('refuses a tag the sandbox policy does not allow', function () {
     $html = renderedLayoutText('{% for i in [1] %}{{ i }}{% endfor %}', $this->object);
 
     expect($html)->toContain('Failed rendering the template');
+});
+
+it('shows the text of its rendering class as it is', function () {
+    $text = new Text();
+    $text->setRenderingClass('@' . RenderingDataRenderer::class);
+    $text->setRenderingData('Key: {{ object.key }}');
+    $text->enrichLayoutDefinition($this->object);
+
+    expect($text->getHtml())->toBe('Key: {{ object.key }}');
 });

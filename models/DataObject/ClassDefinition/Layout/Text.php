@@ -111,8 +111,9 @@ class Text extends Model\DataObject\ClassDefinition\Layout implements Model\Data
         $context['layout'] = $this;
 
         if ($renderer instanceof DynamicTextLabelInterface) {
-            $result = $renderer->renderLayoutText($this->renderingData, $object, $context);
-            $this->html = $result;
+            $this->html = $renderer->renderLayoutText($this->renderingData, $object, $context);
+
+            return $this;
         }
 
         /** @var Sandbox $sandbox */
