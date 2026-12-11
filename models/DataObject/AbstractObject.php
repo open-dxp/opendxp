@@ -567,6 +567,7 @@ abstract class AbstractObject extends Model\Element\AbstractElement
                     if ($oldPath && $oldPath != $this->getRealFullPath()) {
                         $differentOldPath = $oldPath;
                         $this->getDao()->updateWorkspaces();
+                        $this->getDao()->updatePropertyPaths();
                         $updatedChildren = $this->getDao()->updateChildPaths($oldPath);
                     }
 

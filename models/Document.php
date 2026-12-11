@@ -320,6 +320,7 @@ class Document extends Element\AbstractElement
                     if ($oldPath && $oldPath !== $newPath = $this->getRealFullPath()) {
                         $differentOldPath = $oldPath;
                         $this->getDao()->updateWorkspaces();
+                        $this->getDao()->updatePropertyPaths();
                         $updatedChildren = array_map(
                             static function (array $doc) use ($oldPath, $newPath): array {
                                 $doc['oldPath'] = substr_replace($doc['path'], $oldPath, 0, strlen($newPath));
@@ -366,6 +367,12 @@ class Document extends Element\AbstractElement
                     RuntimeCache::set(self::getPathCacheKey($updatedDocument['oldPath']), null);
                 }
             }
+
+            if ($differentOldPath) {
+                // The site of a document is found by the paths of the site roots, which are cached with this tag.
+                $additionalTags[] = 'site';
+            }
+
             $this->clearDependentCache($additionalTags);
 
             if ($differentOldPath) {

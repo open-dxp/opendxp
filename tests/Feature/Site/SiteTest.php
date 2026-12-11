@@ -16,7 +16,10 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Site;
 
+use OpenDxp\Cache;
 use OpenDxp\Model\Site;
+use OpenDxp\Test\Factory\DocumentFolderFactory;
+use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Factory\SiteFactory;
 
 it('keeps its custom settings', function () {
@@ -101,4 +104,15 @@ it('lists its domains without the empty entries', function () {
         'alias.example.com',
         'other.example.com',
     ]);
+});
+
+it('is looked up again after a document moved', function () {
+    useApplicationCache();
+    $document = DocumentPageFactory::createOne();
+    Cache::save('cached for the sites', 'earlier-request', ['site'], force: true);
+    $document->setParentId(DocumentFolderFactory::createOne()->getId());
+
+    $document->save();
+
+    expect(Cache::load('earlier-request'))->toBeFalse();
 });

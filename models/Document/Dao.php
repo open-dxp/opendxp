@@ -207,6 +207,16 @@ class Dao extends Model\Element\Dao
         ]);
     }
 
+    public function updatePropertyPaths(): void
+    {
+        $this->db->update('properties', [
+            'cpath' => $this->model->getRealFullPath(),
+        ], [
+            'cid' => $this->model->getId(),
+            'ctype' => 'document',
+        ]);
+    }
+
     /**
      * Updates children path in order to the old document path specified in the $oldPath parameter.
      *
@@ -242,8 +252,8 @@ class Dao extends Model\Element\Dao
 
         //update documents child properties paths
         $this->db->executeStatement(
-            'UPDATE properties SET cpath = REPLACE(cpath, ?, ?) WHERE cpath LIKE ?',
-            [$oldPath . '/', $newPath . '/', Helper::escapeLike($oldPath) . '/%']
+            'UPDATE properties SET cpath = REPLACE(cpath, ?, ?) WHERE ctype = ? AND cpath LIKE ?',
+            [$oldPath . '/', $newPath . '/', 'document', Helper::escapeLike($oldPath) . '/%']
         );
 
         return $documents;
