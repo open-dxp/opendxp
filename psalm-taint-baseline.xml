@@ -57,6 +57,7 @@
     <TaintedUrlScheme>
       <code>$d['link']</code>
       <code>$d['link']</code>
+      <code>$d['link']</code>
     </TaintedUrlScheme>
   </file>
   <file src="bundles/InstallBundle/src/Installer.php">
@@ -66,6 +67,7 @@
   </file>
   <file src="bundles/SeoBundle/src/Controller/MiscController.php">
     <TaintedUnserialize>
+      <code>unserialize($value)</code>
       <code>unserialize($value)</code>
       <code>unserialize($value)</code>
     </TaintedUnserialize>
@@ -142,6 +144,7 @@
   <file src="bundles/XliffBundle/src/ExportDataExtractorService/DataExtractor/DataObjectDataExtractor.php">
     <TaintedCallable>
       <code>$brickGetter</code>
+      <code>$brickGetter</code>
     </TaintedCallable>
   </file>
   <file src="bundles/XliffBundle/src/ExportService/Exporter/Xliff12Exporter.php">
@@ -198,10 +201,12 @@
     <TaintedSql>
       <code>$sql</code>
       <code>$sql</code>
+      <code>$sql</code>
     </TaintedSql>
   </file>
   <file src="lib/Document/Adapter/Ghostscript.php">
     <TaintedShell>
+      <code>$this-&gt;buildPageCountCommand()</code>
       <code>$this-&gt;buildPageCountCommand()</code>
       <code>$this-&gt;buildPageCountCommand()</code>
     </TaintedShell>
@@ -209,14 +214,18 @@
   <file src="lib/Document/Adapter/LibreOffice.php">
     <TaintedFile>
       <code>file_get_contents($tmpName)</code>
+      <code>file_get_contents($tmpName)</code>
+      <code>unlink($tmpName)</code>
       <code>unlink($tmpName)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents($tmpName)</code>
       <code>file_get_contents($tmpName)</code>
     </TaintedSSRF>
   </file>
   <file src="lib/File.php">
     <TaintedFile>
+      <code>unlink($filePath)</code>
       <code>unlink($filePath)</code>
       <code>unlink($filePath)</code>
     </TaintedFile>
@@ -225,16 +234,23 @@
     <TaintedFile>
       <code>unlink($tmpFilePath)</code>
       <code>unlink($tmpFilePath)</code>
+      <code>unlink($tmpFilePath)</code>
     </TaintedFile>
   </file>
   <file src="lib/Helper/TemporaryFileHelperTrait.php">
     <TaintedFile>
       <code>fopen($stream, 'rb')</code>
+      <code>fopen($stream, 'rb')</code>
+      <code>fopen($stream, 'rb')</code>
+      <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($stream, 'rb')</code>
+      <code>fopen($stream, 'rb')</code>
+      <code>fopen($stream, 'rb')</code>
+      <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
       <code>fopen($tmpFilePath, 'wb', false, File::getContext())</code>
     </TaintedSSRF>
@@ -249,12 +265,16 @@
     <TaintedFile>
       <code>$functionName($this-&gt;resource, $path, $quality)</code>
       <code>$functionName($this-&gt;resource, $path, $quality)</code>
+      <code>$functionName($this-&gt;resource, $path, $quality)</code>
+      <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>file_get_contents($this-&gt;path)</code>
       <code>file_get_contents($this-&gt;path)</code>
+      <code>file_get_contents($this-&gt;path)</code>
+      <code>getimagesize($this-&gt;path)</code>
       <code>getimagesize($this-&gt;path)</code>
       <code>getimagesize($this-&gt;path)</code>
     </TaintedSSRF>
@@ -263,12 +283,16 @@
     <TaintedFile>
       <code>fopen($this-&gt;imagePath, 'r')</code>
       <code>fopen($this-&gt;imagePath, 'r')</code>
+      <code>fopen($this-&gt;imagePath, 'r')</code>
+      <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>fopen($this-&gt;imagePath, 'r')</code>
       <code>fopen($this-&gt;imagePath, 'r')</code>
+      <code>fopen($this-&gt;imagePath, 'r')</code>
+      <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
       <code>fopen($this-&gt;imagePath, 'rb')</code>
     </TaintedSSRF>
@@ -283,18 +307,23 @@
     <TaintedFile>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
+      <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
       <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
+      <code>file_put_contents($workingPath, $storage-&gt;read($path))</code>
+      <code>unlink($tmpFile['path'])</code>
       <code>unlink($tmpFile['path'])</code>
       <code>unlink($tmpFile['path'])</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
       <code>file_get_contents($optimizedImages[0]['path'])</code>
+      <code>file_get_contents($optimizedImages[0]['path'])</code>
     </TaintedSSRF>
   </file>
   <file src="lib/Loader/ImplementationLoader/AbstractClassNameLoader.php">
     <TaintedCallable>
+      <code>$className</code>
       <code>$className</code>
       <code>$className</code>
     </TaintedCallable>
@@ -367,6 +396,24 @@
       <code>$method</code>
       <code>$method</code>
       <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>$method</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
+      <code>[$dao, $method]</code>
       <code>[$dao, $method]</code>
       <code>[$dao, $method]</code>
       <code>[$dao, $method]</code>
@@ -381,6 +428,13 @@
   </file>
   <file src="lib/Model/Dao/AbstractDao.php">
     <TaintedSql>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
+      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
@@ -439,6 +493,7 @@
       <code>fopen($this-&gt;getConversionLogFile(), 'ab')</code>
       <code>unlink($this-&gt;getConversionLogFile())</code>
       <code>unlink($this-&gt;getDestinationFile())</code>
+      <code>unlink($this-&gt;getDestinationFile())</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>copy(
@@ -452,8 +507,10 @@
   <file src="models/Asset.php">
     <TaintedFile>
       <code>fopen($tempFile, 'rb', false, File::getContext())</code>
+      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>fopen($tempFile, 'rb', false, File::getContext())</code>
       <code>fopen($tempFile, 'rb', false, File::getContext())</code>
       <code>getimagesize($localFile)</code>
       <code>getimagesize($localFile)</code>
@@ -465,8 +522,10 @@
     <TaintedFile>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
+      <code>file_get_contents($tempFile)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
     </TaintedSSRF>
@@ -475,10 +534,13 @@
     <TaintedFile>
       <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
+      <code>file_get_contents($localFile)</code>
+      <code>imagejpeg($collage, $localFile, 60)</code>
       <code>imagejpeg($collage, $localFile, 60)</code>
       <code>imagejpeg($collage, $localFile, 60)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
       <code>file_get_contents($localFile)</code>
     </TaintedSSRF>
@@ -486,13 +548,18 @@
   <file src="models/Asset/Image.php">
     <TaintedFile>
       <code>exif_read_data($path)</code>
+      <code>exif_read_data($path)</code>
+      <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($path)</code>
+      <code>exif_read_data($path)</code>
       <code>file_get_contents($tmpFile)</code>
       <code>file_get_contents($tmpFile)</code>
+      <code>file_get_contents($tmpFile)</code>
+      <code>getimagesize($path)</code>
       <code>getimagesize($path)</code>
     </TaintedSSRF>
   </file>
@@ -504,11 +571,15 @@
     </TaintedCallable>
     <TaintedFile>
       <code>exif_read_data($fileSystemPath)</code>
+      <code>exif_read_data($fileSystemPath)</code>
+      <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($fileSystemPath)</code>
+      <code>exif_read_data($fileSystemPath)</code>
+      <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
       <code>fopen($tmpFsPath, 'rb')</code>
     </TaintedSSRF>
@@ -516,11 +587,16 @@
   <file src="models/Asset/MetaData/EmbeddedMetaDataTrait.php">
     <TaintedFile>
       <code>exif_read_data($filePath)</code>
+      <code>exif_read_data($filePath)</code>
+      <code>fopen($filePath, 'rb')</code>
       <code>fopen($filePath, 'rb')</code>
     </TaintedFile>
     <TaintedSSRF>
       <code>exif_read_data($filePath)</code>
+      <code>exif_read_data($filePath)</code>
       <code>fopen($filePath, 'rb')</code>
+      <code>fopen($filePath, 'rb')</code>
+      <code>getimagesize($filePath, $info)</code>
       <code>getimagesize($filePath, $info)</code>
     </TaintedSSRF>
   </file>
@@ -534,8 +610,10 @@
     <TaintedFile>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
+      <code>file_get_contents($tempFile)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
       <code>file_get_contents($tempFile)</code>
     </TaintedSSRF>
@@ -548,12 +626,17 @@
     </TaintedCallable>
     <TaintedFile>
       <code>$streamFilesPath</code>
+      <code>$streamFilesPath</code>
+      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
       <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
       <code>unlink($converter-&gt;getDestinationFile())</code>
+      <code>unlink($converter-&gt;getDestinationFile())</code>
+      <code>unlink($workerSourceFile)</code>
       <code>unlink($workerSourceFile)</code>
       <code>unlink($workerSourceFile)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
       <code>fopen($converter-&gt;getDestinationFile(), 'rb')</code>
     </TaintedSSRF>
   </file>
@@ -562,6 +645,7 @@
       <code>'get'.ucfirst($fieldName)</code>
       <code>'get'.ucfirst($fieldName)</code>
       <code>'get'.ucfirst($fieldName)</code>
+      <code>'set'.ucfirst($fieldName)</code>
       <code>'set'.ucfirst($fieldName)</code>
     </TaintedCallable>
     <TaintedSql>
@@ -577,16 +661,23 @@
     <TaintedFile>
       <code>$directory . '/*'</code>
       <code>$directory . '/*'</code>
+      <code>$directory . '/*'</code>
+      <code>rmdir($directory)</code>
       <code>rmdir($directory)</code>
       <code>rmdir($directory)</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
+      <code>unlink($this-&gt;getDefinitionFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
+      <code>unlink($this-&gt;getPhpClassFile())</code>
+      <code>unlink($this-&gt;getPhpListingClassFile())</code>
       <code>unlink($this-&gt;getPhpListingClassFile())</code>
       <code>unlink($this-&gt;getPhpListingClassFile())</code>
     </TaintedFile>
     <TaintedInclude>
+      <code>$definitionFile</code>
+      <code>$definitionFile</code>
       <code>$definitionFile</code>
       <code>$definitionFile</code>
       <code>$definitionFile</code>
@@ -869,6 +960,10 @@
       <code>$brickGetter</code>
       <code>$brickGetter</code>
       <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
@@ -947,6 +1042,15 @@
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
@@ -1150,6 +1254,13 @@
                     . $typeCol . ' type' . $className
                     . ' ,concat(' . $db-&gt;quoteIdentifier($pathCol) . ',' . $db-&gt;quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
                     . ' WHERE ' . $identifier . ' IN (?)'</code>
+      <code>'SELECT '
+                    . $identifier . ' id, '
+                    . $typeCol . ' type' . $className
+                    . ' ,concat(' . $db-&gt;quoteIdentifier($pathCol) . ',' . $db-&gt;quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)'</code>
+      <code>'SELECT ' . $identifier . ' FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)'</code>
       <code>'SELECT ' . $identifier . ' FROM ' . $targetType . 's'
                     . ' WHERE ' . $identifier . ' IN (?)'</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
@@ -1165,12 +1276,19 @@
       <code>$blockGetter</code>
       <code>$blockGetter</code>
       <code>$brickGetter</code>
+      <code>$brickGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
+      <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>$getter</code>
       <code>$setter</code>
     </TaintedCallable>
     <TaintedSql>
+      <code>$query</code>
+      <code>$query</code>
       <code>$query</code>
       <code>$query</code>
     </TaintedSql>
@@ -1234,6 +1352,9 @@
     <TaintedCallable>
       <code>$brickContainerGetter</code>
       <code>$brickContainerGetter</code>
+      <code>$brickContainerGetter</code>
+      <code>$brickGetter</code>
+      <code>$brickGetter</code>
       <code>$brickGetter</code>
       <code>$getter</code>
       <code>$getter</code>
@@ -1316,6 +1437,8 @@
   </file>
   <file src="models/DataObject/ClassDefinition/Data/ReverseObjectRelation.php">
     <TaintedSql>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this-&gt;getOwnerClassId())</code>
+      <code>sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this-&gt;getOwnerClassId())</code>
       <code>sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this-&gt;getOwnerClassId())</code>
     </TaintedSql>
   </file>
@@ -1408,6 +1531,7 @@
   </file>
   <file src="models/DataObject/Classificationstore/CollectionGroupRelation/Listing/Dao.php">
     <TaintedSql>
+      <code>$sql</code>
       <code>$sql</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -1621,6 +1745,9 @@
     <TaintedCallable>
       <code>$getter</code>
       <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$method</code>
       <code>$method</code>
     </TaintedCallable>
     <TaintedSql>
@@ -1771,6 +1898,7 @@
       <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
       <code>sprintf('DELETE FROM %s WHERE %s IN (?)', $this-&gt;querytable, $this-&gt;idField)</code>
+      <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this-&gt;idField, $fields, $this-&gt;storetable, $this-&gt;idField)</code>
       <code>sprintf('SELECT %s FROM %s WHERE %s = ?', $this-&gt;db-&gt;quoteIdentifier($fieldname), $this-&gt;querytable, $this-&gt;idField)</code>
@@ -2070,6 +2198,8 @@
   <file src="models/DataObject/Data/ElementMetadata/Dao.php">
     <TaintedCallable>
       <code>$getter</code>
+      <code>$getter</code>
+      <code>$setter</code>
       <code>$setter</code>
     </TaintedCallable>
     <TaintedSql>
@@ -2091,6 +2221,7 @@
     <TaintedCallable>
       <code>$method</code>
       <code>$method</code>
+      <code>$method</code>
     </TaintedCallable>
     <TaintedUrlScheme>
       <code>htmlspecialchars($href)</code>
@@ -2100,6 +2231,9 @@
   <file src="models/DataObject/Data/ObjectMetadata/Dao.php">
     <TaintedCallable>
       <code>$getter</code>
+      <code>$getter</code>
+      <code>$getter</code>
+      <code>$setter</code>
       <code>$setter</code>
     </TaintedCallable>
     <TaintedSql>
@@ -2110,6 +2244,8 @@
   </file>
   <file src="models/DataObject/Data/UrlSlug.php">
     <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
@@ -2138,10 +2274,14 @@
   <file src="models/DataObject/Fieldcollection/Data/AbstractData.php">
     <TaintedCallable>
       <code>'set'.ucfirst($fieldName)</code>
+      <code>'set'.ucfirst($fieldName)</code>
+      <code>'set'.ucfirst($fieldName)</code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/Fieldcollection/Data/Dao.php">
     <TaintedCallable>
+      <code>$getter</code>
+      <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
     </TaintedCallable>
@@ -2150,10 +2290,13 @@
     <TaintedFile>
       <code>unlink($this-&gt;getDefinitionFile())</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
+      <code>unlink($this-&gt;getDefinitionFile())</code>
+      <code>unlink($this-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
     </TaintedFile>
     <TaintedInclude>
+      <code>$fieldFile</code>
       <code>$fieldFile</code>
       <code>$fieldFile</code>
     </TaintedInclude>
@@ -2186,6 +2329,20 @@
             $table,
             self::getForeignKeyName($table, 'id')
         )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+		  `index` int(11) default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`index`,`fieldname`(190)),
+          INDEX `index` (`index`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
     </TaintedSql>
@@ -2380,6 +2537,8 @@
   <file src="models/DataObject/Objectbrick/Dao.php">
     <TaintedCallable>
       <code>$brickClass</code>
+      <code>$brickClass</code>
+      <code>$setter</code>
       <code>$setter</code>
     </TaintedCallable>
   </file>
@@ -2401,6 +2560,7 @@
       <code>$containerGetter</code>
       <code>$containerGetter</code>
       <code>'set'.ucfirst($fieldName)</code>
+      <code>'set'.ucfirst($fieldName)</code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/Objectbrick/Data/Dao.php">
@@ -2411,6 +2571,7 @@
       <code>$getter</code>
       <code>$getter</code>
       <code>$getter</code>
+      <code>$method</code>
       <code>$method</code>
     </TaintedCallable>
     <TaintedSql>
@@ -2522,12 +2683,16 @@
       <code>unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'))</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
       <code>unlink($this-&gt;getDefinitionFile())</code>
+      <code>unlink($this-&gt;getDefinitionFile())</code>
+      <code>unlink($this-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;getPhpClassFile())</code>
     </TaintedFile>
     <TaintedInclude>
       <code>$fieldFile</code>
       <code>$fieldFile</code>
+      <code>$fieldFile</code>
+      <code>$serializedFilename</code>
       <code>$serializedFilename</code>
       <code>$serializedFilename</code>
     </TaintedInclude>
@@ -2567,6 +2732,18 @@
           INDEX `fieldname` (`fieldname`),
           CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
 		) DEFAULT CHARSET=utf8mb4;",
+            $tableQuery,
+            self::getForeignKeyName($tableQuery, 'id')
+        )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
             $tableStore,
             self::getForeignKeyName($tableStore, 'id')
         )</code>
@@ -2582,6 +2759,20 @@
             $tableStore,
             self::getForeignKeyName($tableStore, 'id')
         )</code>
+      <code>sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableStore,
+            self::getForeignKeyName($tableStore, 'id')
+        )</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
+      <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
       <code>sprintf('DROP TABLE IF EXISTS `%s`', $table)</code>
@@ -2607,6 +2798,7 @@
     <TaintedFile>
       <code>unlink($this-&gt;model-&gt;getPhpClassFile())</code>
       <code>unlink($this-&gt;model-&gt;getPhpClassFile())</code>
+      <code>unlink($this-&gt;model-&gt;getPhpClassFile())</code>
     </TaintedFile>
   </file>
   <file src="models/DataObject/Service.php">
@@ -2620,6 +2812,7 @@
       <code>$setter</code>
       <code>$setter</code>
       <code>$setter</code>
+      <code>'get' . ucfirst($key)</code>
       <code>'get' . ucfirst($key)</code>
     </TaintedCallable>
   </file>
@@ -2641,8 +2834,12 @@
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
+      <code>echo $value . "\n";</code>
+      <code>echo $value . "\n";</code>
     </TaintedHtml>
     <TaintedTextWithQuotes>
+      <code>echo $value . "\n";</code>
+      <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
       <code>echo $value . "\n";</code>
@@ -2669,6 +2866,8 @@
   </file>
   <file src="models/Document/Link.php">
     <TaintedUrlScheme>
+      <code>$link</code>
+      <code>$link</code>
       <code>$link</code>
       <code>$link</code>
     </TaintedUrlScheme>
@@ -2720,6 +2919,7 @@
   </file>
   <file src="models/Element/Service.php">
     <TaintedSql>
+      <code>sprintf('SELECT id FROM %ss WHERE published = 1 AND id IN (?)', $elementType)</code>
       <code>sprintf('SELECT id FROM %ss WHERE published = 1 AND id IN (?)', $elementType)</code>
     </TaintedSql>
   </file>
@@ -2900,8 +3100,10 @@
     <TaintedFile>
       <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
+      <code>file_get_contents($targetFile)</code>
     </TaintedFile>
     <TaintedSSRF>
+      <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
       <code>file_get_contents($targetFile)</code>
     </TaintedSSRF>
