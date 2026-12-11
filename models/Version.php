@@ -294,7 +294,8 @@ final class Version extends AbstractModel
         }
 
         if ($this->getSerialized()) {
-            $data = Serialize::unserialize($data);
+            // A version holds the whole element, so its classes depend on the project.
+            $data = Serialize::unserialize($data, ['allowed_classes' => true]);
             //clear runtime cache to avoid dealing with marshalled data
             OpenDxp::collectGarbage();
             if ($data instanceof __PHP_Incomplete_Class) {

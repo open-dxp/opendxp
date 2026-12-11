@@ -32,18 +32,15 @@ it('signs the user in and hands a deprecation to the previous handler while the 
     );
     $token->setAttribute('attribute', new MockTokenAttribute());
     $request = requestWithAdminToken(serialize($token));
-    $deprecations = [];
-    set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
-        $deprecations[] = $message;
+    $signedIn = null;
 
-        return true;
+    $deprecations = deprecationsTriggeredBy(function () use ($request, &$signedIn) {
+        $signedIn = Authentication::authenticateSession($request);
     });
-
-    $signedIn = Authentication::authenticateSession($request);
 
     expect($signedIn)
         ->getId()
         ->toBe($user->getId())
         ->and($deprecations)
         ->toBe(['A class loaded while the token is unserialized is deprecated.']);
-})->after(fn () => restore_error_handler());
+});

@@ -44,7 +44,7 @@ class Geopolyline extends AbstractGeo implements
      */
     public function getDataFromResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?array
     {
-        return Serialize::unserialize($data);
+        return Serialize::unserialize($data, ['allowed_classes' => [DataObject\Data\GeoCoordinates::class]]);
     }
 
     /**

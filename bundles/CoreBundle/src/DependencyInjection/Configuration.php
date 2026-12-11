@@ -18,12 +18,19 @@ namespace OpenDxp\Bundle\CoreBundle\DependencyInjection;
 
 use const PASSWORD_ARGON2I;
 use const PASSWORD_ARGON2ID;
+
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use OpenDxp\Bundle\AdminBundle\Security\Authentication\Token\TwoFactorRequiredToken;
 use OpenDxp\Bundle\CoreBundle\DependencyInjection\Config\Processor\PlaceholderProcessor;
 use OpenDxp\Config\LocationAwareConfigRepository;
 use OpenDxp\Model\Asset\Image\Thumbnail\Config as ImageThumbnailConfig;
 use OpenDxp\Model\Asset\Video\Thumbnail\Config as VideoThumbnailConfig;
 use OpenDxp\Model\Asset\Video\Thumbnail\Processor as VideoThumbnailProcessor;
+use OpenDxp\Model\DataObject\Data\Consent;
+use OpenDxp\Model\DataObject\Data\ExternalImage;
+use OpenDxp\Model\DataObject\Data\StructuredTable;
+use OpenDxp\Model\Element\Data\MarkerHotspotItem;
 use OpenDxp\Model\User as ModelUser;
 use OpenDxp\Model\User\Workspace\Asset as UserWorkspaceAsset;
 use OpenDxp\Model\User\Workspace\DataObject as UserWorkspaceDataObject;
@@ -36,6 +43,7 @@ use OpenDxp\Workflow\EventSubscriber\NotificationSubscriber;
 use OpenDxp\Workflow\Notification\NotificationEmailService;
 use OpenDxp\Workflow\Transition;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorToken;
+use stdClass;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -1176,34 +1184,39 @@ final class Configuration implements ConfigurationInterface
 
     private function addSerializationNode(ArrayNodeDefinition $rootNode): void
     {
-        $rootNode
+        $serializationNode = $rootNode
             ->children()
                 ->arrayNode('serialization')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->arrayNode(SerializationScope::Authentication->value)
-                            ->addDefaultsIfNotSet()
-                            ->children()
-                                ->arrayNode('allowed_classes')
-                                    ->info('Classes the admin session token may deserialize into')
-                                    ->useAttributeAsKey('class')
-                                    ->prototype('boolean')->end()
-                                ->end()
+                        ->booleanNode('strict')
+                            ->info('Throw an exception for a disallowed class instead of reporting a deprecation')
+                            ->defaultFalse()
+                        ->end()
+                    ->end();
+
+        foreach (SerializationScope::cases() as $scope) {
+            $info = match ($scope) {
+                SerializationScope::Authentication => 'Classes the admin session token may deserialize into',
+                SerializationScope::TmpStore => 'Classes a TmpStore entry may deserialize into',
+                SerializationScope::Block => 'Classes a block field may deserialize into',
+                SerializationScope::Editable => 'Classes a document editable may deserialize into',
+                SerializationScope::AssetCustomSettings => 'Classes asset custom settings may deserialize into',
+            };
+
+            $serializationNode
+                ->children()
+                    ->arrayNode($scope->value)
+                        ->addDefaultsIfNotSet()
+                        ->children()
+                            ->arrayNode('allowed_classes')
+                                ->info($info)
+                                ->useAttributeAsKey('class')
+                                ->prototype('boolean')->end()
                             ->end()
                         ->end()
-                        ->arrayNode(SerializationScope::TmpStore->value)
-                            ->addDefaultsIfNotSet()
-                            ->children()
-                                ->arrayNode('allowed_classes')
-                                    ->info('Classes a TmpStore entry may deserialize into')
-                                    ->useAttributeAsKey('class')
-                                    ->prototype('boolean')->end()
-                                ->end()
-                            ->end()
-                        ->end()
-                    ->end()
-                ->end()
-            ->end();
+                    ->end();
+        }
     }
 
     /**
@@ -2138,6 +2151,20 @@ final class Configuration implements ConfigurationInterface
                 VideoThumbnailConfig::class => true,
                 VideoThumbnailProcessor::class => true,
                 Ffmpeg::class => true,
+            ],
+            SerializationScope::Block => [
+                Consent::class => true,
+                Carbon::class => true,
+                CarbonImmutable::class => true,
+                ExternalImage::class => true,
+                StructuredTable::class => true,
+                MarkerHotspotItem::class => true,
+            ],
+            SerializationScope::Editable => [
+                MarkerHotspotItem::class => true,
+            ],
+            SerializationScope::AssetCustomSettings => [
+                stdClass::class => true,
             ],
         };
     }

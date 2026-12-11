@@ -30,6 +30,7 @@ use OpenDxp\Logger;
 use OpenDxp\Model;
 use OpenDxp\Model\Document;
 use OpenDxp\Tool\HtmlUtils;
+use OpenDxp\Tool\SerializationScope;
 use OpenDxp\Tool\Serialize;
 use Override;
 use RuntimeException;
@@ -711,7 +712,7 @@ abstract class Editable extends Model\AbstractModel implements Model\Document\Ed
             return $data;
         }
         if (is_string($data)) {
-            $unserializedData = Serialize::unserialize($data);
+            $unserializedData = Serialize::unserializeWithScope(SerializationScope::Editable, $data);
             if (!is_array($unserializedData) && !is_null($unserializedData)) {
                 throw new InvalidArgumentException('Unserialized data must be an array or null.');
             }

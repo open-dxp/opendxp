@@ -31,6 +31,7 @@ use OpenDxp\Model\DataObject\Fieldcollection\Data\AbstractData;
 use OpenDxp\Model\DataObject\Localizedfield;
 use OpenDxp\Model\Element;
 use OpenDxp\Normalizer\NormalizerInterface;
+use OpenDxp\Tool\SerializationScope;
 use OpenDxp\Tool\Serialize;
 use Override;
 
@@ -161,7 +162,7 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
                 $data = preg_replace_callback('!s:(\d+):" \* (.*?)";!', fn ($match) => ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) .   ':"' . $match[2] . '";', $data);
             }
 
-            $unserializedData = Serialize::unserialize($data);
+            $unserializedData = Serialize::unserializeWithScope(SerializationScope::Block, $data);
             $result = [];
 
             foreach ($unserializedData as $blockElements) {

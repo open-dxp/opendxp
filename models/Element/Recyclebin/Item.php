@@ -84,7 +84,12 @@ class Item extends Model\AbstractModel
     {
         $dummy = null;
         $raw = Storage::get('recycle_bin')->read($this->getStorageFile());
-        $element = Serialize::unserialize($raw);
+        // A recycle bin item holds the whole element, so its classes depend on the project.
+        $element = Serialize::unserialize($raw, ['allowed_classes' => true]);
+
+        if (!$element instanceof Element\ElementInterface) {
+            throw new Exception(sprintf('Recycle bin item %d holds no element.', $this->getId()));
+        }
 
         // check for element with the same name
         if ($element instanceof Document) {

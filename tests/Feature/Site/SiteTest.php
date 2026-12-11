@@ -18,6 +18,9 @@ namespace OpenDxp\Tests\Feature\Site;
 
 use OpenDxp\Model\Site;
 use OpenDxp\Test\Factory\SiteFactory;
+use OpenDxp\Test\Serialization\UntrustedObject;
+
+afterEach(fn () => UntrustedObject::clear());
 
 it('keeps its custom settings', function () {
     $site = SiteFactory::new()
@@ -27,6 +30,32 @@ it('keeps its custom settings', function () {
     $reloaded = Site::getById($site->getId());
 
     expect($reloaded->getCustomSettings('myBundle'))->toBe(['theme' => 'dark']);
+});
+
+it('unserializes no disallowed class from its custom settings', function () {
+    $site = SiteFactory::new()
+        ->withCustomSettings(['myBundle' => new UntrustedObject()])
+        ->create();
+
+    Site::getById($site->getId());
+
+    expect(UntrustedObject::isUnserialized())->toBeFalse();
+});
+
+it('unserializes no disallowed class from its stored domains', function () {
+    $site = new Site();
+
+    $site->setDomains(serialize(new UntrustedObject()));
+
+    expect(UntrustedObject::isUnserialized())->toBeFalse();
+});
+
+it('unserializes no disallowed class from its stored localized error documents', function () {
+    $site = new Site();
+
+    $site->setLocalizedErrorDocuments(serialize([new UntrustedObject()]));
+
+    expect(UntrustedObject::isUnserialized())->toBeFalse();
 });
 
 it('returns no custom settings when none were stored', function () {

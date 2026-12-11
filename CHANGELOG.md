@@ -1,6 +1,19 @@
 # Changelog
 
-## 1.6.0
+## 1.5.9
+- [DEPRECATION] [FOLLOW-UP] Unserializing classes outside `opendxp.serialization` in blocks, editables and asset custom settings is deprecated. 2.0 rejects them
+  1. Search the log for `opendxp.serialization` deprecations.
+  2. Element classes, `Localizedfield`, `Property` and `ElementDescriptor` in scope `block` or `editable` come from old hotspot markers. Save the object or document again instead of allowing them.
+  3. Add every other reported class to `allowed_classes` of the reported scope.
+- [ENHANCEMENT] [OPT-IN] `opendxp.serialization.strict` rejects classes not allowed in `opendxp.serialization` with an exception
+  1. Resolve the `opendxp.serialization` deprecations.
+  2. Set `opendxp.serialization.strict: true`.
+- [DEPRECATION] Calling `Serialize::unserialize()` without the `allowed_classes` option is deprecated. 2.0 allows no classes by default
+- [ENHANCEMENT] Test API adds `UntrustedObject`. No scope allows this class. See [Test API](doc/19_Development_Tools_and_Details/29_Testing/07_Test_API.md)
+- [BUGFIX] Sites, field types and classification store values unserialize only their own classes
+- [BUGFIX] Hotspot markers hold their element as ID
+- [BUGFIX] Elements in markers of image editables count as dependencies and add their cache tags
+- [BUGFIX] WebDAV restores deleted assets only from its own delete log
 - [BUGFIX] A workflow without `label` and a transition without `options` work. They failed with an error before
 - [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
 

@@ -225,7 +225,7 @@ final class Site extends AbstractModel
     public function setDomains(array|string $domains): static
     {
         if (is_string($domains)) {
-            $domains = Serialize::unserialize($domains);
+            $domains = Serialize::unserialize($domains, ['allowed_classes' => false]);
         }
         if (is_array($domains)) {
             $domains = array_values(array_filter($domains));
@@ -304,7 +304,7 @@ final class Site extends AbstractModel
     public function setLocalizedErrorDocuments(array|string $localizedErrorDocuments): static
     {
         if (is_string($localizedErrorDocuments)) {
-            $localizedErrorDocuments = Serialize::unserialize($localizedErrorDocuments);
+            $localizedErrorDocuments = Serialize::unserialize($localizedErrorDocuments, ['allowed_classes' => false]);
         }
         $this->localizedErrorDocuments = $localizedErrorDocuments;
 
@@ -347,7 +347,7 @@ final class Site extends AbstractModel
     public function setCustomSettings(array|string|null $customSettings): void
     {
         if (is_string($customSettings)) {
-            $customSettings = Serialize::unserialize($customSettings);
+            $customSettings = Serialize::unserialize($customSettings, ['allowed_classes' => false]);
         }
 
         $this->customSettings = $customSettings;
