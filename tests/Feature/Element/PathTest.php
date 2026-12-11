@@ -35,7 +35,7 @@ it('finds an element under its new path once it was moved', function (string $fa
     expect($element::getByPath($newPath)?->getId())->toBe($element->getId());
 })->with('elements with folders');
 
-it('moves only the start of the path of a child whose path repeats the moved key', function (string $folderFactory) {
+it('moves only the path prefix of children', function (string $folderFactory) {
     $moved = $folderFactory::createOne();
     $target = $folderFactory::createOne();
     $between = $folderFactory::new()->withParent($moved)->create();

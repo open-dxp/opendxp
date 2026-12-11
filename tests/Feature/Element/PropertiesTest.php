@@ -128,9 +128,7 @@ it('leaves the properties of another element type alone when a folder of the sam
         ->toBe($asset->getRealFullPath());
 });
 
-it('leaves the property paths below a sibling whose key differs only in case when an element moves', function (
-    string $factory,
-) {
+it('keeps property paths of a sibling in other case', function (string $factory) {
     $moved = $factory::createOne();
     $factory::new()->withParent($moved)->create();
     $sibling = $factory::createOne(['key' => strtoupper($moved->getKey())]);

@@ -62,14 +62,18 @@ class Dao extends AbstractDao
         ]);
 
         if ($oldFullPath && $oldFullPath !== $this->model->getFullPath()) {
+            $childPathPattern = Helper::escapeLike($oldFullPath) . '/%';
+
+            // fullpath is case-insensitive. The first LIKE uses the index, the binary LIKE drops paths in another case.
             $this->db->executeStatement(
                 'UPDATE search_backend_data
                     SET fullpath = CONCAT(?, SUBSTRING(fullpath, CHAR_LENGTH(?) + 1))
-                    WHERE fullpath LIKE CAST(? AS BINARY) AND maintype = ?',
+                    WHERE fullpath LIKE ? AND fullpath LIKE CAST(? AS BINARY) AND maintype = ?',
                 [
                     $this->model->getFullPath() . '/',
                     $oldFullPath . '/',
-                    Helper::escapeLike($oldFullPath) . '/%',
+                    $childPathPattern,
+                    $childPathPattern,
                     $this->model->getId()->getType(),
                 ]
             );

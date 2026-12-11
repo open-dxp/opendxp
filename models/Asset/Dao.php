@@ -228,24 +228,26 @@ class Dao extends Model\Element\Dao
         }
 
         $newPath = $this->model->getRealFullPath();
+        $childPathPattern = Helper::escapeLike($oldPath) . '/%';
 
         //update assets child paths
         // we don't update the modification date here, as this can have side-effects when there's an unpublished version for an element
         $this->db->executeStatement(
-            'UPDATE assets SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE CAST(? AS BINARY)',
-            [$newPath . '/', $oldPath . '/', $userId, Helper::escapeLike($oldPath) . '/%']
+            'UPDATE assets SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE ?',
+            [$newPath . '/', $oldPath . '/', $userId, $childPathPattern]
         );
 
         //update assets child permission paths
         $this->db->executeStatement(
-            'UPDATE users_workspaces_asset SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE cpath LIKE CAST(? AS BINARY)',
-            [$newPath . '/', $oldPath . '/', Helper::escapeLike($oldPath) . '/%']
+            'UPDATE users_workspaces_asset SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE cpath LIKE ?',
+            [$newPath . '/', $oldPath . '/', $childPathPattern]
         );
 
         //update assets child properties paths
+        // cpath is case-insensitive. The first LIKE uses the index, the binary LIKE drops paths in another case.
         $this->db->executeStatement(
-            'UPDATE properties SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE ctype = ? AND cpath LIKE CAST(? AS BINARY)',
-            [$newPath . '/', $oldPath . '/', 'asset', Helper::escapeLike($oldPath) . '/%']
+            'UPDATE properties SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE ctype = ? AND cpath LIKE ? AND cpath LIKE CAST(? AS BINARY)',
+            [$newPath . '/', $oldPath . '/', 'asset', $childPathPattern, $childPathPattern]
         );
 
         return $assets;
