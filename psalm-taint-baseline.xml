@@ -65,13 +65,6 @@
       <code>$kernel</code>
     </TaintedCallable>
   </file>
-  <file src="bundles/SeoBundle/src/Controller/MiscController.php">
-    <TaintedUnserialize>
-      <code>unserialize($value)</code>
-      <code>unserialize($value)</code>
-      <code>unserialize($value)</code>
-    </TaintedUnserialize>
-  </file>
   <file src="bundles/SeoBundle/src/Controller/SiteDeclarationController.php">
     <TaintedHtml>
       <code>strtr($content, $values)</code>
@@ -474,6 +467,9 @@
   </file>
   <file src="lib/Tool/Serialize.php">
     <TaintedUnserialize>
+      <code>unserialize($data, $options)</code>
+      <code>unserialize($data, $options)</code>
+      <code>unserialize($data, $options)</code>
       <code>unserialize($data, $options)</code>
       <code>unserialize($data, $options)</code>
       <code>unserialize($data, $options)</code>
