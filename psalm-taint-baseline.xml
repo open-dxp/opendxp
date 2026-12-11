@@ -81,7 +81,6 @@
       <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM redirects ' . $this-&gt;getCondition()</code>
     </TaintedSql>
   </file>
   <file src="bundles/SeoBundle/src/Redirect/RedirectHandler.php">
@@ -106,7 +105,6 @@
       <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
       <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
       <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
-      <code>'SELECT COUNT(*) FROM search_backend_data' . $this-&gt;getCondition() . $this-&gt;getGroupBy()</code>
       <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT COUNT(*) as amount FROM search_backend_data '  . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -116,7 +114,6 @@
   </file>
   <file src="bundles/UuidBundle/src/Model/Tool/UUID/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this-&gt;getCondition()</code>
@@ -466,13 +463,6 @@
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
       <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
-      <code>sprintf('SHOW COLUMNS FROM %s', $table)</code>
     </TaintedSql>
   </file>
   <file src="lib/Tool/Serialize.php">
@@ -655,8 +645,6 @@
       <code>'set'.ucfirst($fieldName)</code>
     </TaintedCallable>
     <TaintedSql>
-      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
-      <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this-&gt;getClassId())</code>
@@ -1249,7 +1237,6 @@
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
-      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/AdvancedManyToManyRelation.php">
@@ -1272,8 +1259,6 @@
                     . ' WHERE ' . $identifier . ' IN (?)'</code>
       <code>'SELECT ' . $identifier . ' FROM ' . $targetType . 's'
                     . ' WHERE ' . $identifier . ' IN (?)'</code>
-      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
-      <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object-&gt;getClassId())</code>
@@ -1503,7 +1488,6 @@
       <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM classes ' . $this-&gt;getCondition()</code>
       <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM classes' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -1536,7 +1520,6 @@
       <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
-      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this-&gt;getCondition()</code>
@@ -1691,7 +1674,6 @@
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this-&gt;getCondition()</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Classificationstore/KeyConfig/Listing/Dao.php">
@@ -1706,19 +1688,16 @@
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this-&gt;getCondition()</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Classificationstore/KeyGroupRelation/Listing/Dao.php">
     <TaintedSql>
       <code>$sql</code>
       <code>$sql</code>
-      <code>$sql</code>
       <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT *' . $this-&gt;getFrom() . $this-&gt;getWhere() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
-      <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
       <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
       <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
       <code>'SELECT COUNT(*)' . $this-&gt;getFrom() . $this-&gt;getWhere()</code>
@@ -1733,7 +1712,6 @@
       <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
-      <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this-&gt;getCondition()</code>
@@ -1782,38 +1760,6 @@
                 $this-&gt;model-&gt;getClassId()
             )</code>
       <code>sprintf(
-                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
-                $this-&gt;model-&gt;getClassId()
-            )</code>
-      <code>sprintf(
-                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
-            FROM objects o, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "object"
-            AND r.%3$s = ?
-            AND o.id = r.%1$s
-            AND r.type="object"
-
-            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
-            FROM assets a, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "object"
-            AND r.%3$s = ?
-            AND a.id = r.%1$s
-            AND r.type="asset"
-
-            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
-            FROM documents d, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "object"
-            AND r.%3$s = ?
-            AND d.id = r.%1$s
-            AND r.type="document"
-
-            ORDER BY `index` ASC',
-                $dest, $classId, $src
-            )</code>
-      <code>sprintf(
                 'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
             FROM objects o, object_relations_%2$s r
             WHERE r.fieldname= ?
@@ -1900,12 +1846,9 @@
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
-      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
-      <code>sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this-&gt;model-&gt;getClassId())</code>
-      <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
       <code>sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this-&gt;model-&gt;getClassId())</code>
@@ -1934,14 +1877,6 @@
                 )</code>
       <code>sprintf(
                     'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
-                    $this-&gt;relationtable, $relationCondition
-                )</code>
-      <code>sprintf(
-                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
-                    $this-&gt;relationtable, $relationCondition
-                )</code>
-      <code>sprintf(
-                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
                     $this-&gt;relationtable, $relationCondition
                 )</code>
       <code>sprintf(
@@ -2276,10 +2211,6 @@
                 'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
                 $tablename, $typeQuery
             )</code>
-      <code>sprintf(
-                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
-                $tablename, $typeQuery
-            )</code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/Data/Link.php">
@@ -2302,7 +2233,6 @@
       <code>$setter</code>
     </TaintedCallable>
     <TaintedSql>
-      <code>$query</code>
       <code>$query</code>
       <code>$query</code>
       <code>$query</code>
@@ -2329,9 +2259,6 @@
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
-      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object-&gt;getClassId())</code>
-      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
-      <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object-&gt;getClassId())</code>
@@ -2547,8 +2474,6 @@
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
-      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $object-&gt;getClassId(), $sql)</code>
-      <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
       <code>sprintf('DELETE FROM object_relations_%s WHERE %s', $this-&gt;model-&gt;getObject()-&gt;getClassId(), $sql)</code>
@@ -2646,37 +2571,6 @@
       <code>$method</code>
     </TaintedCallable>
     <TaintedSql>
-      <code>sprintf(
-                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
-            FROM objects o, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "objectbrick"
-            AND r.%3$s = ?
-            AND o.id = r.%1$s
-            AND (position = "%4$s" OR position IS NULL OR position = "")
-            AND r.type="object"
-
-            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
-            FROM assets a, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "objectbrick"
-            AND r.%3$s = ?
-            AND a.id = r.%1$s
-            AND (position = "%4$s" OR position IS NULL OR position = "")
-            AND r.type="asset"
-
-            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
-            FROM documents d, object_relations_%2$s r
-            WHERE r.fieldname= ?
-            AND r.ownertype = "objectbrick"
-            AND r.%3$s = ?
-            AND d.id = r.%1$s
-            AND (position = "%4$s" OR position IS NULL OR position = "")
-            AND r.type="document"
-
-            ORDER BY `index` ASC',
-                $dest, $classId, $src, $this-&gt;model-&gt;getType()
-            )</code>
       <code>sprintf(
                 'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
             FROM objects o, object_relations_%2$s r
@@ -2997,7 +2891,6 @@
       <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM notes ' . $this-&gt;getCondition()</code>
       <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM notes' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -3011,7 +2904,6 @@
   </file>
   <file src="models/Element/Recyclebin/Item/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM recyclebin ' . $this-&gt;getCondition()</code>
@@ -3032,7 +2924,6 @@
       <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM tags ' . $this-&gt;getCondition()</code>
       <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM tags' . $this-&gt;getCondition() . $this-&gt;getGroupBy() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -3046,7 +2937,6 @@
   </file>
   <file src="models/Element/WorkflowState/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM element_workflow_state ' . $this-&gt;getCondition()</code>
@@ -3064,12 +2954,10 @@
       <code>$sql</code>
       <code>$sql</code>
       <code>$sql</code>
-      <code>$sql</code>
     </TaintedSql>
   </file>
   <file src="models/Schedule/Task/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM schedule_tasks ' . $this-&gt;getCondition()</code>
@@ -3084,7 +2972,6 @@
       <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM sites ' . $this-&gt;getCondition()</code>
       <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM sites' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -3093,7 +2980,6 @@
   </file>
   <file src="models/Tool/Email/Blocklist/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM email_blocklist ' . $this-&gt;getCondition()</code>
@@ -3117,7 +3003,6 @@
       <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM email_log ' . $this-&gt;getCondition()</code>
       <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
       <code>'SELECT id FROM email_log' . $this-&gt;getCondition() . $this-&gt;getOrder() . $this-&gt;getOffsetLimit()</code>
@@ -3129,7 +3014,6 @@
       <code>$sql</code>
       <code>$sql</code>
       <code>$sql</code>
-      <code>$sql</code>
       <code>sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
                           `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
@@ -3175,22 +3059,6 @@
                         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
             $table
         )</code>
-      <code>sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
-                          `type` varchar(10) DEFAULT NULL,
-                          `language` varchar(10) NOT NULL DEFAULT '',
-                          `text` text DEFAULT NULL,
-                          `creationDate` int(11) unsigned DEFAULT NULL,
-                          `modificationDate` int(11) unsigned DEFAULT NULL,
-                          `userOwner` int(11) unsigned DEFAULT NULL,
-                          `userModification` int(11) unsigned DEFAULT NULL,
-                          PRIMARY KEY (`key`,`language`),
-                          KEY `language` (`language`)
-                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
-            $table
-        )</code>
-      <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT * FROM %s GROUP BY `language`', $this-&gt;getDatabaseTableName())</code>
@@ -3216,17 +3084,9 @@
                = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
             $table, $table, $table
         )</code>
-      <code>sprintf(
-            'SELECT `key` FROM %s as tbl1 WHERE
-               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
-               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
-            $table, $table, $table
-        )</code>
       <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
-      <code>sprintf('DELETE FROM %s WHERE `key` IN (?)', $this-&gt;getDatabaseTableName())</code>
-      <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
       <code>sprintf('SELECT COUNT(*) FROM %s', $this-&gt;getDatabaseTableName())</code>
@@ -3276,12 +3136,10 @@
       <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
-      <code>'SELECT COUNT(*) FROM users_permission_definitions ' . $this-&gt;getCondition()</code>
     </TaintedSql>
   </file>
   <file src="models/Version/Listing/Dao.php">
     <TaintedSql>
-      <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) FROM versions ' . $this-&gt;getCondition()</code>
@@ -3296,7 +3154,6 @@
       <code>$sql</code>
       <code>$sql</code>
       <code>$sql</code>
-      <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
       <code>'SELECT COUNT(*) as amount FROM website_settings ' . $this-&gt;getCondition()</code>
