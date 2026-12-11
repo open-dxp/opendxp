@@ -240,20 +240,20 @@ class Dao extends Model\Element\Dao
         //update documents child paths
         // we don't update the modification date here, as this can have side-effects when there's an unpublished version for an element
         $this->db->executeStatement(
-            'UPDATE documents SET `path` = REPLACE(`path`, ?, ?), userModification = ? WHERE `path` LIKE ?',
-            [$oldPath . '/', $newPath . '/', $userId, Helper::escapeLike($oldPath) . '/%']
+            'UPDATE documents SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE ?',
+            [$newPath . '/', $oldPath . '/', $userId, Helper::escapeLike($oldPath) . '/%']
         );
 
         //update documents child permission paths
         $this->db->executeStatement(
-            'UPDATE users_workspaces_document SET cpath = REPLACE(cpath, ?, ?) WHERE cpath LIKE ?',
-            [$oldPath . '/', $newPath . '/', Helper::escapeLike($oldPath) . '/%']
+            'UPDATE users_workspaces_document SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE cpath LIKE ?',
+            [$newPath . '/', $oldPath . '/', Helper::escapeLike($oldPath) . '/%']
         );
 
         //update documents child properties paths
         $this->db->executeStatement(
-            'UPDATE properties SET cpath = REPLACE(cpath, ?, ?) WHERE ctype = ? AND cpath LIKE ?',
-            [$oldPath . '/', $newPath . '/', 'document', Helper::escapeLike($oldPath) . '/%']
+            'UPDATE properties SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE ctype = ? AND cpath LIKE ?',
+            [$newPath . '/', $oldPath . '/', 'document', Helper::escapeLike($oldPath) . '/%']
         );
 
         return $documents;

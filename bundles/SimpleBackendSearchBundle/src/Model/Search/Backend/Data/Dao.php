@@ -64,11 +64,11 @@ class Dao extends AbstractDao
         if ($oldFullPath && $oldFullPath !== $this->model->getFullPath()) {
             $this->db->executeStatement(
                 'UPDATE search_backend_data
-                    SET fullpath = REPLACE(fullpath, ?, ?)
+                    SET fullpath = CONCAT(?, SUBSTRING(fullpath, CHAR_LENGTH(?) + 1))
                     WHERE fullpath LIKE ? AND maintype = ?',
                 [
-                    $oldFullPath . '/',
                     $this->model->getFullPath() . '/',
+                    $oldFullPath . '/',
                     Helper::escapeLike($oldFullPath) . '/%',
                     $this->model->getId()->getType(),
                 ]

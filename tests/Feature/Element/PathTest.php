@@ -17,6 +17,10 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Element;
 
 use OpenDxp\Model\Element\Service;
+use OpenDxp\Test\Elements;
+use OpenDxp\Test\Factory\AssetFolderFactory;
+use OpenDxp\Test\Factory\DataObjectFolderFactory;
+use OpenDxp\Test\Factory\DocumentFolderFactory;
 
 it('finds an element under its new path once it was moved', function (string $factory, string $folderFactory) {
     $element = $factory::createOne();
@@ -30,6 +34,24 @@ it('finds an element under its new path once it was moved', function (string $fa
 
     expect($element::getByPath($newPath)?->getId())->toBe($element->getId());
 })->with('elements with folders');
+
+it('moves only the start of the path of a child whose path repeats the moved key', function (string $folderFactory) {
+    $moved = $folderFactory::createOne();
+    $target = $folderFactory::createOne();
+    $between = $folderFactory::new()->withParent($moved)->create();
+    $repeated = $folderFactory::new()->withParent($between)->create(['key' => $moved->getKey()]);
+    $child = $folderFactory::new()->withParent($repeated)->create();
+    $expectedPath = sprintf('%s/%s', $target->getRealFullPath(), substr($child->getRealFullPath(), 1));
+    $moved->setParentId($target->getId());
+
+    $moved->save();
+
+    expect(Elements::refresh($child)->getRealFullPath())->toBe($expectedPath);
+})->with([
+    'an asset folder' => AssetFolderFactory::class,
+    'a document folder' => DocumentFolderFactory::class,
+    'an object folder' => DataObjectFolderFactory::class,
+]);
 
 it('knows the path of a saved element', function (string $element, string $factory) {
     $saved = $factory::createOne();
