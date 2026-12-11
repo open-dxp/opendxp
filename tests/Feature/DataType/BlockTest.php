@@ -18,20 +18,30 @@ namespace OpenDxp\Tests\Feature\DataType;
 
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Carbon\CarbonPeriodImmutable;
 use Exception;
 use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject\Data\BlockElement;
+use OpenDxp\Model\DataObject\Data\Consent;
 use OpenDxp\Model\DataObject\Data\ElementMetadata;
+use OpenDxp\Model\DataObject\Data\ExternalImage;
 use OpenDxp\Model\DataObject\Data\Hotspotimage;
 use OpenDxp\Model\DataObject\Data\Link;
+use OpenDxp\Model\DataObject\Data\StructuredTable;
 use OpenDxp\Model\DataObject\TestGuide;
 use OpenDxp\Model\Document;
+use OpenDxp\Model\Element\Data\MarkerHotspotItem;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetImageFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Factory\TestCategoryFactory;
 use OpenDxp\Test\Factory\TestGuideFactory;
+use OpenDxp\Test\Serialization\UntrustedObject;
+use OpenDxp\Test\Settings;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
+use OpenDxp\Tool\ClassNotAllowedException;
+
+afterEach(fn () => UntrustedObject::clear());
 
 /**
  * A second request reads the object from the cache before it saves it again.
@@ -77,6 +87,20 @@ function blockReferencing(Document $page, Asset $image, string $textField, strin
             new Hotspotimage($image, $hotspots),
         ),
     ];
+}
+
+/**
+ * Returns the stored form of a block with one step. Its title holds the given value.
+ */
+function storedStepWith(object $value): string
+{
+    $title = [
+        'name' => 'title',
+        'type' => 'input',
+        'data' => $value,
+    ];
+
+    return serialize([['title' => $title]]);
 }
 
 it('keeps the references of a block through a save from the cache', function () {
@@ -161,4 +185,96 @@ it('keeps a date range of a block a carbon period after the cache', function () 
     $element = new BlockElement('period', 'dateRange', CarbonPeriod::create(Carbon::parse('2026-01-01'), Carbon::parse('2026-01-31')));
 
     expect(unserialize(serialize($element))->getData())->toBeInstanceOf(CarbonPeriod::class);
+});
+
+it('loads the objects of core field types in a block without a deprecation', function () {
+    $item = new MarkerHotspotItem([
+        'name' => 'note',
+        'type' => 'textarea',
+        'value' => 'text',
+    ]);
+    $image = new Hotspotimage(
+        AssetImageFactory::createOne(),
+        [],
+        [markerWith($item)],
+    );
+    $start = Carbon::parse('2026-01-01');
+    $end = Carbon::parse('2026-01-31');
+    $consent = new Consent(true);
+    $externalImage = new ExternalImage('https://example.com/image.jpg');
+    $table = new StructuredTable(['row1' => ['col1' => 1]]);
+    $object = TestFieldTypesFactory::createOne([
+        'block' => [
+            [
+                'blockConsent' => new BlockElement('blockConsent', 'consent', $consent),
+                'blockDate' => new BlockElement('blockDate', 'date', $start),
+                'blockDatetime' => new BlockElement('blockDatetime', 'datetime', $end),
+                'blockDateRange' => new BlockElement(
+                    'blockDateRange',
+                    'dateRange',
+                    CarbonPeriod::create($start, $end),
+                ),
+                'blockExternalImage' => new BlockElement('blockExternalImage', 'externalImage', $externalImage),
+                'blockStructuredTable' => new BlockElement('blockStructuredTable', 'structuredTable', $table),
+                'blockHotspotimage' => new BlockElement('blockHotspotimage', 'hotspotimage', $image),
+            ],
+            [
+                'blockDateRange' => new BlockElement(
+                    'blockDateRange',
+                    'dateRange',
+                    CarbonPeriodImmutable::create($start, $end),
+                ),
+            ],
+        ],
+    ]);
+    $block = null;
+
+    $deprecations = deprecationsTriggeredBy(function () use ($object, &$block) {
+        $block = Elements::refresh($object)->getBlock()[0];
+    });
+
+    expect($deprecations)
+        ->toBe([])
+        ->and($block['blockConsent']->getData())
+        ->toBeInstanceOf(Consent::class)
+        ->and($block['blockDate']->getData())
+        ->toBeInstanceOf(Carbon::class)
+        ->and($block['blockDateRange']->getData())
+        ->toBeInstanceOf(CarbonPeriod::class)
+        ->and($block['blockExternalImage']->getData())
+        ->toBeInstanceOf(ExternalImage::class)
+        ->and($block['blockStructuredTable']->getData())
+        ->toBeInstanceOf(StructuredTable::class)
+        ->and($block['blockHotspotimage']->getData()->getMarker()[0]['data'][0])
+        ->toBeInstanceOf(MarkerHotspotItem::class);
+});
+
+it('rejects a disallowed class in a block in strict mode', function () {
+    $guide = TestGuideFactory::createOne();
+    $stored = storedStepWith(new UntrustedObject());
+
+    Settings::override(['serialization' => ['strict' => true]]);
+
+    expect(fn () => loadedSteps($guide, $stored))
+        ->toThrow(
+            ClassNotAllowedException::class,
+            sprintf('Unserializing "%s" in scope "block" is not allowed.', UntrustedObject::class),
+        )
+        ->and(UntrustedObject::isUnserialized())
+        ->toBeFalse();
+});
+
+it('loads a date with a locale in a block without a deprecation', function () {
+    $guide = TestGuideFactory::createOne();
+    $stored = storedStepWith(Carbon::parse('2026-01-01')->locale('de'));
+    $loaded = null;
+
+    $deprecations = deprecationsTriggeredBy(function () use ($guide, $stored, &$loaded) {
+        $loaded = loadedSteps($guide, $stored);
+    });
+
+    expect($deprecations)
+        ->toBe([])
+        ->and($loaded[0]['title']->getData())
+        ->toBeInstanceOf(Carbon::class);
 });

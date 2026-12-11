@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 use OpenDxp\Db;
 use OpenDxp\Model\DataObject\Concrete;
+use OpenDxp\Model\DataObject\TestGuide;
 
 /**
  * The query table holds what a listing filters on, which can differ from what the getter returns.
@@ -37,4 +38,18 @@ function storedRow(Concrete $object): array
         sprintf('SELECT * FROM object_store_%s WHERE oo_id = ?', $object->getClassId()),
         [$object->getId()],
     );
+}
+
+/**
+ * Loads the steps of a guide from the stored form of its block field.
+ */
+function loadedSteps(TestGuide $guide, string $stored): array
+{
+    return $guide
+        ->getClass()
+        ->getFieldDefinition('steps')
+        ->getDataFromResource($stored, $guide, [
+            'owner' => $guide,
+            'fieldname' => 'steps',
+        ]);
 }

@@ -122,8 +122,8 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
             'cropHeight' => $this->cropHeight,
             'cropTop' => $this->cropTop,
             'cropLeft' => $this->cropLeft,
-            'hotspots' => $this->hotspots,
-            'marker' => $this->marker,
+            'hotspots' => Element\Data\MarkerHotspotItem::getHotspotsForResource($this->hotspots),
+            'marker' => Element\Data\MarkerHotspotItem::getHotspotsForResource($this->marker),
             'thumbnail' => $this->thumbnail,
         ];
     }
@@ -145,7 +145,7 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
                                 $metaData = get_object_vars($metaData);
                             }
 
-                            if (in_array($metaData['type'], ['object', 'asset', 'document'])
+                            if (in_array($metaData['type'], Element\Data\MarkerHotspotItem::ELEMENT_TYPES, true)
                             && $el = Element\Service::getElementById($metaData['type'], (int) $metaData['value'])) {
                                 $metaData['value'] = $el;
                             }
@@ -260,28 +260,11 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
     public function setDataFromResource(mixed $data): static
     {
         $unserializedData = $this->getUnserializedData($data) ?? [];
+        $marker = is_array($unserializedData['marker'] ?? null) ? $unserializedData['marker'] : [];
+        $hotspots = is_array($unserializedData['hotspots'] ?? null) ? $unserializedData['hotspots'] : [];
 
-        $rewritePath = function ($data) {
-            if (!is_array($data)) {
-                return [];
-            }
-
-            foreach ($data as &$element) {
-                if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
-                    foreach ($element['data'] as &$metaData) {
-                        // this is for backward compatibility (Array vs. MarkerHotspotItem)
-                        if (is_array($metaData)) {
-                            $metaData = new Element\Data\MarkerHotspotItem($metaData);
-                        }
-                    }
-                }
-            }
-
-            return $data;
-        };
-
-        $unserializedData['marker'] = $rewritePath($unserializedData['marker'] ?? []);
-        $unserializedData['hotspots'] = $rewritePath($unserializedData['hotspots'] ?? []);
+        $unserializedData['marker'] = Element\Data\MarkerHotspotItem::createHotspotItems($marker);
+        $unserializedData['hotspots'] = Element\Data\MarkerHotspotItem::createHotspotItems($hotspots);
 
         $this->setData($unserializedData);
 
@@ -299,7 +282,7 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
                 if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                     foreach ($element['data'] as &$metaData) {
                         $metaData = new Element\Data\MarkerHotspotItem($metaData);
-                        if (in_array($metaData['type'], ['object', 'asset', 'document'])) {
+                        if (in_array($metaData['type'], Element\Data\MarkerHotspotItem::ELEMENT_TYPES, true)) {
                             $el = Element\Service::getElementByPath($metaData['type'], $metaData->getValue());
                             $metaData['value'] = $el;
                         }
@@ -466,10 +449,6 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
             foreach ($data as $element) {
                 if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                     foreach ($element['data'] as $metaData) {
-                        if ($metaData instanceof Element\Data\MarkerHotspotItem) {
-                            $metaData = get_object_vars($metaData);
-                        }
-
                         if ($metaData['value'] instanceof Element\ElementInterface && !array_key_exists($metaData['value']->getCacheTag(), $tags)) {
                             $tags = $metaData['value']->getCacheTags($tags);
                         }
@@ -508,10 +487,6 @@ class Image extends Model\Document\Editable implements IdRewriterInterface, Edit
             foreach ($data as $element) {
                 if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                     foreach ($element['data'] as $metaData) {
-                        if ($metaData instanceof Element\Data\MarkerHotspotItem) {
-                            $metaData = get_object_vars($metaData);
-                        }
-
                         if ($metaData['value'] instanceof Element\ElementInterface) {
                             $dependencies[$metaData['type'] . '_' . $metaData['value']->getId()] = [
                                 'id' => $metaData['value']->getId(),

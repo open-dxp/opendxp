@@ -88,8 +88,8 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
             }
 
             $metaData = [
-                'hotspots' => $data->getHotspots(),
-                'marker' => $data->getMarker(),
+                'hotspots' => Element\Data\MarkerHotspotItem::getHotspotsForResource($data->getHotspots()),
+                'marker' => Element\Data\MarkerHotspotItem::getHotspotsForResource($data->getMarker()),
                 'crop' => $data->getCrop(),
             ];
 
@@ -123,38 +123,21 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
             // check if the data is JSON (backward compatibility)
             $md = json_decode($metaData, true);
             if (!$md) {
-                $md = Serialize::unserialize($metaData);
+                $md = Serialize::unserialize($metaData, ['allowed_classes' => [Element\Data\MarkerHotspotItem::class]]);
             } elseif (is_array($md)) {
                 $md['hotspots'] = $md;
             }
 
-            $hotspots = empty($md['hotspots']) ? [] : $md['hotspots'];
-            $marker = empty($md['marker']) ? [] : $md['marker'];
+            $hotspots = is_array($md['hotspots'] ?? null) ? $md['hotspots'] : [];
+            $marker = is_array($md['marker'] ?? null) ? $md['marker'] : [];
             $crop = empty($md['crop']) ? [] : $md['crop'];
 
-            $rewritePath = function ($data) {
-                if (!is_array($data)) {
-                    return [];
-                }
-
-                foreach ($data as &$element) {
-                    if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
-                        foreach ($element['data'] as &$metaData) {
-                            // this is for backward compatibility (Array vs. MarkerHotspotItem)
-                            if (is_array($metaData)) {
-                                $metaData = new Element\Data\MarkerHotspotItem($metaData);
-                            }
-                        }
-                    }
-                }
-
-                return $data;
-            };
-
-            $hotspots = $rewritePath($hotspots);
-            $marker = $rewritePath($marker);
-
-            $value = new DataObject\Data\Hotspotimage((int)$imageId, $hotspots, $marker, $crop);
+            $value = new DataObject\Data\Hotspotimage(
+                (int)$imageId,
+                Element\Data\MarkerHotspotItem::createHotspotItems($hotspots),
+                Element\Data\MarkerHotspotItem::createHotspotItems($marker),
+                $crop,
+            );
 
             if (isset($params['owner'])) {
                 $value->_setOwner($params['owner']);
@@ -233,7 +216,9 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
                 if (array_key_exists('data', $element) && is_array($element['data']) && count($element['data']) > 0) {
                     foreach ($element['data'] as &$metaData) {
                         $metaData = new Element\Data\MarkerHotspotItem($metaData);
-                        if (in_array($metaData['type'], ['object', 'asset', 'document']) && $metaData->getValue()) {
+                        if (in_array($metaData['type'], Element\Data\MarkerHotspotItem::ELEMENT_TYPES, true)
+                            && $metaData->getValue()
+                        ) {
                             $el = Element\Service::getElementByPath($metaData['type'], $metaData->getValue());
                             $metaData['value'] = $el;
                         }
@@ -508,8 +493,8 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
     {
         if ($value instanceof DataObject\Data\Hotspotimage) {
             $result = [];
-            $result['hotspots'] = $value->getHotspots();
-            $result['marker'] = $value->getMarker();
+            $result['hotspots'] = Element\Data\MarkerHotspotItem::getHotspotsForResource($value->getHotspots());
+            $result['marker'] = Element\Data\MarkerHotspotItem::getHotspotsForResource($value->getMarker());
             $result['crop'] = $value->getCrop();
 
             $image = $value->getImage();
@@ -532,8 +517,8 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
     {
         if (is_array($value)) {
             $image = new DataObject\Data\Hotspotimage();
-            $image->setHotspots($value['hotspots']);
-            $image->setMarker($value['marker']);
+            $image->setHotspots($this->loadElementsOfPlainItems($value['hotspots']));
+            $image->setMarker($this->loadElementsOfPlainItems($value['marker']));
             $image->setCrop($value['crop']);
             if ($value['image'] ?? false) {
                 $type = $value['image']['type'];
@@ -548,6 +533,36 @@ class Hotspotimage extends Data implements ResourcePersistenceAwareInterface, Qu
         }
 
         return null;
+    }
+
+    /**
+     * Loads the element of every plain array item. normalize() stores the element as its ID.
+     *
+     * @param array[]|null $hotspots
+     *
+     * @return array[]|null
+     */
+    private function loadElementsOfPlainItems(?array $hotspots): ?array
+    {
+        foreach ($hotspots ?? [] as $index => $hotspot) {
+            if (!is_array($hotspot['data'] ?? null)) {
+                continue;
+            }
+
+            foreach ($hotspot['data'] as $key => $item) {
+                $holdsElementId = is_array($item)
+                    && in_array($item['type'] ?? null, Element\Data\MarkerHotspotItem::ELEMENT_TYPES, true)
+                    && is_numeric($item['value'] ?? null);
+                if ($holdsElementId) {
+                    $hotspots[$index]['data'][$key]['value'] = Element\Service::getElementById(
+                        $item['type'],
+                        (int) $item['value'],
+                    );
+                }
+            }
+        }
+
+        return $hotspots;
     }
 
     /**

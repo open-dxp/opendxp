@@ -19,4 +19,15 @@ enum SerializationScope: string
 {
     case Authentication = 'authentication';
     case TmpStore = 'tmp_store';
+    case Block = 'block';
+    case Editable = 'editable';
+    case AssetCustomSettings = 'asset_custom_settings';
+
+    public function shouldReturnNullForDisallowedClasses(): bool
+    {
+        return match ($this) {
+            self::Authentication, self::TmpStore => true,
+            self::Block, self::Editable, self::AssetCustomSettings => false,
+        };
+    }
 }

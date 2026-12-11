@@ -132,7 +132,7 @@ class Video extends Data implements
     public function getDataFromResource(mixed $data, ?Concrete $object = null, array $params = []): ?DataObject\Data\Video
     {
         if ($data) {
-            $raw = Serialize::unserialize($data);
+            $raw = Serialize::unserialize($data, ['allowed_classes' => false]);
 
             if ($raw['type'] === 'asset' && $asset = Asset::getById((int) $raw['data'])) {
                 $raw['data'] = $asset;
