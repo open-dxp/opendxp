@@ -65,7 +65,7 @@ class Dao extends AbstractDao
             $this->db->executeStatement(
                 'UPDATE search_backend_data
                     SET fullpath = CONCAT(?, SUBSTRING(fullpath, CHAR_LENGTH(?) + 1))
-                    WHERE fullpath LIKE ? AND maintype = ?',
+                    WHERE fullpath LIKE CAST(? AS BINARY) AND maintype = ?',
                 [
                     $this->model->getFullPath() . '/',
                     $oldFullPath . '/',

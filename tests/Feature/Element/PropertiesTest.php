@@ -18,6 +18,7 @@ namespace OpenDxp\Tests\Feature\Element;
 
 use OpenDxp\Db;
 use OpenDxp\Model\Asset;
+use OpenDxp\Model\Element\Service;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetFolderFactory;
 use OpenDxp\Test\Factory\AssetImageFactory;
@@ -126,3 +127,24 @@ it('leaves the properties of another element type alone when a folder of the sam
     expect(Db::get()->fetchOne('SELECT cpath FROM properties WHERE cid = ? AND ctype = "asset"', [$asset->getId()]))
         ->toBe($asset->getRealFullPath());
 });
+
+it('leaves the property paths below a sibling whose key differs only in case when an element moves', function (
+    string $factory,
+) {
+    $moved = $factory::createOne();
+    $factory::new()->withParent($moved)->create();
+    $sibling = $factory::createOne(['key' => strtoupper($moved->getKey())]);
+    $target = $factory::createOne();
+    $child = $factory::new()
+        ->withParent($sibling)
+        ->withProperty('kept', 'input', 'one')
+        ->create();
+    $moved->setParentId($target->getId());
+
+    $moved->save();
+
+    expect(Db::get()->fetchOne(
+        'SELECT cpath FROM properties WHERE cid = ? AND ctype = ?',
+        [$child->getId(), Service::getElementType($child)],
+    ))->toBe($child->getRealFullPath());
+})->with('property holders');

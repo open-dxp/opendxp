@@ -203,19 +203,19 @@ class Dao extends Model\Element\Dao
             //update object child paths
             // we don't update the modification date here, as this can have side-effects when there's an unpublished version for an element
             $this->db->executeStatement(
-                'UPDATE objects SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE ?',
+                'UPDATE objects SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE CAST(? AS BINARY)',
                 [$newPath . '/', $oldPath . '/', $userId, Helper::escapeLike($oldPath) . '/%']
             );
 
             //update object child permission paths
             $this->db->executeStatement(
-                'UPDATE users_workspaces_object SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE cpath LIKE ?',
+                'UPDATE users_workspaces_object SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE cpath LIKE CAST(? AS BINARY)',
                 [$newPath . '/', $oldPath . '/', Helper::escapeLike($oldPath) . '/%']
             );
 
             //update object child properties paths
             $this->db->executeStatement(
-                'UPDATE properties SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE ctype = ? AND cpath LIKE ?',
+                'UPDATE properties SET cpath = CONCAT(?, SUBSTRING(cpath, CHAR_LENGTH(?) + 1)) WHERE ctype = ? AND cpath LIKE CAST(? AS BINARY)',
                 [$newPath . '/', $oldPath . '/', 'object', Helper::escapeLike($oldPath) . '/%']
             );
 
