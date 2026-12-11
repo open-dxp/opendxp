@@ -293,23 +293,29 @@ class Processor
 
         $lock->release();
 
-        if ($asset) {
-            $customSetting = $asset->getCustomSetting('thumbnails');
-            $customSetting = is_array($customSetting) ? $customSetting : [];
+        // Another process can save the asset during conversion.
+        $storedAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]);
+        $configName = $instance->getConfig()->getName();
+        $customSetting = $storedAsset?->getCustomSetting('thumbnails');
+        $jobProcessId = $customSetting[$configName]['processId'] ?? null;
 
-            if (array_key_exists($instance->getConfig()->getName(), $customSetting)
-                && array_key_exists('formats', $customSetting[$instance->getConfig()->getName()])
-                && is_array($customSetting[$instance->getConfig()->getName()]['formats'])) {
-                $formats = [...$customSetting[$instance->getConfig()->getName()]['formats'], ...$formats];
+        // A new upload or a newer job replaces the state of this job.
+        if ($storedAsset instanceof Model\Asset\Video && $jobProcessId === $instance->getProcessId()) {
+            $storedFormats = $customSetting[$configName]['formats'] ?? null;
+            if (is_array($storedFormats)) {
+                $formats = [...$storedFormats, ...$formats];
             }
 
-            $customSetting[$instance->getConfig()->getName()] = [
+            $customSetting[$configName] = [
                 'status' => $conversionStatus,
                 'formats' => $formats,
             ];
 
+            $storedAsset->setCustomSetting('thumbnails', $customSetting);
+            self::saveWithoutVersion($storedAsset);
+
+            // With a sync transport the caller reads the thumbnails from its own instance.
             $asset->setCustomSetting('thumbnails', $customSetting);
-            self::saveWithoutVersion($asset);
         }
 
         @unlink($workerSourceFile);
