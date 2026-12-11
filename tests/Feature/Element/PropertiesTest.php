@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Element;
 
+use OpenDxp\Db;
 use OpenDxp\Model\Asset;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetFolderFactory;
@@ -93,3 +94,35 @@ it('returns an element property as the element it points at', function (string $
         ->getId()
         ->toBe($image->getId());
 })->with('property holders');
+
+it('keeps its own property over an inherited one of the same name after it moves', function (string $factory) {
+    $oldParent = $factory::createOne(['key' => 'a-old']);
+    $newParent = $factory::new()
+        ->withInheritableProperty('shared', 'input', 'inherited')
+        ->create(['key' => 'z-new']);
+    $holder = $factory::new()
+        ->withParent($oldParent)
+        ->withProperty('shared', 'input', 'own')
+        ->create();
+    $holder = Elements::refresh($holder);
+    $holder->setParentId($newParent->getId());
+
+    $holder->save();
+
+    expect(Elements::refresh($holder)->getProperty('shared'))->toBe('own');
+})->with('property holders');
+
+it('leaves the properties of another element type alone when a folder of the same path moves', function () {
+    $documentFolder = DocumentFolderFactory::createOne(['key' => 'shared-path']);
+    $assetFolder = AssetFolderFactory::createOne(['key' => 'shared-path']);
+    $asset = AssetFolderFactory::new()
+        ->withParent($assetFolder)
+        ->withProperty('kept', 'input', 'one')
+        ->create();
+    $documentFolder->setKey('moved-path');
+
+    $documentFolder->save();
+
+    expect(Db::get()->fetchOne('SELECT cpath FROM properties WHERE cid = ? AND ctype = "asset"', [$asset->getId()]))
+        ->toBe($asset->getRealFullPath());
+});

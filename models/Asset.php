@@ -517,6 +517,7 @@ class Asset extends Element\AbstractElement
 
                         // First make DB updates:
                         $this->getDao()->updateWorkspaces();
+                        $this->getDao()->updatePropertyPaths();
                         $updatedChildren = $this->getDao()->updateChildPaths($oldPath);
 
                         // then update thumbnails
