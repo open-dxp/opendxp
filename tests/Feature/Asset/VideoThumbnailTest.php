@@ -18,10 +18,10 @@ namespace OpenDxp\Tests\Feature\Asset;
 
 use OpenDxp\Db;
 use OpenDxp\Model\Asset\Video\Thumbnail\Processor;
-use OpenDxp\Tool\Serialize;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetVideoFactory;
 use OpenDxp\Test\Factory\VideoThumbnailConfigFactory;
+use OpenDxp\Tool\Serialize;
 
 it('converts a video to the formats of its thumbnail', function () {
     $config = VideoThumbnailConfigFactory::new()
