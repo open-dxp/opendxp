@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Element;
 
+use Exception;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Recyclebin;
@@ -24,6 +25,7 @@ use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\TestFoundation\Container;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
 use OpenDxp\Tool\Storage;
+use stdClass;
 
 function recycled(string $path): Item
 {
@@ -68,6 +70,16 @@ it('restores a deleted element', function () {
     recycled($object->getFullPath())->restore();
 
     expect(DataObject::getById($object->getId()))->toBeInstanceOf($object::class);
+});
+
+it('rejects an item without an element', function () {
+    $object = TestFieldTypesFactory::createOne();
+    Item::create($object, $this->user);
+    $item = recycled($object->getFullPath());
+    Storage::get('recycle_bin')->write($item->getStorageFile(), serialize(new stdClass()));
+
+    expect(fn () => $item->restore())
+        ->toThrow(Exception::class, sprintf('Recycle bin item %d holds no element.', $item->getId()));
 });
 
 it('stores the children of an element it takes in', function () {

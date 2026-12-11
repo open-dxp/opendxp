@@ -67,7 +67,8 @@ class Service
         $new_serialized_object = 'O:'.strlen($to_class).':"'.$to_class . '":';
         $new_serialized_object .= substr($old_serialized_object, strlen($old_serialized_prefix));
 
-        return Serialize::unserialize($new_serialized_object);
+        // The data is the document serialized above, so its classes depend on the project.
+        return Serialize::unserialize($new_serialized_object, ['allowed_classes' => true]);
     }
 
     /**

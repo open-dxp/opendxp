@@ -16,10 +16,12 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Tool;
 
+use Monolog\Handler\TestHandler;
 use OpenDxp\Security\User\User as SecurityUser;
 use OpenDxp\Test\Factory\DataObjectFolderFactory;
 use OpenDxp\Test\Factory\DocumentFolderFactory;
 use OpenDxp\Test\Factory\UserFactory;
+use OpenDxp\TestFoundation\Container;
 use OpenDxp\Tool\Authentication;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 
@@ -60,3 +62,22 @@ it('signs no one in for a token it cannot unserialize', function (string $token)
     'a token that is no serialized data' => ['this is not a valid serialized payload at all'],
     'a token naming a class that does not exist' => ['O:34:"Totally\Nonexistent\FakeClassXyz":0:{}'],
 ]);
+
+it('signs no one in and logs a warning for a broken token', function () {
+    $handler = new TestHandler();
+    Container::get('monolog.logger.opendxp')->pushHandler($handler);
+    $securityUser = new SecurityUser(UserFactory::createOne());
+    $token = new PostAuthenticationToken(
+        $securityUser,
+        'opendxp_admin',
+        $securityUser->getRoles(),
+    );
+    $request = requestWithAdminToken(substr(serialize($token), 0, -10));
+
+    $signedIn = Authentication::authenticateSession($request);
+
+    expect($signedIn)
+        ->toBeNull()
+        ->and($handler->hasWarning('Failed to unserialize the security token from the session.'))
+        ->toBeTrue();
+});

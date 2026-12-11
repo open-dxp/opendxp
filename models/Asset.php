@@ -52,6 +52,7 @@ use OpenDxp\Model\Element\ValidationException;
 use OpenDxp\Model\Exception\NotFoundException;
 use OpenDxp\SystemSettingsConfig;
 use OpenDxp\Tool;
+use OpenDxp\Tool\SerializationScope;
 use OpenDxp\Tool\Serialize;
 use OpenDxp\Tool\Storage;
 use Override;
@@ -1337,7 +1338,10 @@ class Asset extends Element\AbstractElement
                 $this->customSettingsCanBeCached = false;
             }
 
-            $customSettings = Serialize::unserialize($customSettings);
+            $customSettings = Serialize::unserializeWithScope(
+                SerializationScope::AssetCustomSettings,
+                $customSettings,
+            );
         }
 
         if ($customSettings instanceof stdClass) {

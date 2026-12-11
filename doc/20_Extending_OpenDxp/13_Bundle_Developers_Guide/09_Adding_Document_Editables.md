@@ -27,6 +27,9 @@ class Markdown extends \OpenDxp\Model\Document\Editable
 }
 ```
 
+Add the class of the stored object to the `editable` scope when the editable stores an object. See
+[Restrict Deserialization Classes](../../19_Development_Tools_and_Details/10_Security_Authentication/06_Restrict_Deserialization_Classes.md).
+
 ## 2) Register the editable on the editable map
 
 Next we need to update `opendxp.documents.editables.map` configuration to include our editable. This can be done in any config

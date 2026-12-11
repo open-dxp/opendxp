@@ -57,16 +57,12 @@ final class OpenDxpCoreExtension extends ConfigurableExtension implements Prepen
     #[Override]
     public function prepend(ContainerBuilder $container): void
     {
-        $container->prependExtensionConfig('opendxp', [
-            'serialization' => [
-                SerializationScope::Authentication->value => [
-                    'allowed_classes' => Configuration::getBuiltInAllowedClasses(SerializationScope::Authentication),
-                ],
-                SerializationScope::TmpStore->value => [
-                    'allowed_classes' => Configuration::getBuiltInAllowedClasses(SerializationScope::TmpStore),
-                ],
-            ],
-        ]);
+        $serialization = [];
+        foreach (SerializationScope::cases() as $scope) {
+            $serialization[$scope->value]['allowed_classes'] = Configuration::getBuiltInAllowedClasses($scope);
+        }
+
+        $container->prependExtensionConfig('opendxp', ['serialization' => $serialization]);
     }
 
     public function loadInternal(array $config, ContainerBuilder $container): void
