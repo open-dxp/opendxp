@@ -1062,6 +1062,16 @@ abstract class AbstractObject extends Model\Element\AbstractElement
     }
 
     /**
+     * @internal
+     *
+     * @param list<array<string, mixed>> $rows
+     */
+    public function __setRawRelationData(array $rows): void
+    {
+        $this->__rawRelationData = $rows;
+    }
+
+    /**
      * load lazy loaded fields before cloning
      */
     #[Override]
