@@ -6,6 +6,7 @@
 - [BUGFIX] Changes saved to a video during conversion are no longer lost
 - [BUGFIX] A workflow without `label` and a transition without `options` work. They failed with an error before
 - [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
+- [BUGFIX] `opendxp_url()` keeps an `object` value from the query string, such as a class name or a list, as a plain parameter of the link. It failed with an error before
 
 ## 1.5.8
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-060] Mails fetch remote stylesheets from public hosts only
