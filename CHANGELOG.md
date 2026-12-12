@@ -32,6 +32,7 @@
   1. Only if one of these uses a controller that neither extends `AbstractController` nor is a service tagged `controller.service_arguments`: add `#[AsController]` to the class.
 - [BUGFIX] Navigation page types must extend `Page`, and select field options need a data object class. Other classes are no longer constructed
 - [BUGFIX] Pasting the contents of an object into another one replaces its relations instead of adding to them, and both objects keep their own scheduled tasks. The tasks of the source moved to the target before
+- [BUGFIX] Pasting the contents of an object into another one keeps the published state, the position, the type, the sort of the children, the owner, the creation date and the lock of the target. A published target went offline when the source was unpublished before
 - [BUGFIX] Static route links work while the router loads its routes. They failed with "Not supported name" for the rest of the process before
 - [BUGFIX] A moved element keeps its own properties over inherited ones of the same name, and a moved document no longer rewrites the properties of assets and objects under the same path. Pages below a moved site root find their site without a cache clear
 - [BUGFIX] Moving an element changes only the path prefix of its children

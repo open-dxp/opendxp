@@ -258,6 +258,14 @@ class Service extends Model\Element\Service
         $new->setPath($target->getRealPath());
         $new->setKey($target->getKey());
         $new->setParentId($target->getParentId());
+        $new->setPublished($target->isPublished());
+        $new->setIndex($target->getIndex());
+        $new->setType($target->getType());
+        $new->setChildrenSortBy($target->getChildrenSortBy());
+        $new->setChildrenSortOrder($target->getChildrenSortOrder());
+        $new->setCreationDate((int) $target->getCreationDate());
+        $new->setUserOwner((int) $target->getUserOwner());
+        $new->setLocked($target->getLocked());
         // The save compares the relations against these rows, and the clone holds those of the source.
         $new->__setRawRelationData($target->__getRawRelationData());
         $new->setScheduledTasks($target->getScheduledTasks());

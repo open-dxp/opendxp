@@ -82,3 +82,32 @@ it('keeps the scheduled tasks of the target and of the source', function () {
         ->and($sourceTasks[0]->getAction())
         ->toBe('publish');
 });
+
+it('keeps the state of the target in the tree', function () {
+    $source = TestLazyRelationsFactory::createOne([
+        'published' => false,
+        'index' => 7,
+        'locked' => null,
+        'userOwner' => 2,
+        'creationDate' => 1_700_000_000,
+    ]);
+    $target = TestLazyRelationsFactory::createOne([
+        'published' => true,
+        'index' => 3,
+        'locked' => 'self',
+        'userOwner' => 5,
+        'creationDate' => 1_600_000_000,
+    ]);
+
+    (new Service())->copyContents($target, Elements::refresh($source));
+
+    $copied = Elements::refresh($target);
+
+    expect([
+        $copied->isPublished(),
+        $copied->getIndex(),
+        $copied->getLocked(),
+        $copied->getUserOwner(),
+        $copied->getCreationDate(),
+    ])->toBe([true, 3, 'self', 5, 1_600_000_000]);
+});
