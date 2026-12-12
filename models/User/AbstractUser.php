@@ -18,11 +18,14 @@ namespace OpenDxp\Model\User;
 
 use Exception;
 use OpenDxp\Cache\RuntimeCache;
+use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Event\Model\UserRoleEvent;
 use OpenDxp\Event\Traits\RecursionBlockingEventDispatchHelperTrait;
 use OpenDxp\Event\UserRoleEvents;
 use OpenDxp\Model;
 use ReflectionClass;
+use Throwable;
 
 /**
  * @method \OpenDxp\Model\User\AbstractUser\Dao getDao()
@@ -180,9 +183,11 @@ abstract class AbstractUser extends Model\AbstractModel implements AbstractUserI
             throw new Exception('Invalid name for user/role `' . $this->getName() . '` (allowed characters: a-z A-Z 0-9 -.~_@)');
         }
 
-        $this->beginTransaction();
+        $levelAtEntry = Db::get()->getTransactionNestingLevel();
 
         try {
+            $this->beginTransaction();
+
             if (!$this->getId()) {
                 $this->getDao()->create();
             }
@@ -190,8 +195,8 @@ abstract class AbstractUser extends Model\AbstractModel implements AbstractUserI
             $this->update();
 
             $this->commit();
-        } catch (Exception $e) {
-            $this->rollBack();
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
             throw $e;
         }

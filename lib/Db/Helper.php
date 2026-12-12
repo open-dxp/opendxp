@@ -22,7 +22,9 @@ use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Types\Type;
 use Exception;
 use LogicException;
+use OpenDxp\Logger;
 use OpenDxp\Model\Element\ValidationException;
+use Throwable;
 
 class Helper
 {
@@ -132,5 +134,51 @@ class Helper
         }
 
         return $newData;
+    }
+
+    /**
+     * It never throws, so the exception of the caller stays the one that is thrown. It returns false when the
+     * transaction at the level is lost or the level is not reached, because then only the code that opened the
+     * transaction may start it again.
+     *
+     * @internal
+     */
+    public static function restoreTransactionLevel(Connection $db, int $level): bool
+    {
+        $isSavepointLost = false;
+
+        while (($current = $db->getTransactionNestingLevel()) > $level) {
+            try {
+                $db->rollBack();
+
+                continue;
+            } catch (Throwable $e) {
+                Logger::error((string) $e);
+            }
+
+            if ($db->getTransactionNestingLevel() < $current) {
+                continue;
+            }
+
+            // A deadlock drops the savepoint with the transaction, and commit() lowers the level even when it fails.
+            $isSavepointLost = true;
+
+            try {
+                $db->commit();
+            } catch (Throwable) {
+            }
+
+            if ($db->getTransactionNestingLevel() >= $current) {
+                Logger::warn(sprintf('The transaction level stays at %d instead of %d.', $current, $level));
+
+                break;
+            }
+        }
+
+        if ($db->getTransactionNestingLevel() !== $level) {
+            return false;
+        }
+
+        return $level === 0 || (!$isSavepointLost && !$db->isRollbackOnly());
     }
 }

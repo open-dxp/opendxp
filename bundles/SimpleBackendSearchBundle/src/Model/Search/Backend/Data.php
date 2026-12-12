@@ -23,6 +23,8 @@ use OpenDxp;
 use OpenDxp\Bundle\SimpleBackendSearchBundle\Event\Model\SearchBackendEvent;
 use OpenDxp\Bundle\SimpleBackendSearchBundle\Event\SearchBackendEvents;
 use OpenDxp\Bundle\SimpleBackendSearchBundle\Model\Search\Backend\Data\Dao;
+use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Event\Traits\RecursionBlockingEventDispatchHelperTrait;
 use OpenDxp\Loader\ImplementationLoader\Exception\UnsupportedException;
 use OpenDxp\Logger;
@@ -31,6 +33,7 @@ use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Element;
+use Throwable;
 
 /**
  * @internal
@@ -511,26 +514,22 @@ class Data extends AbstractModel
         if ($this->id instanceof Data\Id) {
             $this->dispatchEvent(new SearchBackendEvent($this), SearchBackendEvents::PRE_SAVE);
 
+            $levelAtEntry = Db::get()->getTransactionNestingLevel();
+
             $maxRetries = 5;
             for ($retries = 0; $retries < $maxRetries; $retries++) {
-                $this->beginTransaction();
-
                 try {
+                    $this->beginTransaction();
+
                     $this->getDao()->save();
 
                     $this->commit();
 
                     break; // transaction was successfully completed, so we cancel the loop here -> no restart required
-                } catch (Exception $e) {
-                    try {
-                        $this->rollBack();
-                    } catch (Exception $er) {
-                        // PDO adapter throws exceptions if rollback fails
-                        Logger::error((string) $er);
-                    }
+                } catch (Throwable $e) {
+                    $canRestart = Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
-                    // we try to start the transaction $maxRetries times again (deadlocks, ...)
-                    if ($e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
+                    if ($canRestart && $e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
                         $run = $retries + 1;
                         $waitTime = random_int(1, 5) * 100000; // microseconds
                         Logger::warn('Unable to finish transaction (' . $run . ". run) because of the following reason '" . $e->getMessage() . "'. --> Retrying in " . $waitTime . ' microseconds ... (' . ($run + 1) . ' of ' . $maxRetries . ')');
