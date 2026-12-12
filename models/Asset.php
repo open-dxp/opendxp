@@ -27,6 +27,8 @@ use OpenDxp;
 use OpenDxp\Cache;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Config;
+use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Event\AssetEvents;
 use OpenDxp\Event\FrontendEvents;
 use OpenDxp\Event\Model\AssetEvent;
@@ -493,11 +495,12 @@ class Asset extends Element\AbstractElement
             // we wrap the save actions in a loop here, to restart the database transactions in the case it fails
             // if a transaction fails it gets restarted $maxRetries times, then the exception is thrown out
             // especially useful to avoid problems with deadlocks in multi-threaded environments (forked workers, ...)
+            $levelAtEntry = Db::get()->getTransactionNestingLevel();
             $maxRetries = 5;
             for ($retries = 0; $retries < $maxRetries; $retries++) {
-                $this->beginTransaction();
-
                 try {
+                    $this->beginTransaction();
+
                     if (!$isUpdate) {
                         $this->getDao()->create();
                     }
@@ -549,16 +552,10 @@ class Asset extends Element\AbstractElement
                     $this->commit();
 
                     break; // transaction was successfully completed, so we cancel the loop here -> no restart required
-                } catch (Exception $e) {
-                    try {
-                        $this->rollBack();
-                    } catch (Exception $er) {
-                        // PDO adapter throws exceptions if rollback fails
-                        Logger::error((string) $er);
-                    }
+                } catch (Throwable $e) {
+                    $canRestart = Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
-                    // we try to start the transaction $maxRetries times again (deadlocks, ...)
-                    if ($e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
+                    if ($canRestart && $e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
                         $run = $retries + 1;
                         $waitTime = random_int(1, 5) * 100000; // microseconds
                         Logger::warn('Unable to finish transaction (' . $run . ". run) because of the following reason '" . $e->getMessage() . "'. --> Retrying in " . $waitTime . ' microseconds ... (' . ($run + 1) . ' of ' . $maxRetries . ')');
@@ -994,9 +991,11 @@ class Asset extends Element\AbstractElement
 
         $this->dispatchEvent(new AssetEvent($this), AssetEvents::PRE_DELETE);
 
-        $this->beginTransaction();
+        $levelAtEntry = Db::get()->getTransactionNestingLevel();
 
         try {
+            $this->beginTransaction();
+
             $this->closeStream();
 
             // remove children
@@ -1040,13 +1039,8 @@ class Asset extends Element\AbstractElement
 
             $this->clearThumbnails(true);
 
-        } catch (Exception $e) {
-            try {
-                $this->rollBack();
-            } catch (Exception $er) {
-                // PDO adapter throws exceptions if rollback fails
-                Logger::info((string) $er);
-            }
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
             $failureEvent = new AssetEvent($this);
             $failureEvent->setArgument('exception', $e);

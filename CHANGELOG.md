@@ -53,6 +53,9 @@
 - [BUGFIX] WebDAV restores deleted assets only from its own delete log
 - [BUGFIX] A workflow without `label` and a transition without `options` work. They failed with an error before
 - [BUGFIX] `opendxp_url()` keeps an `object` value from the query string, such as a class name or a list, as a plain parameter of the link. It failed with an error before
+- [BUGFIX] A deadlock while saving an element inside a transaction of the project reaches the project. So do a lock wait timeout without `use_savepoints` and a missing language table of a data object. The save repeated its write before, and the project only saw its own commit fail
+- [BUGFIX] A deadlock in a nested save or delete with `use_savepoints` throws the deadlock and restores the transaction level. Later transactions of the process ran inside the lost transaction before
+- [BUGFIX] An `Error` in a listener while saving or deleting an element closes its transaction. The transaction stayed open before
 - [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
 
 ## 1.5.8
