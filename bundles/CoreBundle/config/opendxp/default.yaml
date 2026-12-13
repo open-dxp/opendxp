@@ -147,6 +147,7 @@ doctrine:
                 charset: UTF8MB4
                 logging: false
                 profiling: false
+                use_savepoints: true
                 options:
                   !php/const PDO::MYSQL_ATTR_INIT_COMMAND: "SET sql_mode = '';"
                 default_table_options:
