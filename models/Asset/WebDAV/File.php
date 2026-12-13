@@ -33,6 +33,11 @@ class File extends DAV\File
     {
     }
 
+    public function getAsset(): Asset
+    {
+        return $this->asset;
+    }
+
     public function getName(): string
     {
         return $this->asset->getFilename();

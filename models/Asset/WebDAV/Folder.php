@@ -76,6 +76,11 @@ class Folder extends DAV\Collection
             }
 
             $asset = Asset::getByPath($parentPath . '/' . $name);
+
+            // A path skips the list filter of getChildren(), so the asset itself is checked.
+            if ($asset && !$asset->isAllowed('list')) {
+                $asset = null;
+            }
         } elseif ($name instanceof Asset) {
             $asset = $name;
         }
@@ -89,6 +94,11 @@ class Folder extends DAV\Collection
         }
 
         throw new DAV\Exception\NotFound('File not found: ' . $name);
+    }
+
+    public function getAsset(): Asset
+    {
+        return $this->asset;
     }
 
     public function getName(): string
