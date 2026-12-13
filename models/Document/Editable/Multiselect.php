@@ -47,6 +47,11 @@ class Multiselect extends Model\Document\Editable implements EditmodeDataInterfa
 
     public function frontend()
     {
+        $config = $this->getConfig();
+        if (!isset($config['htmlspecialchars']) || $config['htmlspecialchars'] !== false) {
+            return htmlspecialchars(implode(',', $this->values));
+        }
+
         return implode(',', $this->values);
     }
 

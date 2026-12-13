@@ -28,6 +28,7 @@ use OpenDxp\Model\Site;
 use OpenDxp\Navigation\Iterator\PrefixRecursiveFilterIterator;
 use OpenDxp\Navigation\Page\Document as DocumentPage;
 use OpenDxp\Navigation\Page\Url;
+use OpenDxp\Security\SecurityHelper;
 use RecursiveIteratorIterator;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -376,7 +377,10 @@ class Builder
                 /** @var DocumentPage $page */
                 $page = new $this->pageClass();
                 if (!$child instanceof Document\Folder) {
-                    $page->setUri($path . $child->getProperty('navigation_parameters') . $child->getProperty('navigation_anchor'));
+                    $uri = $path
+                        . $child->getProperty('navigation_parameters')
+                        . $child->getProperty('navigation_anchor');
+                    $page->setUri(SecurityHelper::isScriptUrl($uri) ? '' : $uri);
                 }
                 $page->setLabel($child->getProperty('navigation_name'));
                 $page->setActive(false);

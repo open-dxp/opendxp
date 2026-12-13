@@ -87,7 +87,7 @@ class Wysiwyg extends Model\Document\Editable implements IdRewriterInterface, Ed
 
     public function setDataFromEditmode(mixed $data): static
     {
-        $this->text = $data;
+        $this->text = is_string($data) ? $this->getWysiwygSanitizer()->sanitizeFor('body', $data) : $data;
 
         return $this;
     }
