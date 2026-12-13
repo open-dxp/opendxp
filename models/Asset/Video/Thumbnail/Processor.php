@@ -109,7 +109,7 @@ class Processor
         }
 
         foreach ($formats as $format) {
-            $thumbDir = $asset->getRealPath().'/'.$asset->getId().'/video-thumb__'.$asset->getId().'__'.$config->getName();
+            $thumbDir = self::getThumbnailDirectory($asset, $config);
             $filename = preg_replace("/\." . preg_quote(pathinfo($asset->getFilename(), PATHINFO_EXTENSION), '/') . '/', '', $asset->getFilename()) . '.' . $format;
             $storagePath = $thumbDir . '/' . $filename;
             $tmpPath = File::getLocalTempFilePath($format);
@@ -245,6 +245,15 @@ class Processor
                 Logger::info('finished video ' . $converter->getFormat() . ' to ' . $converter->getDestinationFile());
 
                 if ($success) {
+                    // The video can move while it converts, so the file goes to the folder it is in now.
+                    $currentAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]);
+                    $currentAsset = $currentAsset instanceof Model\Asset\Video ? $currentAsset : $asset;
+                    $storageFile = sprintf(
+                        '%s/%s',
+                        self::getThumbnailDirectory($currentAsset, $instance->getConfig()),
+                        basename($converter->getStorageFile())
+                    );
+
                     $source = fopen($converter->getDestinationFile(), 'rb');
                     if (false === $source) {
                         $conversionStatus = 'error';
@@ -253,7 +262,7 @@ class Processor
                         continue;
                     }
 
-                    Storage::get('thumbnail')->writeStream($converter->getStorageFile(), $source);
+                    Storage::get('thumbnail')->writeStream($storageFile, $source);
 
                     fclose($source);
 
@@ -262,7 +271,7 @@ class Processor
                     if ($converter->getFormat() === 'mpd') {
                         $streamFilesPath = str_replace('.mpd', '-stream*.mp4', $converter->getDestinationFile());
                         $streams = glob($streamFilesPath);
-                        $parentPath = dirname($converter->getStorageFile());
+                        $parentPath = dirname($storageFile);
 
                         foreach ($streams as $steam) {
                             $storagePath = $parentPath.'/'.basename($steam);
@@ -276,9 +285,9 @@ class Processor
                     }
 
                     $formats[$converter->getFormat()] = preg_replace(
-                        '/'.preg_quote($asset->getRealPath(), '/').'/',
+                        '/'.preg_quote($currentAsset->getRealPath(), '/').'/',
                         '',
-                        $converter->getStorageFile(),
+                        $storageFile,
                         1
                     );
                 } else {
@@ -328,6 +337,11 @@ class Processor
         TmpStore::add($this->getJobStoreId(), $this, 'video-job');
 
         return true;
+    }
+
+    private static function getThumbnailDirectory(Model\Asset\Video $asset, Config $config): string
+    {
+        return $asset->getRealPath().'/'.$asset->getId().'/video-thumb__'.$asset->getId().'__'.$config->getName();
     }
 
     private static function saveWithoutVersion(Model\Asset $asset): void
