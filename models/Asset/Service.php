@@ -485,7 +485,12 @@ class Service extends Model\Element\Service
             $pathReference = $thumbnail->getPathReference();
             $actualFileExtension = pathinfo($pathReference['src'], PATHINFO_EXTENSION);
 
-            if ($actualFileExtension !== $config['file_extension']) {
+            if (strtolower($actualFileExtension) !== $config['file_extension']) {
+                $allowedFormats = Config::getSystemConfiguration('assets')['thumbnails']['allowed_formats'];
+                if (!in_array($config['file_extension'], $allowedFormats, true)) {
+                    throw new NotFoundHttpException('Requested thumbnail format is not allowed');
+                }
+
                 // create a copy/symlink to the file with the original file extension
                 // this can be e.g. the case when the thumbnail is called as foo.png but the thumbnail config
                 // is set to auto-optimized format so the resulting thumbnail can be jpeg
