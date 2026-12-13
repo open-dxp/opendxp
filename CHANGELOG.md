@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] [FOLLOW-UP] Pages, snippets, renderlets, static routes and object slugs run only registered controllers
+  1. Only if one of these uses a controller that neither extends `AbstractController` nor is a service tagged `controller.service_arguments`: add `#[AsController]` to the class.
 - [BUGFIX] Navigation page types must extend `Page`, and select field options need a data object class. Other classes are no longer constructed
 - [BUGFIX] Static route links work while the router loads its routes. They failed with "Not supported name" for the rest of the process before
 - [BUGFIX] A moved element keeps its own properties over inherited ones of the same name, and a moved document no longer rewrites the properties of assets and objects under the same path. Pages below a moved site root find their site without a cache clear

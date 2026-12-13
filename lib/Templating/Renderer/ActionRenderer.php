@@ -54,6 +54,7 @@ class ActionRenderer
     public function createDocumentReference(Document\PageSnippet $document, array $attributes = [], array $query = []): ControllerReference
     {
         $attributes = $this->addDocumentAttributes($document, $attributes);
+        $attributes['_check_controller_is_allowed'] = true;
 
         return new ControllerReference($document->getController(), $attributes, $query);
     }

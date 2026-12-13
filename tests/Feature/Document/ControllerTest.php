@@ -29,3 +29,9 @@ it('stores the controller a page is given later', function () {
 
     expect(Elements::refresh($page)->getController())->toBe($controller);
 });
+
+it('rejects a request to a page with a PHP function as controller', function () {
+    $page = DocumentPageFactory::createOne(['controller' => 'phpinfo']);
+
+    expect(answerTo($page->getFullPath())->getStatusCode())->toBe(400);
+});

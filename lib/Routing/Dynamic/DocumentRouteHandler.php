@@ -304,6 +304,7 @@ final class DocumentRouteHandler implements DynamicRouteHandlerInterface
     private function buildRouteForPageSnippetDocument(Document\PageSnippet $document, DocumentRoute $route): DocumentRoute
     {
         $route->setDefault('_controller', $document->getController());
+        $route->setDefault('_check_controller_is_allowed', true);
 
         if ($document->getTemplate()) {
             $route->setDefault('_template', $document->getTemplate());
