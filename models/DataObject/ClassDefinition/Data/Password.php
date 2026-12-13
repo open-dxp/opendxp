@@ -64,11 +64,13 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
         }
 
         $value = (string) $data;
-        $hashed = $this->toHash($value);
 
-        if ($hashed === $value) {
+        // Already a password_* hash? then do not rehash.
+        if ($this->isPasswordStyleHash($value)) {
             return $value;
         }
+
+        $hashed = $this->calculateHash($value);
 
         /** set the hashed password back to the object, to be sure that is not plain-text after the first save
          this is especially to avoid plaintext passwords in the search-index */
