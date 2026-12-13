@@ -16,6 +16,7 @@
 namespace OpenDxp\Image;
 
 use OpenDxp\Logger;
+use Symfony\Component\Filesystem\Path;
 
 abstract class Adapter implements AdapterInterface
 {
@@ -75,6 +76,17 @@ abstract class Adapter implements AdapterInterface
     public function getWidth(): int
     {
         return $this->width;
+    }
+
+    protected function findFileInDirectory(string $path, string $directory): ?string
+    {
+        $file = Path::join($directory, $path);
+
+        if (!Path::isBasePath($directory, $file) || !is_file($file)) {
+            return null;
+        }
+
+        return $file;
     }
 
     /**
