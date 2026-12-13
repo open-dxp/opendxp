@@ -16,7 +16,12 @@ declare(strict_types=1);
 
 namespace OpenDxp\Model\DataObject\ClassDefinition\Data;
 
+use Defuse\Crypto\Crypto;
+use Defuse\Crypto\Encoding;
+use Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException;
+use Defuse\Crypto\Key;
 use Exception;
+use OpenDxp;
 use OpenDxp\Config;
 use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
@@ -34,6 +39,8 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
     use DataObject\Traits\SimpleNormalizerTrait;
 
     private const string MASK = '******';
+
+    private const string EDITMODE_TOKEN_PREFIX = 'opendxp-password:';
 
     public ?int $minimumLength = null;
 
@@ -57,13 +64,11 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
         }
 
         $value = (string) $data;
+        $hashed = $this->toHash($value);
 
-        // Already a password_* hash? then do not rehash.
-        if ($this->isPasswordStyleHash($value)) {
+        if ($hashed === $value) {
             return $value;
         }
-
-        $hashed = $this->calculateHash($value);
 
         /** set the hashed password back to the object, to be sure that is not plain-text after the first save
          this is especially to avoid plaintext passwords in the search-index */
@@ -80,6 +85,16 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
         }
 
         return $hashed;
+    }
+
+    /**
+     * Converts a password into its hash. It returns a hash as it is.
+     *
+     * @internal
+     */
+    public function toHash(string $password): string
+    {
+        return $this->isPasswordStyleHash($password) ? $password : $this->calculateHash($password);
     }
 
     /**
@@ -148,9 +163,16 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
         return $this->getDataForResource($data, $object, $params);
     }
 
+    /**
+     * Returns the stored hash encrypted, so the editor never sees it.
+     */
     public function getDataForEditmode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?string
     {
-        return $data;
+        if ($data === null || $data === '') {
+            return null;
+        }
+
+        return self::EDITMODE_TOKEN_PREFIX . Crypto::encrypt($data, $this->getEditmodeKey());
     }
 
     /**
@@ -158,11 +180,23 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
      */
     public function getDataFromEditmode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?string
     {
-        if ($data === '') {
+        if ($data === '' || $data === null) {
             return null;
         }
 
-        return $data;
+        if (!str_starts_with($data, self::EDITMODE_TOKEN_PREFIX)) {
+            return $data;
+        }
+
+        // The editor sends the encrypted hash back when the password is unchanged.
+        try {
+            return Crypto::decrypt(substr($data, strlen(self::EDITMODE_TOKEN_PREFIX)), $this->getEditmodeKey());
+        } catch (WrongKeyOrModifiedCiphertextException $exception) {
+            throw new Model\Element\ValidationException(
+                'Value in field [ ' . $this->getName() . ' ] is no longer valid',
+                previous: $exception,
+            );
+        }
     }
 
     /**
@@ -176,6 +210,15 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
 
     public function getDataForGrid(?string $data, Concrete $object, array $params = []): string
     {
+        return self::MASK;
+    }
+
+    #[Override]
+    public function getForCsvExport(
+        Concrete|DataObject\Localizedfield|DataObject\Objectbrick\Data\AbstractData
+            |DataObject\Fieldcollection\Data\AbstractData $object,
+        array $params = []
+    ): string {
         return self::MASK;
     }
 
@@ -194,7 +237,7 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
     #[Override]
     public function getDiffDataFromEditmode(array $data, ?DataObject\Concrete $object = null, array $params = []): mixed
     {
-        return $data[0]['data'];
+        return $this->getDataFromEditmode($data[0]['data'], $object, $params);
     }
 
     /** See parent class.
@@ -204,7 +247,7 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
     public function getDiffDataForEditMode(mixed $data, ?DataObject\Concrete $object = null, array $params = []): ?array
     {
         $diffdata = [];
-        $diffdata['data'] = $data;
+        $diffdata['data'] = $this->getDataForEditmode($data, $object, $params);
         $diffdata['disabled'] = !($this->isDiffChangeAllowed($object, $params));
         $diffdata['field'] = $this->getName();
         $diffdata['key'] = $this->getName();
@@ -293,6 +336,19 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
         $opts = $cfg['options'] ?? [];
 
         return [$algo, $opts];
+    }
+
+    /**
+     * Derives the key from the application secret, so every server of an installation shares it.
+     */
+    private function getEditmodeKey(): Key
+    {
+        $secret = OpenDxp::getContainer()->getParameter('secret');
+        $bytes = hash_hkdf('sha256', $secret, Key::KEY_BYTE_SIZE, 'opendxp-password-editmode');
+
+        return Key::loadFromAsciiSafeString(
+            Encoding::saveBytesToChecksummedAsciiSafeString(Key::KEY_CURRENT_VERSION, $bytes)
+        );
     }
 
     private function isNonWritablePasswordContainer(object $owner): bool

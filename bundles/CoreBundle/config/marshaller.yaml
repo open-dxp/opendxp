@@ -39,6 +39,10 @@ services:
         tags:
             - { name: opendxp.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_localizedfields, key: 'block_localizedfields' }
 
+    OpenDxp\DataObject\BlockDataMarshaller\Password:
+        tags:
+            - { name: opendxp.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_password, key: 'block_password' }
+
     OpenDxp\DataObject\BlockDataMarshaller\RgbaColor:
         tags:
             - { name: opendxp.dataobject.fielddefinition.marshaller, id: fielddefinition_marshaller_block_rgbaColor, key: 'block_rgbaColor' }
