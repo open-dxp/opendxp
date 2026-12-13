@@ -186,6 +186,15 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
     }
 
     /**
+     * Accepts a plain SQL type such as bigint(20) or datetime.
+     * The Dao writes the column type into ALTER TABLE as it is.
+     */
+    protected function isValidColumnType(string $columnType): bool
+    {
+        return preg_match('/^[a-z]+(\(\d+\))?\z/i', $columnType) === 1;
+    }
+
+    /**
      * @return $this
      */
     public function setTitle(string $title): static
@@ -487,7 +496,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getReturnTypeDeclaration() ? ': ' . $this->getReturnTypeDeclaration() : '';
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -531,7 +541,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getParameterTypeDeclaration() ? $this->getParameterTypeDeclaration() . ' ' : '';
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Set ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
@@ -603,7 +614,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -644,7 +656,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getParameterTypeDeclaration() ? $this->getParameterTypeDeclaration() . ' ' : '';
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Set ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
@@ -718,7 +731,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getReturnTypeDeclaration() ? ': ' . $this->getReturnTypeDeclaration() : '';
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -752,7 +766,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getParameterTypeDeclaration() ? $this->getParameterTypeDeclaration() . ' ' : '';
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Set ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
@@ -815,7 +830,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getReturnTypeDeclaration() ? ': ' . $this->getReturnTypeDeclaration() : '';
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '(?string $language = null)' . $typeDeclaration . "\n";
@@ -855,7 +871,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $typeDeclaration = $this->getParameterTypeDeclaration() ? $this->getParameterTypeDeclaration() . ' ' : '';
 
         $code = '/**' . "\n";
-        $code .= '* Set ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Set ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @param ' . $this->getPhpdocInputType() . ' $' . $key . "\n";
         $code .= '* @return $this' . "\n";
         $code .= '*/' . "\n";
@@ -915,7 +932,8 @@ abstract class Data implements DataObject\ClassDefinition\Data\TypeDeclarationSu
         $key = $this->getName();
 
         $code = '/**' . "\n";
-        $code .= '* Filter by ' . str_replace(['/**', '*/', '//'], '', $key) . ' (' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . ")\n";
+        $code .= '* Filter by ' . Service::buildDocBlockText($key);
+        $code .= ' (' . Service::buildDocBlockText($this->getTitle()) . ")\n";
 
         $dataParamDoc = 'mixed $data';
         $reflectionMethod = new ReflectionMethod($this, 'addListingFilter');

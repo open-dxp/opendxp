@@ -181,7 +181,7 @@ class SelectOptionsEnumBuilder implements SelectOptionsEnumBuilderInterface
 
     protected function escapeSingleQuote(string $value): string
     {
-        return str_replace("'", "\\'", $value);
+        return addcslashes($value, "'\\");
     }
 
     protected function generateCaseName(SelectOption $selectOption): string

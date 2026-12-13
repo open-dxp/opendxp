@@ -43,11 +43,7 @@ class ClassBuilder implements ClassBuilderInterface
         $cd .= ' * Variants: '.($classDefinition->getAllowVariants() ? 'yes' : 'no')."\n";
 
         if ($description = $classDefinition->getDescription()) {
-            $description = str_replace(
-                ['/**', '*/', '//', "\n"],
-                ['', '', '', "\n * "],
-                $description
-            );
+            $description = str_replace("\n", "\n * ", ClassDefinition\Service::buildDocBlockText($description));
 
             $cd .= ' * '.$description."\n";
         }

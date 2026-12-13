@@ -461,11 +461,11 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         $cd .= ' * Variants: '.($this->getAllowVariants() ? 'yes' : 'no')."\n";
 
         if ($title = $this->getTitle()) {
-            $cd .= ' * Title: ' . $title."\n";
+            $cd .= ' * Title: ' . ClassDefinition\Service::buildDocBlockText($title)."\n";
         }
 
         if ($description = $this->getDescription()) {
-            $description = str_replace(['/**', '*/', '//'], '', $description);
+            $description = ClassDefinition\Service::buildDocBlockText($description);
             $description = str_replace("\n", "\n * ", $description);
 
             $cd .= ' * '.$description."\n";

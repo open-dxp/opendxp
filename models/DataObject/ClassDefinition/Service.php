@@ -465,6 +465,16 @@ class Service
     }
 
     /**
+     * Removes comment markers from a text and escapes the end of a docblock in it.
+     *
+     * @internal
+     */
+    public static function buildDocBlockText(string $text): string
+    {
+        return str_replace(['/**', '//', '*/'], ['', '', '*\/'], $text);
+    }
+
+    /**
      * @internal
      */
     public static function buildUseCode(array $useParts): string

@@ -33,6 +33,7 @@ use OpenDxp\Model\DataObject\ClassDefinition\Data\FieldDefinitionEnrichmentInter
 use OpenDxp\Tool;
 use Override;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
 
 /**
  * @method \OpenDxp\Model\DataObject\Objectbrick\Definition\Dao getDao()
@@ -193,6 +194,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         }
 
         $this->classDefinitions = $newClassDefinitions;
+        $this->checkClassDefinitions();
 
         $this->generateClassFiles($saveDefinitionFile);
 
@@ -234,6 +236,27 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             }
             if (method_exists($fd, 'getFieldDefinitions')) {
                 $this->enforceBlockRules($fd->getFieldDefinitions(), $childParams);
+            }
+        }
+    }
+
+    /**
+     * Rejects a class or field that cannot hold this brick. The cleanup of old files builds file paths from both.
+     *
+     * @throws Exception
+     */
+    private function checkClassDefinitions(): void
+    {
+        foreach ($this->classDefinitions as $classDefinition) {
+            $class = DataObject\ClassDefinition::getByName($classDefinition['classname']);
+            $field = $class?->getFieldDefinition($classDefinition['fieldname']);
+
+            if (!$field instanceof DataObject\ClassDefinition\Data\Objectbricks) {
+                throw new Exception(sprintf(
+                    'Invalid class definition for object-brick: %s-%s',
+                    $classDefinition['classname'],
+                    $classDefinition['fieldname'],
+                ));
             }
         }
     }
@@ -330,7 +353,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
                 if ($class) {
                     $path = $this->getContainerClassFolder($class->getName());
-                    @unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'));
+                    $containerFile = Path::join($path, ucfirst($cl['fieldname'] . '.php'));
+                    if (Path::getDirectory($containerFile) === Path::canonicalize($path)) {
+                        @unlink($containerFile);
+                    }
 
                     foreach ($class->getFieldDefinitions() as $fieldDef) {
                         if ($fieldDef instanceof DataObject\ClassDefinition\Data\Objectbricks) {
@@ -413,15 +439,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     private function createContainerClasses(): void
     {
         foreach ($this->classDefinitions as $cl) {
+            /** @var DataObject\ClassDefinition $class */
             $class = DataObject\ClassDefinition::getByName($cl['classname']);
-            if (!$class) {
-                throw new Exception('Could not load class ' . $cl['classname']);
-            }
-
+            /** @var DataObject\ClassDefinition\Data\Objectbricks $fd */
             $fd = $class->getFieldDefinition($cl['fieldname']);
-            if (!$fd instanceof DataObject\ClassDefinition\Data\Objectbricks) {
-                throw new Exception('Could not resolve field definition for ' . $cl['fieldname']);
-            }
 
             $old = $this->getAllowedTypesWithFieldname($class);
 
