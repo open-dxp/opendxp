@@ -246,8 +246,7 @@ class Processor
 
                 if ($success) {
                     // The video can move while it converts, so the file goes to the folder it is in now.
-                    $currentAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]);
-                    $currentAsset = $currentAsset instanceof Model\Asset\Video ? $currentAsset : $asset;
+                    $currentAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]) ?? $asset;
                     $storageFile = sprintf(
                         '%s/%s',
                         self::getThumbnailDirectory($currentAsset, $instance->getConfig()),
@@ -339,7 +338,7 @@ class Processor
         return true;
     }
 
-    private static function getThumbnailDirectory(Model\Asset\Video $asset, Config $config): string
+    private static function getThumbnailDirectory(Model\Asset $asset, Config $config): string
     {
         return $asset->getRealPath().'/'.$asset->getId().'/video-thumb__'.$asset->getId().'__'.$config->getName();
     }
