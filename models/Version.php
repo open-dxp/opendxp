@@ -341,6 +341,11 @@ final class Version extends AbstractModel
         return $this->cid;
     }
 
+    public function isVersionOf(ElementInterface $element): bool
+    {
+        return $this->getCtype() === Service::getElementType($element) && $this->getCid() === $element->getId();
+    }
+
     public function getDate(): int
     {
         return $this->date;

@@ -16,11 +16,13 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Element;
 
+use Exception;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Recyclebin;
 use OpenDxp\Model\Element\Recyclebin\Item;
 use OpenDxp\Test\Factory\UserFactory;
+use OpenDxp\TestFoundation\Admin;
 use OpenDxp\TestFoundation\Container;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
 use OpenDxp\Tool\Storage;
@@ -68,6 +70,17 @@ it('restores a deleted element', function () {
     recycled($object->getFullPath())->restore();
 
     expect(DataObject::getById($object->getId()))->toBeInstanceOf($object::class);
+});
+
+it('restores nothing when the user may not publish in the parent folder', function () {
+    $object = TestFieldTypesFactory::createOne();
+    Item::create($object, $this->user);
+    $object->delete();
+    Admin::actingAs(UserFactory::new()->withPermissions('objects')->create());
+
+    expect(fn () => recycled($object->getFullPath())->restore())
+        ->toThrow(Exception::class, 'Not sufficient permissions')
+        ->and(DataObject::getById($object->getId(), ['force' => true]))->toBeNull();
 });
 
 it('stores the children of an element it takes in', function () {
