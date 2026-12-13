@@ -25,6 +25,7 @@ use OpenDxp\Logger;
 use OpenDxp\Model\Exception\NotFoundException;
 use OpenDxp\Model\User;
 use OpenDxp\Security\User\UserProvider;
+use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -50,7 +51,8 @@ class Authentication
         $token = $session->get('_security_opendxp_admin');
         $token = $token ? static::safelyUnserialize($token) : null;
 
-        if ($token instanceof TokenInterface) {
+        // A user who still has to enter the second factor is not logged in yet.
+        if ($token instanceof TokenInterface && !$token instanceof TwoFactorTokenInterface) {
             $token = static::refreshUser($token, OpenDxp::getContainer()->get(UserProvider::class));
             $user = $token->getUser();
 

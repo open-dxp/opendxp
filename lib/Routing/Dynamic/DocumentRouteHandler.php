@@ -26,7 +26,6 @@ use OpenDxp\Model\Document;
 use OpenDxp\Model\Document\Page;
 use OpenDxp\Model\Site;
 use OpenDxp\Routing\DocumentRoute;
-use OpenDxp\Tool;
 use OpenDxp\Tool\Frontend;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -92,7 +91,7 @@ final class DocumentRouteHandler implements DynamicRouteHandlerInterface
 
         if ($site) {
             $document = $this->resolveInSite($context, $site);
-        } elseif (Tool::isFrontendRequestByAdmin()) {
+        } elseif ($this->requestHelper->isFrontendRequestByAuthenticatedAdmin($context->getRequest())) {
             // editmode and previews are not bound to a host
             $document = Document::getByPath($context->getPath());
         } else {
@@ -218,7 +217,7 @@ final class DocumentRouteHandler implements DynamicRouteHandlerInterface
         // if we have a request in context, we're currently in match mode (not generating URLs) -> only match when frontend request by admin
         try {
             $request = $context ? $context->getRequest() : $this->requestHelper->getMainRequest();
-            $isAdminRequest = $this->requestHelper->isFrontendRequestByAdmin($request);
+            $isAdminRequest = $this->requestHelper->isFrontendRequestByAuthenticatedAdmin($request);
         } catch (LogicException) {
             // catch logic exception here - when the exception fires, it is no admin request
             $isAdminRequest = false;

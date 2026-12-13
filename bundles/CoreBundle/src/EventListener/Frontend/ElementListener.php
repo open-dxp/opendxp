@@ -84,9 +84,13 @@ class ElementListener implements EventSubscriberInterface, LoggerAwareInterface
                 $user = $this->userLoader->getUser();
             }
 
-            if ($document && !$document->isPublished() && !$user) {
+            if (
+                $document &&
+                !$document->isPublished() &&
+                !($user && $document->isAllowed('view', $user))
+            ) {
                 $this->logger->warning(
-                    "Denying access to document {$document->getFullPath()} as it is unpublished and there is no user in the session."
+                    "Denying access to unpublished document {$document->getFullPath()} for a user who may not view it."
                 );
 
                 throw new AccessDeniedHttpException(sprintf('Access denied for %s', $document->getFullPath()));
@@ -114,7 +118,7 @@ class ElementListener implements EventSubscriberInterface, LoggerAwareInterface
         $v = $request->query->getInt('v');
         if ($v) {
             if ($version = Version::getById($v)) {
-                if ($version->getPublic()) {
+                if ($version->getPublic() && $this->isVersionOf($version, $document)) {
                     $this->logger->info('Setting version to {version} for document {document}', [
                         'version' => $version->getId(),
                         'document' => $document->getFullPath(),
@@ -131,6 +135,11 @@ class ElementListener implements EventSubscriberInterface, LoggerAwareInterface
         }
 
         return $document;
+    }
+
+    private function isVersionOf(Version $version, Document $document): bool
+    {
+        return $version->getCtype() === 'document' && (int) $version->getCid() === $document->getId();
     }
 
     private function handleAdminUserDocumentParams(Request $request, ?Document $document, User $user): ?Document
@@ -162,6 +171,10 @@ class ElementListener implements EventSubscriberInterface, LoggerAwareInterface
             $versionId = $request->query->getInt('opendxp_version');
             // TODO there was a check with a registry flag here - check if the main request handling is sufficient
             $version = Version::getById($versionId);
+            if ($version && (!$this->isVersionOf($version, $document) || !$document->isAllowed('versions', $user))) {
+                throw new AccessDeniedHttpException(sprintf('Access denied for %s', $document->getFullPath()));
+            }
+
             if ($documentVersion = $version?->getData()) {
                 $document = $documentVersion;
                 $this->logger->debug('Loading version {version} for document {document} from opendxp_version parameter', [

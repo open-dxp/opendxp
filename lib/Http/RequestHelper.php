@@ -29,6 +29,8 @@ class RequestHelper
 {
     public const string ATTRIBUTE_FRONTEND_REQUEST = '_opendxp_frontend_request';
 
+    private const string ATTRIBUTE_AUTHENTICATED_ADMIN_REQUEST = '_opendxp_authenticated_admin_request';
+
     public function __construct(
         protected RequestStack $requestStack,
         protected RequestContext $requestContext
@@ -124,6 +126,8 @@ class RequestHelper
 
     /**
      * E.g. editmode, preview, version preview, always when it is a "frontend-request", but called out of the admin
+     *
+     * It checks the parameters only. A check that grants access uses isFrontendRequestByAuthenticatedAdmin().
      */
     public function isFrontendRequestByAdmin(?Request $request = null): bool
     {
@@ -144,6 +148,25 @@ class RequestHelper
         }
 
         return (bool) preg_match('@^/admin/document_tag/renderlet@', $request->getRequestUri());
+    }
+
+    /**
+     * Returns true for an editmode, preview or version request by a logged-in backend user.
+     */
+    public function isFrontendRequestByAuthenticatedAdmin(?Request $request = null): bool
+    {
+        $request = $this->getRequest($request);
+        $attribute = self::ATTRIBUTE_AUTHENTICATED_ADMIN_REQUEST;
+
+        if (!$request->attributes->has($attribute)) {
+            $request->attributes->set(
+                $attribute,
+                $this->isFrontendRequestByAdmin($request)
+                    && Authentication::isValidUser(Authentication::authenticateSession($request)),
+            );
+        }
+
+        return (bool) $request->attributes->get($attribute);
     }
 
     /**
