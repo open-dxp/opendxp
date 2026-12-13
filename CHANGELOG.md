@@ -4,7 +4,8 @@
 - [SECURITY] [OPENDXP-SA-2026-077] Preview and editmode parameters show pages of other sites only to logged-in backend users
 - [SECURITY] [OPENDXP-SA-2026-077] Backend sessions waiting for the second factor no longer count as logged in
 - [SECURITY] [OPENDXP-SA-2026-077] The `v` parameter shows only public versions of the requested page
-- [SECURITY] [OPENDXP-SA-2026-078] Static pages are stored only for plain requests without query or session. The static page router serves no page of another site
+- [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-078] Static pages are stored only for plain requests without query or session. The static page router serves no page of another site
+  1. Only if your project uses the static page generator: run `bin/console opendxp:documents:generate-static-pages` to replace the pages stored before.
 - [SECURITY] [OPENDXP-SA-2026-079] Paths behind `/app.php` redirect only to the same host
 - [BUGFIX] Previews of unpublished pages need the view permission. Version previews need the versions permission and a version of the same page
 - [BUGFIX] Installations without sites no longer load the site list on every request
