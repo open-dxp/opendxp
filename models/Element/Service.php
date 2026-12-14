@@ -19,6 +19,7 @@ namespace OpenDxp\Model\Element;
 use __PHP_Incomplete_Class;
 use DatePeriod;
 use DeepCopy\DeepCopy;
+use DeepCopy\Filter\ChainableFilter;
 use DeepCopy\Filter\Doctrine\DoctrineCollectionFilter;
 use DeepCopy\Filter\SetNullFilter;
 use DeepCopy\Matcher\PropertyNameMatcher;
@@ -47,9 +48,11 @@ use OpenDxp\Model\Dependency;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Element;
 use OpenDxp\Model\Element\DeepCopy\CarbonPeriodFilter;
+use OpenDxp\Model\Element\DeepCopy\FieldValueMatcher;
 use OpenDxp\Model\Element\DeepCopy\MarshalMatcher;
 use OpenDxp\Model\Element\DeepCopy\OpenDxpClassDefinitionMatcher;
 use OpenDxp\Model\Element\DeepCopy\OpenDxpClassDefinitionReplaceFilter;
+use OpenDxp\Model\Element\DeepCopy\PasswordHashFilter;
 use OpenDxp\Model\Element\DeepCopy\UnmarshalMatcher;
 use OpenDxp\Model\Tool\TmpStore;
 use OpenDxp\Tool\Serialize;
@@ -1446,6 +1449,7 @@ class Service extends Model\AbstractModel
                     ),
                     new MarshalMatcher($sourceType, $sourceId)
                 );
+                $copier->prependFilter(new ChainableFilter(new PasswordHashFilter()), new FieldValueMatcher());
             } elseif (($context['conversion'] ?? false) === 'unmarshal') {
                 $copier->addTypeFilter(
                     new \DeepCopy\TypeFilter\ReplaceFilter(
