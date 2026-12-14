@@ -16,7 +16,11 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\DataType;
 
+use Closure;
 use OpenDxp\Model\DataObject\Data\BlockElement;
+use OpenDxp\Model\DataObject\Data\Link;
+use OpenDxp\Model\DataObject\Objectbrick\Data\TestFieldTypesBrick;
+use OpenDxp\Model\DataObject\TestFieldTypes;
 use OpenDxp\Model\Element\ValidationException;
 use OpenDxp\Test\Elements;
 use OpenDxp\Tests\Factory\TestClassificationFactory;
@@ -131,3 +135,38 @@ it('exports no password hash', function () {
 
     expect($field->getForCsvExport($object))->toBe('******');
 });
+
+it('stores no plain password in a version', function (Closure $setPassword) {
+    $link = new Link();
+    $link->setDirect('https://www.opendxp.io/');
+
+    $object = TestFieldTypesFactory::new()
+        ->withLocalizedValues('llink', ['en' => $link])
+        ->withObjectbrick('mybricks', TestFieldTypesBrick::class, ['brickInput' => 'brickinput1'])
+        ->create();
+
+    $object = Elements::refresh($object);
+    $setPassword($object, 'n3w$ecret!');
+
+    $stored = stream_get_contents($object->saveVersion()->getFileStream());
+
+    expect($stored)->not->toContain('n3w$ecret!');
+})->with([
+    'a field' => [
+        fn (TestFieldTypes $object, string $password) => $object->setPassword($password),
+    ],
+    'a block' => [
+        fn (TestFieldTypes $object, string $password) => $object->setBlock([
+            ['blockPassword' => new BlockElement('blockPassword', 'password', $password)],
+        ]),
+    ],
+    'a localized field' => [
+        fn (TestFieldTypes $object, string $password) => $object->setLpassword($password, 'en'),
+    ],
+    'an object brick' => [
+        fn (TestFieldTypes $object, string $password) => $object
+            ->getMybricks()
+            ->getTestFieldTypesBrick()
+            ->setBrickPassword($password),
+    ],
+]);
