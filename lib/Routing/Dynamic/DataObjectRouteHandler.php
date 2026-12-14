@@ -94,6 +94,7 @@ final readonly class DataObjectRouteHandler implements DynamicRouteHandlerInterf
         $route->setSlug($slug);
         $route->setSite($site);
         $route->setDefault('_controller', $slug->getAction());
+        $route->setDefault('_check_controller_is_allowed', true);
         $route->setDefault('object', $object);
         $route->setDefault('urlSlug', $slug);
 

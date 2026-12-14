@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\DataType;
 
+use OpenDxp\Model\DataObject\ClassDefinition;
+use OpenDxp\Model\DataObject\Data\UrlSlug;
 use OpenDxp\Test\Factory\SiteFactory;
 use OpenDxp\Test\Factory\TestArticleFactory;
 use OpenDxp\Tests\Application\Service\AvailableSitesListener;
@@ -68,4 +70,18 @@ it('routes the slug of a language on a site that offers it', function () {
     $objectId = runWithAvailableSitesListener($listener, fn () => findRoutedObjectId('/en/articles/green-bike', $site));
 
     expect($objectId)->toBe($this->bike->getId());
+});
+
+it('rejects a request to a slug with a PHP function as action', function () {
+    $field = ClassDefinition::getByName('TestArticle')->getFieldDefinition('slug');
+    $field->setAction('phpinfo');
+    TestArticleFactory::createOne(['slug' => [new UrlSlug('/probe')]]);
+
+    try {
+        $status = answerTo('/probe')->getStatusCode();
+    } finally {
+        $field->setAction('');
+    }
+
+    expect($status)->toBe(400);
 });

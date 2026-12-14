@@ -54,3 +54,11 @@ it('generates links when loading its routes leads back into the router', functio
         ->and($firstLink)->toBe('/news/2')
         ->and($laterLink)->toBe('/news/3');
 });
+
+it('rejects a request to a static route with a PHP function as controller', function () {
+    StaticRouteFactory::new()
+        ->withPattern('@^/probe$@', '/probe')
+        ->create(['name' => 'probe', 'controller' => 'phpinfo', 'variables' => '']);
+
+    expect(answerTo('/probe')->getStatusCode())->toBe(400);
+});
