@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] Thumbnail URLs only accept the extensions of allowed thumbnail formats
+- [BUGFIX] Thumbnail background images and masks are only read from the web root and the project root
 - [BUGFIX] [FOLLOW-UP] Pages, snippets, renderlets, static routes and object slugs run only registered controllers
   1. Only if one of these uses a controller that neither extends `AbstractController` nor is a service tagged `controller.service_arguments`: add `#[AsController]` to the class.
 - [BUGFIX] Navigation page types must extend `Page`, and select field options need a data object class. Other classes are no longer constructed
