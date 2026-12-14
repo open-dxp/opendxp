@@ -57,14 +57,7 @@ it('renders no link for a url that runs a script', function (string $path) {
     $html = $link->frontend();
 
     expect($html)->toBe('');
-})->with([
-    'javascript' => 'javascript:alert(1)',
-    'vbscript' => 'vbscript:msgbox(1)',
-    'an html data url' => 'data:text/html,<script>alert(1)</script>',
-    'an svg data url' => 'data:image/svg+xml,<svg onload="alert(1)"/>',
-    'a scheme with a tab' => "java\tscript:alert(1)",
-    'a scheme with a character reference' => 'javascript&#58;alert(1)',
-]);
+})->with('script urls');
 
 it('renders a link to a data url of an image', function () {
     $link = (new Link())->setDataFromEditmode([

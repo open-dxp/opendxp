@@ -12,6 +12,7 @@
 - [BUGFIX] WebDAV opens only assets with list permission
 - [BUGFIX] WebDAV locks need publish permission
 - [BUGFIX] WebDAV moves into another folder need settings permission on the asset and create permission on the folder
+- [SECURITY] [OPENDXP-SA-2026-076] Glossary replaces terms only in text and renders no link for a URL that runs a script
 - [SECURITY] [OPENDXP-SA-2026-077] Preview and editmode parameters show pages of other sites only to logged-in backend users
 - [SECURITY] [OPENDXP-SA-2026-077] Backend sessions waiting for the second factor no longer count as logged in
 - [SECURITY] [OPENDXP-SA-2026-077] The `v` parameter shows only public versions of the requested page
