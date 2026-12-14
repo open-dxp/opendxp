@@ -104,7 +104,8 @@ class EncryptedField implements OwnerAwareFieldInterface
                 $key = Key::loadFromAsciiSafeString($key);
 
                 $data = Crypto::decrypt($this->encrypted, $key, true);
-                $data = Serialize::unserialize($data);
+                // Only a holder of the encryption key can have written the decrypted data.
+                $data = Serialize::unserialize($data, ['allowed_classes' => true]);
 
                 if ($data instanceof OwnerAwareFieldInterface) {
                     $data->_setOwner($this->_owner);

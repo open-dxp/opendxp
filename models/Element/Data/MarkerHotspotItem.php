@@ -24,6 +24,8 @@ use OpenDxp\Model;
  */
 class MarkerHotspotItem implements ArrayAccess
 {
+    public const array ELEMENT_TYPES = ['object', 'asset', 'document'];
+
     public string $name = '';
 
     public string $type = '';
@@ -70,6 +72,62 @@ class MarkerHotspotItem implements ArrayAccess
         $this->value = $value;
     }
 
+    public function __serialize(): array
+    {
+        $data = get_object_vars($this);
+        $data['value'] = $this->value instanceof Model\Element\ElementInterface ? $this->value->getId() : $this->value;
+
+        return $data;
+    }
+
+    /**
+     * Creates an item for every data entry of the given hotspots or markers.
+     *
+     * @param array[] $hotspots
+     *
+     * @return array[]
+     */
+    public static function createHotspotItems(array $hotspots): array
+    {
+        foreach ($hotspots as $index => $hotspot) {
+            if (!is_array($hotspot['data'] ?? null)) {
+                continue;
+            }
+
+            foreach ($hotspot['data'] as $key => $item) {
+                if (is_array($item)) {
+                    $hotspots[$index]['data'][$key] = new self($item);
+                }
+            }
+        }
+
+        return $hotspots;
+    }
+
+    /**
+     * Returns the hotspots for storage. The element in every data entry becomes its ID.
+     *
+     * @param array[]|null $hotspots
+     *
+     * @return array[]|null
+     */
+    public static function getHotspotsForResource(?array $hotspots): ?array
+    {
+        foreach ($hotspots ?? [] as $index => $hotspot) {
+            if (!is_array($hotspot['data'] ?? null)) {
+                continue;
+            }
+
+            foreach ($hotspot['data'] as $key => $item) {
+                if (is_array($item) && ($item['value'] ?? null) instanceof Model\Element\ElementInterface) {
+                    $hotspots[$index]['data'][$key]['value'] = $item['value']->getId();
+                }
+            }
+        }
+
+        return $hotspots;
+    }
+
     /**
      * @param string $offset
      */
@@ -84,7 +142,10 @@ class MarkerHotspotItem implements ArrayAccess
     public function offsetGet($offset): mixed
     {
         if ($this->offsetExists($offset)) {
-            if ($offset === 'value' && in_array($this->type, ['object', 'asset', 'document']) && $this->value) {
+            $holdsElementId = in_array($this->type, self::ELEMENT_TYPES, true)
+                && $this->value
+                && is_numeric($this->value);
+            if ($offset === 'value' && $holdsElementId) {
                 return Model\Element\Service::getElementById($this->type, (int) $this->value);
             }
 

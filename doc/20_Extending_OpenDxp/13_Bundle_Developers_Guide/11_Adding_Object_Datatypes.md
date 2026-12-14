@@ -8,7 +8,10 @@ Following steps are necessary to do so:
   OpenDXP Admin UI. 
    
    For examples have a look at the OpenDXP core datatypes at 
-   [github](https://github.com/open-dxp/opendxp/tree/11.x/models/DataObject/ClassDefinition/Data). 
+   [github](https://github.com/open-dxp/opendxp/tree/1.x/models/DataObject/ClassDefinition/Data). 
+
+   Add the class of the stored object to the `block` scope when the data type stores an object in a block. See
+   [Restrict Deserialization Classes](../../19_Development_Tools_and_Details/10_Security_Authentication/06_Restrict_Deserialization_Classes.md).
 
 2) Create JavaScript class for Class Definition editor (object data): 
 This JavaScript class defines the representation of the data type in the *Class Definition editor* and therefore where

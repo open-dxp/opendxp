@@ -14,6 +14,6 @@ For more complex examples, custom user providers and a full configuration refere
 
 To use `#[IsGranted]`/`Security::isGranted()` against OpenDXP's own permission checks, see [Permission Voters](./10_Permission_Voters.md).
 
-If you register a custom authenticator or store your own objects via `TmpStore`, see
-[Restrict Deserialization Classes](./06_Restrict_Deserialization_Classes.md) to make sure they
+If you register a custom authenticator or store your own objects in `TmpStore`, blocks, editables or asset custom
+settings, see [Restrict Deserialization Classes](./06_Restrict_Deserialization_Classes.md) to make sure they
 still deserialize correctly.
