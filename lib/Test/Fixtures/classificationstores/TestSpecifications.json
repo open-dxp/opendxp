@@ -20,6 +20,10 @@
                 "type": "input",
                 "description": "keyDescinputDesc"
             },
+            "password": {
+                "type": "password",
+                "description": "keyDescpasswordDesc"
+            },
             "rgbaColor": {
                 "type": "rgbaColor",
                 "description": "keyDescrgbaColorDesc"

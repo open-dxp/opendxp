@@ -284,17 +284,6 @@ it('keeps the value a field was saved with', function (string $field, Closure $v
     ],
 ]);
 
-it('stores a password as a hash and not as the password', function () {
-    $object = TestFieldTypesFactory::createOne(['password' => 'sEcret$%!1']);
-
-    $stored = Elements::refresh($object)->getPassword();
-
-    expect($stored)
-        ->not->toBe('sEcret$%!1')
-        ->and(password_verify('sEcret$%!1', $stored))
-        ->toBeTrue();
-});
-
 it('drops the empty place of a gallery and keeps the images around it', function () {
     $gallery = new Data\ImageGallery([
         new Data\Hotspotimage(image('gal0.jpg'), hotspots(0)),

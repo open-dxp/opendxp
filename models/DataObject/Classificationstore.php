@@ -173,6 +173,10 @@ class Classificationstore extends Model\AbstractModel implements DirtyIndicatorI
         // set the given group to active groups
         $this->setActiveGroups($this->activeGroups + [$groupId => true]);
 
+        if ($dataDefinition instanceof Model\DataObject\ClassDefinition\Data\Password && $nonEmpty) {
+            $value = $dataDefinition->toHash((string) $value);
+        }
+
         if (!$this->isFieldDirty('_self') && $dataDefinition instanceof Model\DataObject\ClassDefinition\Data\ResourcePersistenceAwareInterface) {
             if ($this->object) {
                 $oldData = $this->items[$groupId][$keyId][$language] ?? null;
@@ -182,9 +186,7 @@ class Classificationstore extends Model\AbstractModel implements DirtyIndicatorI
                 }
 
                 $newData = $dataDefinition->getDataForResource($value, $this->object, ['owner' => $this]);
-                if ($dataDefinition instanceof Model\DataObject\ClassDefinition\Data\Password) {
-                    $value = $newData;
-                } else {
+                if (!$dataDefinition instanceof Model\DataObject\ClassDefinition\Data\Password) {
                     $newData = serialize($newData);
                 }
 

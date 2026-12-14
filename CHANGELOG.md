@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
+- [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash
+  1. Save objects with passwords in blocks or classification stores with `DataObject::disableDirtyDetection()`.
 - [BUGFIX] Workflow permissions of higher priority workflows override those of lower ones
 - [BUGFIX] Scheduled tasks publish only versions of their own element and no longer run for deleted users
 - [BUGFIX] Restoring from the recycle bin checks the publish permission before it writes anything
