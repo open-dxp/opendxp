@@ -168,15 +168,14 @@ abstract class Page extends Container implements Stringable
             if (strtolower($type) === 'uri') {
                 $type = \OpenDxp\Navigation\Page\Url::class;
             }
-            $page = new $type($options);
-            if (!$page instanceof self) {
+            if (!is_a($type, self::class, true)) {
                 throw new Exception(sprintf(
                     'Invalid argument: Detected type "%s", which is not an instance of Page',
                     $type
                 ));
             }
 
-            return $page;
+            return new $type($options);
         }
 
         $hasUri = isset($options['uri']);
