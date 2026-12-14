@@ -67,7 +67,7 @@ class OpenDxpUrl implements RuntimeExtensionInterface
         $object = $parameters['object'] ?? null;
         $linkGenerator = null;
 
-        if ($object) {
+        if (is_object($object)) {
             if (method_exists($object, 'getClass') && method_exists($object->getClass(), 'getLinkGenerator')) {
                 $linkGenerator = $object->getClass()->getLinkGenerator();
             } elseif (method_exists($object, 'getLinkGenerator')) {
