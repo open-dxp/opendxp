@@ -51,7 +51,7 @@ class Table extends Model\Document\Editable
                 $html .= '<tr>';
                 foreach ($row as $col) {
                     $html .= '<td>';
-                    $html .= $col;
+                    $html .= htmlspecialchars((string) $col);
                     $html .= '</td>';
                 }
                 $html .= '</tr>';

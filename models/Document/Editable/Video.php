@@ -494,6 +494,11 @@ class Video extends Model\Document\Editable implements IdRewriterInterface
         return $asset->getImageThumbnail($imageThumbnailConf);
     }
 
+    private function isVideoId(mixed $id): bool
+    {
+        return is_string($id) && preg_match('/^[\w-]+\z/', $id) === 1;
+    }
+
     private function getUrlCode(): string
     {
         return $this->getHtml5Code(['mp4' => (string) $this->id]);
@@ -568,7 +573,7 @@ class Video extends Model\Document\Editable implements IdRewriterInterface
         $code = '';
 
         $youtubeId = $this->parseYoutubeId();
-        if (!$youtubeId) {
+        if (!$this->isVideoId($youtubeId)) {
             return $this->getEmptyCode();
         }
 
@@ -740,14 +745,14 @@ class Video extends Model\Document\Editable implements IdRewriterInterface
         $code = '';
 
         // get dailymotion id
-        if (preg_match('@dailymotion.*/video/([^_]+)@i', $this->id, $matches)) {
+        if (preg_match('@dailymotion.*/video/([^_?#/]+)@i', $this->id, $matches)) {
             $dailymotionId = $matches[1];
         } else {
             // for object-videos
             $dailymotionId = $this->id;
         }
 
-        if ($dailymotionId) {
+        if ($this->isVideoId($dailymotionId)) {
             if ($inAdmin && isset($config['editmodeImagePreview']) && $config['editmodeImagePreview'] === true) {
                 return '<div id="opendxp_video_' . $this->getName() . '" class="opendxp_editable_video '. ($config['class'] ?? '') .'">
                     <img src="https://www.dailymotion.com/thumbnail/video/' . $dailymotionId . '">

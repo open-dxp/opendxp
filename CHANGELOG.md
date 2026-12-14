@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] Select, number, multiselect and table editables escape their values in the frontend. Video editables accept only plain YouTube and Dailymotion IDs
+- [BUGFIX] Wysiwyg editables and fields remove scripts from text that comes from the editor, also for drafts
+- [BUGFIX] Link documents and navigation pages render no script URL. Navigation properties of link documents are escaped
 - [BUGFIX] Thumbnail URLs only accept the extensions of allowed thumbnail formats
 - [BUGFIX] Thumbnail background images and masks are only read from the web root and the project root
 - [BUGFIX] Class, object brick and select options definitions write only plain names, types and texts into generated code and SQL

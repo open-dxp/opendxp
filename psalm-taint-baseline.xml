@@ -2866,10 +2866,10 @@
   </file>
   <file src="models/Document/Link.php">
     <TaintedUrlScheme>
-      <code>$link</code>
-      <code>$link</code>
-      <code>$link</code>
-      <code>$link</code>
+      <code>htmlspecialchars($link)</code>
+      <code>htmlspecialchars($link)</code>
+      <code>htmlspecialchars($link)</code>
+      <code>htmlspecialchars($link)</code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Element/Dao.php">

@@ -22,6 +22,7 @@ use OpenDxp\Model;
 use OpenDxp\Model\Asset;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Element;
+use OpenDxp\Security\SecurityHelper;
 use Override;
 
 /**
@@ -132,7 +133,7 @@ class Link extends Model\Document
                     );
                 }
             }
-        } else {
+        } elseif (!SecurityHelper::isScriptUrl($this->getDirect())) {
             $path = $this->getDirect();
         }
 
@@ -311,18 +312,19 @@ class Link extends Model\Document
         ];
 
         $link = $this->getLink();
-        $link .= $this->getProperty('navigation_parameters') . $this->getProperty('navigation_anchor');
 
         $attribs = [];
         foreach ($attributes as $key => $name) {
             $key = is_numeric($key) ? $name : $key;
             $value = $this->getProperty('navigation_' . $name);
             if ($value) {
-                $attribs[] = $key . '="' . $value . '"';
+                $attribs[] = $key . '="' . htmlspecialchars((string) $value) . '"';
             }
         }
 
-        return '<a href="' . $link . '" ' . implode(' ', $attribs) . '>' . htmlspecialchars($this->getProperty('navigation_name')) . '</a>';
+        return '<a href="' . htmlspecialchars($link) . '" ' . implode(' ', $attribs) . '>'
+            . htmlspecialchars($this->getProperty('navigation_name'))
+            . '</a>';
     }
 
     #[Override]

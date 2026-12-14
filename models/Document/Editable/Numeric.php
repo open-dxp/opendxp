@@ -50,6 +50,11 @@ class Numeric extends Model\Document\Editable
 
     public function frontend()
     {
+        $config = $this->getConfig();
+        if (!isset($config['htmlspecialchars']) || $config['htmlspecialchars'] !== false) {
+            return htmlspecialchars((string) $this->number);
+        }
+
         return $this->number;
     }
 

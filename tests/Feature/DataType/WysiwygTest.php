@@ -23,3 +23,7 @@ it('keeps the alignment of a heading and the size of an image', function () {
 
     expect((new Wysiwyg())->getDataForResource($html))->toBe($html);
 });
+
+it('removes event handlers from text that comes from the editor', function () {
+    expect((new Wysiwyg())->getDataFromEditmode('<p onclick="alert(1)">text</p>'))->toBe('<p>text</p>');
+});

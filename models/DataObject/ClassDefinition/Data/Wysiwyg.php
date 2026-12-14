@@ -173,7 +173,7 @@ class Wysiwyg extends Data implements ResourcePersistenceAwareInterface, QueryRe
             return null;
         }
 
-        return $data;
+        return is_string($data) ? $this->getWysiwygSanitizer()->sanitizeFor('body', $data) : $data;
     }
 
     #[Override]
