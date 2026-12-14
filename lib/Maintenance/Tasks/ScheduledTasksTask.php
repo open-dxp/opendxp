@@ -43,14 +43,27 @@ class ScheduledTasksTask implements TaskInterface
         $tasks = $list->load();
 
         foreach ($tasks as $task) {
-            $taskUser = User::getById($task->getUserId());
+            $userId = $task->getUserId();
+            $taskUser = $userId === null ? null : User::getById($userId);
+
+            // Without a user, the permission checks below allow everything on the command line.
+            if ($userId !== null && !$taskUser instanceof User) {
+                $this->logger->warning(
+                    'Deactivating scheduled task ' . $task->getId() . ' as its user does not exist.'
+                );
+                $task->setActive(false);
+                $task->save();
+
+                continue;
+            }
 
             try {
                 if ($task->getCtype() === 'document') {
                     $document = Document::getById($task->getCid());
                     if ($document instanceof Document) {
                         if ($task->getAction() === 'publish-version' && $task->getVersion() && $document->isAllowed('publish', $taskUser) && $document->isAllowed('versions', $taskUser)) {
-                            if ($version = Version::getById($task->getVersion())) {
+                            $version = Version::getById($task->getVersion());
+                            if ($version?->isVersionOf($document)) {
                                 $document = $version->getData();
                                 if ($document instanceof Document) {
                                     $document->setPublished(true);
@@ -59,7 +72,10 @@ class ScheduledTasksTask implements TaskInterface
                                     $this->logger->error('Schedule\\Task\\Executor: Could not restore document from version data.');
                                 }
                             } else {
-                                $this->logger->error('Schedule\\Task\\Executor: Version [ '.$task->getVersion().' ] does not exist.');
+                                $this->logger->error(
+                                    'Schedule\\Task\\Executor: Version [ ' . $task->getVersion()
+                                    . ' ] does not exist or belongs to another element.'
+                                );
                             }
                         } elseif ($task->getAction() === 'publish' && $document->isAllowed('publish', $taskUser)) {
                             $document->setPublished(true);
@@ -77,7 +93,8 @@ class ScheduledTasksTask implements TaskInterface
 
                     if ($asset instanceof Asset) {
                         if ($task->getAction() === 'publish-version' && $task->getVersion() && $asset->isAllowed('publish', $taskUser) && $asset->isAllowed('versions', $taskUser)) {
-                            if ($version = Version::getById($task->getVersion())) {
+                            $version = Version::getById($task->getVersion());
+                            if ($version?->isVersionOf($asset)) {
                                 $asset = $version->getData();
                                 if ($asset instanceof Asset) {
                                     $asset->save();
@@ -85,7 +102,10 @@ class ScheduledTasksTask implements TaskInterface
                                     $this->logger->error('Schedule\\Task\\Executor: Could not restore asset from version data.');
                                 }
                             } else {
-                                $this->logger->error('Schedule\\Task\\Executor: Version [ '.$task->getVersion().' ] does not exist.');
+                                $this->logger->error(
+                                    'Schedule\\Task\\Executor: Version [ ' . $task->getVersion()
+                                    . ' ] does not exist or belongs to another element.'
+                                );
                             }
                         } elseif ($task->getAction() === 'delete' && $asset->isAllowed('delete', $taskUser)) {
                             Recyclebin\Item::create($asset);
@@ -97,7 +117,8 @@ class ScheduledTasksTask implements TaskInterface
 
                     if ($object instanceof DataObject\Concrete) {
                         if ($task->getAction() === 'publish-version' && $task->getVersion() && $object->isAllowed('publish', $taskUser) && $object->isAllowed('versions', $taskUser)) {
-                            if ($version = Version::getById($task->getVersion())) {
+                            $version = Version::getById($task->getVersion());
+                            if ($version?->isVersionOf($object)) {
                                 $object = $version->getData();
                                 if ($object instanceof DataObject\Concrete) {
                                     $object->setPublished(true);
@@ -106,7 +127,10 @@ class ScheduledTasksTask implements TaskInterface
                                     $this->logger->error('Schedule\\Task\\Executor: Could not restore object from version data.');
                                 }
                             } else {
-                                $this->logger->error('Schedule\\Task\\Executor: Version [ '.$task->getVersion().' ] does not exist.');
+                                $this->logger->error(
+                                    'Schedule\\Task\\Executor: Version [ ' . $task->getVersion()
+                                    . ' ] does not exist or belongs to another element.'
+                                );
                             }
                         } elseif ($task->getAction() === 'publish' && $object->isAllowed('publish', $taskUser)) {
                             $object->setPublished(true);

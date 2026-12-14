@@ -61,3 +61,32 @@ opendxp:
                 finish:
                     from: [open]
                     to: [done]
+        test_strict:
+            priority: 10
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Snippet
+            initial_markings: [locked]
+            places:
+                locked:
+                    permissions:
+                        - publish: false
+                unlocked: ~
+            transitions:
+                unlock:
+                    from: [locked]
+                    to: [unlocked]
+        test_loose:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Snippet
+            initial_markings: [open]
+            places:
+                open:
+                    permissions:
+                        - publish: true
+                closed: ~
+            transitions:
+                close:
+                    from: [open]
+                    to: [closed]

@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] Workflow permissions of higher priority workflows override those of lower ones
+- [BUGFIX] Scheduled tasks publish only versions of their own element and no longer run for deleted users
+- [BUGFIX] Restoring from the recycle bin checks the publish permission before it writes anything
+- [BUGFIX] Ghostscript reads PDFs with parentheses in their filename and runs in SAFER mode
 - [BUGFIX] WebDAV refuses inactive users
 - [BUGFIX] WebDAV opens only assets with list permission
 - [BUGFIX] WebDAV locks need publish permission
