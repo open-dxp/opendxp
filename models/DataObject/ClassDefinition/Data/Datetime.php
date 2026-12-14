@@ -18,6 +18,7 @@ namespace OpenDxp\Model\DataObject\ClassDefinition\Data;
 
 use Carbon\Carbon;
 use DateTimeInterface;
+use InvalidArgumentException;
 use OpenDxp\DateFormat;
 use OpenDxp\Db;
 use OpenDxp\Model;
@@ -400,6 +401,10 @@ class Datetime extends Data implements ResourcePersistenceAwareInterface, QueryR
 
     public function setColumnType(string $columnType): void
     {
+        if (!$this->isValidColumnType($columnType)) {
+            throw new InvalidArgumentException(sprintf('Invalid column type "%s"', $columnType));
+        }
+
         $this->columnType = $columnType;
     }
 

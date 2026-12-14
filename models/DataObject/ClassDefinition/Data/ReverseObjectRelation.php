@@ -169,7 +169,10 @@ class ReverseObjectRelation extends ManyToManyObjectRelation
 
         $db = Db::get();
         $relations = $db->fetchAllAssociative(
-            sprintf('SELECT * FROM object_relations_%s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"', $this->getOwnerClassId()),
+            sprintf(
+                'SELECT * FROM %s WHERE dest_id = ? AND fieldname = ? AND ownertype = "object"',
+                $db->quoteIdentifier('object_relations_' . $this->getOwnerClassId()),
+            ),
             [$object->getId(), $this->getOwnerFieldName()]
         );
 

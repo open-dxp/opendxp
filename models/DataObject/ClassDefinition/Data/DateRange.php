@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Exception;
+use InvalidArgumentException;
 use OpenDxp\DateFormat;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\DataObject\ClassDefinition\Data;
@@ -349,10 +350,18 @@ class DateRange extends Data implements
      */
     public function setColumnType(string|array $columnType): void
     {
-        $this->columnType = is_array($columnType) ? $columnType : [
+        $columnTypes = is_array($columnType) ? $columnType : [
             'start_date' => $columnType,
             'end_date' => $columnType,
         ];
+
+        foreach ($columnTypes as $type) {
+            if (!$this->isValidColumnType($type)) {
+                throw new InvalidArgumentException(sprintf('Invalid column type "%s"', $type));
+            }
+        }
+
+        $this->columnType = $columnTypes;
     }
 
     public function marshalVersion(Concrete $object, mixed $data): mixed

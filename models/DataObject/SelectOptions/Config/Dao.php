@@ -115,7 +115,10 @@ class Dao extends Model\Dao\OpenDxpLocationAwareConfigDao
             throw new InvalidArgumentException('A select options definition needs an ID to be saved!', 1676639722696);
         }
 
-        if (!preg_match('/[A-Z][a-zA-Z0-9]+/', $id)) {
+        if (
+            !preg_match('/[A-Z][a-zA-Z0-9]+/', $id) ||
+            !preg_match('/^\w+\z/', $id)
+        ) {
             throw new InvalidArgumentException('Invalid ID: Must start with capital letter, followed by alphanumeric characters', 1676639634486);
         }
     }
