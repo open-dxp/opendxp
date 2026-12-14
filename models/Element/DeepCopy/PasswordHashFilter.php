@@ -39,13 +39,13 @@ final class PasswordHashFilter implements Filter
         }
 
         $value = $reflectionProperty->getValue($object);
-        $hashed = $object instanceof Localizedfield
-            ? $this->hashLocalizedPasswords($object, $value)
-            : $this->hashPassword($object, $property, $value);
 
-        if ($hashed !== $value) {
-            $reflectionProperty->setValue($object, $hashed);
-        }
+        $reflectionProperty->setValue(
+            $object,
+            $object instanceof Localizedfield
+                ? $this->hashLocalizedPasswords($object, $value)
+                : $this->hashPassword($object, $property, $value),
+        );
     }
 
     private function hashPassword(object $object, string $property, mixed $value): mixed
