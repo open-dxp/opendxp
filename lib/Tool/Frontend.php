@@ -55,10 +55,13 @@ final class Frontend
 
     public static function getSiteIdForDocument(Document $document): ?int
     {
-        $siteMapping = self::getSiteMapping();
+        return self::getSiteIdForPath($document->getRealFullPath());
+    }
 
-        foreach ($siteMapping as $sitePath => $id) {
-            if (str_starts_with($document->getRealFullPath() . '/', $sitePath . '/')) {
+    public static function getSiteIdForPath(string $path): ?int
+    {
+        foreach (self::getSiteMapping() as $sitePath => $id) {
+            if (str_starts_with($path . '/', $sitePath . '/')) {
                 return $id;
             }
         }
@@ -76,7 +79,7 @@ final class Frontend
 
         $siteMapping = OpenDxp\Cache::load($cacheKey);
 
-        if (!$siteMapping) {
+        if ($siteMapping === false) {
             $siteMapping = [];
             $sites = new Site\Listing();
             $sites->setOrderKey(
