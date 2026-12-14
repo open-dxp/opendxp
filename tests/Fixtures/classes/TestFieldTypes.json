@@ -1373,143 +1373,7 @@
                                         "width": null,
                                         "fieldtype": "password",
                                         "datatype": "data"
-                                    }
-                                ],
-                                "layout": null,
-                                "fieldtype": "block",
-                                "datatype": "data"
-                            },
-                            {
-                                "name": "booleanSelect",
-                                "title": "booleanSelect",
-                                "tooltip": null,
-                                "mandatory": false,
-                                "noteditable": false,
-                                "index": false,
-                                "locked": false,
-                                "style": null,
-                                "permissions": null,
-                                "relationType": false,
-                                "invisible": false,
-                                "visibleGridView": true,
-                                "visibleSearch": true,
-                                "options": [
-                                    {
-                                        "key": "empty",
-                                        "value": 0
                                     },
-                                    {
-                                        "key": "yes",
-                                        "value": 1
-                                    },
-                                    {
-                                        "key": "no",
-                                        "value": -1
-                                    }
-                                ],
-                                "width": null,
-                                "fieldtype": "booleanSelect",
-                                "datatype": "data"
-                            },
-                            {
-                                "name": "table",
-                                "title": "table",
-                                "tooltip": null,
-                                "mandatory": false,
-                                "noteditable": false,
-                                "index": false,
-                                "locked": false,
-                                "style": null,
-                                "permissions": null,
-                                "relationType": false,
-                                "invisible": false,
-                                "visibleGridView": true,
-                                "visibleSearch": true,
-                                "cols": null,
-                                "colsFixed": false,
-                                "rows": null,
-                                "rowsFixed": false,
-                                "data": "",
-                                "columnConfigActivated": false,
-                                "columnConfig": [],
-                                "height": null,
-                                "width": null,
-                                "fieldtype": "table",
-                                "datatype": "data"
-                            },
-                            {
-                                "name": "structuredtable",
-                                "title": "structuredtable",
-                                "tooltip": null,
-                                "mandatory": false,
-                                "noteditable": false,
-                                "index": false,
-                                "locked": false,
-                                "style": null,
-                                "permissions": null,
-                                "relationType": false,
-                                "invisible": false,
-                                "visibleGridView": true,
-                                "visibleSearch": true,
-                                "labelWidth": 0,
-                                "cols": [
-                                    {
-                                        "position": 1,
-                                        "key": "col1",
-                                        "type": "number",
-                                        "label": "collabel1"
-                                    },
-                                    {
-                                        "position": 2,
-                                        "key": "col2",
-                                        "type": "text",
-                                        "label": "collabel2"
-                                    }
-                                ],
-                                "rows": [
-                                    {
-                                        "position": 1,
-                                        "key": "row1",
-                                        "label": "rowlabel1"
-                                    },
-                                    {
-                                        "position": 2,
-                                        "key": "row2",
-                                        "label": "rowlabel2"
-                                    },
-                                    {
-                                        "position": 3,
-                                        "key": "row3",
-                                        "label": "rowlabel3"
-                                    }
-                                ],
-                                "height": null,
-                                "width": null,
-                                "fieldtype": "structuredTable",
-                                "datatype": "data"
-                            },
-                            {
-                                "name": "block",
-                                "title": "block",
-                                "tooltip": null,
-                                "mandatory": false,
-                                "noteditable": false,
-                                "index": false,
-                                "locked": false,
-                                "style": null,
-                                "permissions": null,
-                                "relationType": false,
-                                "invisible": false,
-                                "visibleGridView": true,
-                                "visibleSearch": true,
-                                "lazyLoading": false,
-                                "disallowAddRemove": false,
-                                "disallowReorder": false,
-                                "collapsible": false,
-                                "collapsed": false,
-                                "maxItems": null,
-                                "styleElement": "",
-                                "children": [
                                     {
                                         "name": "blockConsent",
                                         "title": "blockConsent",
@@ -1687,6 +1551,115 @@
                                 ],
                                 "layout": null,
                                 "fieldtype": "block",
+                                "datatype": "data"
+                            },
+                            {
+                                "name": "booleanSelect",
+                                "title": "booleanSelect",
+                                "tooltip": null,
+                                "mandatory": false,
+                                "noteditable": false,
+                                "index": false,
+                                "locked": false,
+                                "style": null,
+                                "permissions": null,
+                                "relationType": false,
+                                "invisible": false,
+                                "visibleGridView": true,
+                                "visibleSearch": true,
+                                "options": [
+                                    {
+                                        "key": "empty",
+                                        "value": 0
+                                    },
+                                    {
+                                        "key": "yes",
+                                        "value": 1
+                                    },
+                                    {
+                                        "key": "no",
+                                        "value": -1
+                                    }
+                                ],
+                                "width": null,
+                                "fieldtype": "booleanSelect",
+                                "datatype": "data"
+                            },
+                            {
+                                "name": "table",
+                                "title": "table",
+                                "tooltip": null,
+                                "mandatory": false,
+                                "noteditable": false,
+                                "index": false,
+                                "locked": false,
+                                "style": null,
+                                "permissions": null,
+                                "relationType": false,
+                                "invisible": false,
+                                "visibleGridView": true,
+                                "visibleSearch": true,
+                                "cols": null,
+                                "colsFixed": false,
+                                "rows": null,
+                                "rowsFixed": false,
+                                "data": "",
+                                "columnConfigActivated": false,
+                                "columnConfig": [],
+                                "height": null,
+                                "width": null,
+                                "fieldtype": "table",
+                                "datatype": "data"
+                            },
+                            {
+                                "name": "structuredtable",
+                                "title": "structuredtable",
+                                "tooltip": null,
+                                "mandatory": false,
+                                "noteditable": false,
+                                "index": false,
+                                "locked": false,
+                                "style": null,
+                                "permissions": null,
+                                "relationType": false,
+                                "invisible": false,
+                                "visibleGridView": true,
+                                "visibleSearch": true,
+                                "labelWidth": 0,
+                                "cols": [
+                                    {
+                                        "position": 1,
+                                        "key": "col1",
+                                        "type": "number",
+                                        "label": "collabel1"
+                                    },
+                                    {
+                                        "position": 2,
+                                        "key": "col2",
+                                        "type": "text",
+                                        "label": "collabel2"
+                                    }
+                                ],
+                                "rows": [
+                                    {
+                                        "position": 1,
+                                        "key": "row1",
+                                        "label": "rowlabel1"
+                                    },
+                                    {
+                                        "position": 2,
+                                        "key": "row2",
+                                        "label": "rowlabel2"
+                                    },
+                                    {
+                                        "position": 3,
+                                        "key": "row3",
+                                        "label": "rowlabel3"
+                                    }
+                                ],
+                                "height": null,
+                                "width": null,
+                                "fieldtype": "structuredTable",
                                 "datatype": "data"
                             },
                             {
