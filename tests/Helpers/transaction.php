@@ -14,6 +14,9 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
+
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
 use OpenDxp\Db;
 use OpenDxp\Event\VersionEvents;
 use OpenDxp\Model\Element\ElementInterface;
@@ -31,7 +34,7 @@ function createGrandparent(AbstractElementFactory $parents, AbstractElementFacto
 
 function createDeadlockRows(): void
 {
-    // The snapshot of the test case restores only the tables it knows, so the table stays for the next test.
+    // The database snapshot restores only the tables it knows, so the table stays for the next test.
     Db::get()->executeStatement('CREATE TABLE IF NOT EXISTS deadlock_rows (id INT PRIMARY KEY, v INT) ENGINE=InnoDB');
     Db::get()->executeStatement(sprintf(
         'INSERT IGNORE INTO deadlock_rows VALUES %s',
@@ -39,35 +42,30 @@ function createDeadlockRows(): void
     ));
 }
 
-function getLockName(string $name): string
+function createConnection(): Connection
 {
-    // Named locks hold for the whole server, which the slots of other test runs share.
-    return sprintf('%s.%s', Db::get()->getDatabase(), $name);
+    return DriverManager::getConnection(Db::get()->getParams());
 }
 
-function takeLock(string $name): void
+function isRowLocked(Connection $db, string $table, int $id): bool
 {
-    Db::get()->fetchOne('SELECT GET_LOCK(?, 10)', [getLockName($name)]);
+    return $db->fetchOne(sprintf('SELECT id FROM %s WHERE id = ? FOR UPDATE SKIP LOCKED', $table), [$id]) === false;
 }
 
-function releaseLock(string $name): void
+function waitForLockedRow(int $id): void
 {
-    Db::get()->fetchOne('SELECT RELEASE_LOCK(?)', [getLockName($name)]);
-}
-
-function awaitLock(string $name): void
-{
+    $db = createConnection();
     $deadline = microtime(true) + 10;
-    $lockName = getLockName($name);
-    while (Db::get()->fetchOne('SELECT IS_USED_LOCK(?)', [$lockName]) === null && microtime(true) < $deadline) {
+    while (!isRowLocked($db, 'deadlock_rows', $id) && microtime(true) < $deadline) {
         usleep(10_000);
     }
+    $db->close();
 }
 
 /**
- * The second process locks the rows 2 to 1000 of `deadlock_rows` and the rows of the given statements. Then it waits
- * until $victim has locked row 1 with `lockDeadlockRow()` and writes row 1 itself. $victim writes one of the locked
- * rows next, and the server picks the process with fewer locked rows as the victim of the deadlock.
+ * Runs $victim against a second process. That process locks the rows of the given statements and rows 2 to 1000 of
+ * `deadlock_rows`. Once $victim locks row 1, the process writes row 1 as well. When $victim then writes a row of the
+ * process, InnoDB rolls back $victim, because it has changed fewer rows.
  *
  * @template T
  *
@@ -79,21 +77,18 @@ function runIntoDeadlock(Closure $victim, string ...$lockStatements): mixed
 {
     [$result] = Concurrency::run(
         static function () use ($victim): mixed {
-            takeLock('victim');
-            awaitLock('rows');
+            waitForLockedRow(2);
 
             return $victim();
         },
         static function () use ($lockStatements): void {
             $db = Db::get();
             $db->beginTransaction();
-            $db->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id > 1');
             foreach ($lockStatements as $statement) {
                 $db->executeStatement($statement);
             }
-            takeLock('rows');
-            awaitLock('victim');
-            takeLock('victim');
+            $db->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id > 1');
+            waitForLockedRow(1);
             $db->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id = 1');
             $db->commit();
         },
@@ -103,41 +98,34 @@ function runIntoDeadlock(Closure $victim, string ...$lockStatements): mixed
 }
 
 /**
- * The second process holds row 2 of `deadlock_rows` for two seconds, so $waiting runs into a lock wait timeout when
- * it writes the row.
- *
- * @template T
- *
- * @param Closure(): T $waiting
- *
- * @return T
+ * Runs $waiting while another connection holds row 2 of `deadlock_rows`. Writing the row then fails after a second
+ * with a lock wait timeout.
  */
-function runIntoLockWaitTimeout(Closure $waiting): mixed
+function runIntoLockWaitTimeout(Closure $waiting): void
 {
-    [$result] = Concurrency::run(
-        static function () use ($waiting): mixed {
-            Db::get()->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
-            awaitLock('rows');
+    $holder = createConnection();
+    $holder->beginTransaction();
+    $holder->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id = 2');
 
-            return $waiting();
-        },
-        static function (): void {
-            $db = Db::get();
-            $db->beginTransaction();
-            $db->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id = 2');
-            takeLock('rows');
-            sleep(2);
-            $db->commit();
-        },
-    );
+    $db = Db::get();
+    $hadSavepoints = $db->getNestTransactionsWithSavepoints();
+    $db->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
 
-    return $result;
+    try {
+        $waiting();
+    } finally {
+        while ($db->isTransactionActive()) {
+            $db->rollBack();
+        }
+        $db->setNestTransactionsWithSavepoints($hadSavepoints);
+        $db->executeStatement('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+        $holder->close();
+    }
 }
 
 function lockDeadlockRow(): void
 {
     Db::get()->executeStatement('UPDATE deadlock_rows SET v = v + 1 WHERE id = 1');
-    releaseLock('victim');
 }
 
 function writeLockedRow(): void
@@ -189,6 +177,6 @@ function findException(Closure $call): ?string
 
 function useSavepoints(bool $isEnabled): void
 {
-    // Only a process of Concurrency::run() calls this, so the setting ends with the process.
+    // The setting ends with a process of Concurrency::run(), and runIntoLockWaitTimeout() restores it.
     Db::get()->setNestTransactionsWithSavepoints($isEnabled);
 }
