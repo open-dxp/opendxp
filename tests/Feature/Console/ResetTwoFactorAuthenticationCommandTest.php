@@ -49,7 +49,8 @@ it('resets the two-factor authentication of a user', function (callable $identif
     $tester = resetTwoFactorAuthentication($identify($user));
 
     expect($tester->getStatusCode())->toBe(0)
-        ->and($tester->getDisplay())->toContain('Two-factor authentication for user ' . $user->getName() . ' reset successfully.')
+        ->and($tester->getDisplay())
+        ->toContain('Two-factor authentication for user ' . $user->getName() . ' reset successfully.')
         ->and(User::getByName($user->getName())->getTwoFactorAuthentication())->toBe([
             'required' => true,
             'enabled' => false,

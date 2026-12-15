@@ -31,7 +31,8 @@ If this is enabled the user will have to setup two factor authentication and can
 
 ## Reset via CLI
 
-If a user lost access to their authenticator app, their two factor authentication can be reset on the command line, by username or ID:
+If a user lost access to their authenticator app, reset their two factor authentication on the command line.
+The command takes the username or the ID:
 
 ```bash
 bin/console opendxp:user:reset-2fa <username|id>
