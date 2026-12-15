@@ -2,18 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * OpenDXP
- *
- * This source file is licensed under the GNU General Public License version 3 (GPLv3).
- *
- * Full copyright and license information is available in
- * LICENSE.md which is distributed with this source code.
- *
- * @copyright  Copyright (c) OpenDXP (https://www.opendxp.io)
- * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
- */
-
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use OpenDxp\Db;
@@ -25,6 +13,7 @@ use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Tag;
 use OpenDxp\Model\User;
 use OpenDxp\Test\Elements;
+use OpenDxp\Test\Factory\AbstractElementFactory;
 use OpenDxp\Test\Factory\AssetFolderFactory;
 use OpenDxp\Test\Factory\AssetImageFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
@@ -32,6 +21,37 @@ use OpenDxp\Test\Factory\TagFactory;
 use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\Tests\Factory\TestPlainObjectFactory;
 use OpenDxp\Tests\Value\TransactionOutcome;
+
+/**
+ * Runs $failure during the first version save and returns a counter of all version saves.
+ *
+ * @return Closure(): int
+ */
+function failFirstVersionSave(Closure $failure): Closure
+{
+    $versionSaves = 0;
+    OpenDxp::getEventDispatcher()->addListener(
+        VersionEvents::PRE_SAVE,
+        static function () use (&$versionSaves, $failure): void {
+            if (++$versionSaves === 1) {
+                $failure();
+            }
+        },
+    );
+
+    return static function () use (&$versionSaves): int {
+        return $versionSaves;
+    };
+}
+
+function createGrandparent(AbstractElementFactory $parents, AbstractElementFactory $children): ElementInterface
+{
+    $grandparent = $parents->create();
+    $parent = $parents->withParent($grandparent)->create();
+    $children->withParent($parent)->create();
+
+    return $grandparent;
+}
 
 beforeEach(function () {
     createDeadlockRows();
@@ -43,61 +63,59 @@ dataset('new elements', [
     'an asset' => [fn (): ElementInterface => AssetImageFactory::createOne()],
 ]);
 
-it('starts the save of its own transaction again after a deadlock', function (ElementInterface $element) {
+it('retries saving an element after a deadlock in its own transaction', function (ElementInterface $element) {
     $outcome = runIntoDeadlock(static function () use ($element): TransactionOutcome {
-        // The process opens a connection of its own, and a model keeps the connection it was loaded with.
+        // Models loaded by the test keep its connection, so the process loads its own.
         $element = Elements::refresh($element);
-        $saves = failFirstVersionSave(writeIntoDeadlock(...));
+        $versionSaves = failFirstVersionSave(writeIntoDeadlock(...));
 
         return new TransactionOutcome(
             exception: findException($element->save(...)),
             level: Db::get()->getTransactionNestingLevel(),
-            saves: $saves(),
+            versionSaves: $versionSaves(),
         );
     });
 
-    expect($outcome)->toEqual(new TransactionOutcome(exception: null, level: 0, saves: 2));
+    expect($outcome)->toEqual(new TransactionOutcome(exception: null, level: 0, versionSaves: 2));
 })->with('new elements');
 
-it('leaves a deadlock in the save to the owner of the transaction', function (
+it('throws a deadlock while saving an element in an outer transaction', function (
     ElementInterface $element,
     bool $hasSavepoints,
 ) {
     $outcome = runIntoDeadlock(static function () use ($element, $hasSavepoints): TransactionOutcome {
         $element = Elements::refresh($element);
-        useSavepoints($hasSavepoints);
-        $saves = failFirstVersionSave(writeIntoDeadlock(...));
+        Db::get()->setNestTransactionsWithSavepoints($hasSavepoints);
+        $versionSaves = failFirstVersionSave(writeIntoDeadlock(...));
         Db::get()->beginTransaction();
 
         return new TransactionOutcome(
             exception: findException($element->save(...)),
             level: Db::get()->getTransactionNestingLevel(),
-            saves: $saves(),
+            versionSaves: $versionSaves(),
         );
     });
 
-    expect($outcome)->toEqual(new TransactionOutcome(exception: DeadlockException::class, level: 1, saves: 1));
+    expect($outcome)->toEqual(new TransactionOutcome(exception: DeadlockException::class, level: 1, versionSaves: 1));
 })->with('new elements')->with([
     'with savepoints' => true,
     'without savepoints' => false,
 ]);
 
-it('leaves a deadlock in the save of a user or a tag to the owner of the transaction', function (
-    User|Tag $model,
-    string $table,
-) {
-    $lock = sprintf('UPDATE %s SET name = name WHERE id = %d', $table, $model->getId());
+it('throws a deadlock while saving a user or tag in an outer transaction', function (User|Tag $model, string $table) {
+    $outcome = runIntoDeadlock(
+        static function () use ($model): TransactionOutcome {
+            $model = $model::getById((int) $model->getId());
+            Db::get()->beginTransaction();
+            writeVictimRow();
 
-    $outcome = runIntoDeadlock(static function () use ($model): TransactionOutcome {
-        $model = $model::getById((int) $model->getId());
-        Db::get()->beginTransaction();
-        lockDeadlockRow();
-
-        return new TransactionOutcome(
-            exception: findException($model->save(...)),
-            level: Db::get()->getTransactionNestingLevel(),
-        );
-    }, $lock);
+            return new TransactionOutcome(
+                exception: findException($model->save(...)),
+                level: Db::get()->getTransactionNestingLevel(),
+            );
+        },
+        sprintf('UPDATE %s SET name = name WHERE id = %d', $table, $model->getId()),
+    );
 
     expect($outcome)->toEqual(new TransactionOutcome(exception: DeadlockException::class, level: 1));
 })->with([
@@ -105,35 +123,38 @@ it('leaves a deadlock in the save of a user or a tag to the owner of the transac
     'a tag' => [fn (): Tag => TagFactory::createOne(), 'tags'],
 ]);
 
-it('starts the save of a data object again after a lock wait timeout in the transaction of the owner', function () {
+it('retries saving a data object after a lock wait timeout in an outer transaction', function () {
     $object = TestPlainObjectFactory::createOne();
+    $holder = holdRow('deadlock_rows', 2);
 
-    runIntoLockWaitTimeout(static function () use ($object): void {
-        useSavepoints(true);
-        $saves = failFirstVersionSave(writeLockedRow(...));
-        Db::get()->beginTransaction();
-        $object->save();
+    Db::get()->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
+    Db::get()->setNestTransactionsWithSavepoints(true);
 
-        expect(Db::get()->getTransactionNestingLevel())->toBe(1)
-            ->and($saves())->toBe(2);
-    });
+    $versionSaves = failFirstVersionSave(writeHeldRow(...));
+    Db::get()->beginTransaction();
+
+    $object->save();
+
+    expect(Db::get()->getTransactionNestingLevel())->toBe(1)
+        ->and($versionSaves())->toBe(2);
 });
 
-it('leaves a lock wait timeout to the owner of the transaction without savepoints', function () {
+it('throws a lock wait timeout while saving a data object in an outer transaction without savepoints', function () {
     $object = TestPlainObjectFactory::createOne();
+    $holder = holdRow('deadlock_rows', 2);
 
-    runIntoLockWaitTimeout(static function () use ($object): void {
-        useSavepoints(false);
-        $saves = failFirstVersionSave(writeLockedRow(...));
-        Db::get()->beginTransaction();
+    Db::get()->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
+    Db::get()->setNestTransactionsWithSavepoints(false);
 
-        expect(fn () => $object->save())->toThrow(LockWaitTimeoutException::class)
-            ->and(Db::get()->getTransactionNestingLevel())->toBe(1)
-            ->and($saves())->toBe(1);
-    });
+    $versionSaves = failFirstVersionSave(writeHeldRow(...));
+    Db::get()->beginTransaction();
+
+    expect(fn () => $object->save())->toThrow(LockWaitTimeoutException::class)
+        ->and(Db::get()->getTransactionNestingLevel())->toBe(1)
+        ->and($versionSaves())->toBe(1);
 });
 
-it('restores the transaction level after an error in the save', function (ElementInterface $element) {
+it('restores the transaction level when a listener fails while saving', function (ElementInterface $element) {
     OpenDxp::getEventDispatcher()->addListener(VersionEvents::PRE_SAVE, static function (): void {
         throw new Error('The listener failed.');
     });
@@ -143,7 +164,7 @@ it('restores the transaction level after an error in the save', function (Elemen
         ->toBe(0);
 })->with('new elements');
 
-it('throws a deadlock in the delete of a grandchild and restores the transaction level', function (
+it('throws a deadlock while deleting a grandchild and restores the transaction level', function (
     ElementInterface $grandparent,
     string $preDelete,
 ) {
