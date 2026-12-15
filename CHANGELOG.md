@@ -8,6 +8,7 @@
 - [BUGFIX] A deadlock while saving or deleting an element in a nested transaction with `use_savepoints` throws the deadlock and restores the transaction level. Later transactions of the process ran inside the lost transaction before
 - [BUGFIX] An `Error` in a listener while saving or deleting an element closes its transaction. The transaction stayed open before
 - [BUGFIX] Notifications and job runs throw the original error when their transaction fails. A failed rollback replaced it before
+- [BUGFIX] Sanity checks after deleting an element no longer overwrite changes saved in the meantime
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

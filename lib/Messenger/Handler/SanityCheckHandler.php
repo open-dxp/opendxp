@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace OpenDxp\Messenger\Handler;
 
 use Exception;
+use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Messenger\SanityCheckMessage;
 use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject\Concrete;
@@ -47,15 +49,39 @@ class SanityCheckHandler implements BatchHandlerInterface
 
         foreach ($jobs as [$message, $ack]) {
             try {
-                $element = Service::getElementById($message->getType(), $message->getId(), ['force' => true]);
-                if ($element) {
-                    $this->performSanityCheck($element);
-                }
+                Helper::transactional(Db::get(), function () use ($message): void {
+                    $this->lockElement($message);
+
+                    $element = Service::getElementById($message->getType(), $message->getId(), ['force' => true]);
+                    if ($element) {
+                        $this->performSanityCheck($element);
+                    }
+                });
 
                 $ack->ack($message);
             } catch (Throwable $e) {
                 $ack->nack($e);
             }
+        }
+    }
+
+    /**
+     * Locks the element row before the transaction reads anything else.
+     *
+     * A concurrent save waits for the lock, so the sanity check does not overwrite it. A plain read before the lock
+     * would start the transaction snapshot too early, and the sanity check would load outdated data.
+     */
+    private function lockElement(SanityCheckMessage $message): void
+    {
+        $table = match ($message->getType()) {
+            'asset' => 'assets',
+            'document' => 'documents',
+            'object' => 'objects',
+            default => null,
+        };
+
+        if ($table !== null) {
+            Db::get()->fetchOne(sprintf('SELECT id FROM %s WHERE id = ? FOR UPDATE', $table), [$message->getId()]);
         }
     }
 
