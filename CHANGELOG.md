@@ -16,6 +16,7 @@
 - [BUGFIX] Redirects refuse a path source without a leading slash, which never matched a request
 - [BUGFIX] A protected redirect wins over a domain redirect that is not protected
 - [BUGFIX] Importing an older CSV export keeps the values of an existing redirect in the columns the file lacks
+- [NEW FEATURE] `opendxp:user:reset-2fa` resets the two-factor authentication of a user. See [Two Factor Authentication](doc/18_Tools_and_Features/40_Two_Factor_Authentication.md)
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
