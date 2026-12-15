@@ -28,6 +28,16 @@ It is also possible to force users to use two factor authentication. This can be
  ![2farequired](../img/two_factor_authentication_required.png)
 
 If this is enabled the user will have to setup two factor authentication and cannot disable it anymore.
+
+## Reset via CLI
+
+If a user lost access to their authenticator app, their two factor authentication can be reset on the command line, by username or ID:
+
+```bash
+bin/console opendxp:user:reset-2fa <username|id>
+```
+
+This disables two factor authentication for the user and removes the secret. If 'Two Factor Authentication required' is enabled for the user, they will have to set it up again on their next login.
   
   
 ## Config

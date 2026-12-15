@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- [NEW FEATURE] `bin/console opendxp:user:reset-2fa` resets the two-factor authentication of a user by username or ID, see [Two Factor Authentication](doc/18_Tools_and_Features/40_Two_Factor_Authentication.md)
+
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
 - [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash
