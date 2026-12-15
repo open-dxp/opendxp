@@ -1435,6 +1435,7 @@ class Service extends Model\AbstractModel
                 $sourceType = Service::getElementType($element);
                 $sourceId = $element->getId();
 
+                $copier->addFilter(new ChainableFilter(new PasswordHashFilter()), new FieldValueMatcher());
                 $copier->addTypeFilter(
                     new \DeepCopy\TypeFilter\ReplaceFilter(
                         function ($currentValue) {
@@ -1449,7 +1450,6 @@ class Service extends Model\AbstractModel
                     ),
                     new MarshalMatcher($sourceType, $sourceId)
                 );
-                $copier->prependFilter(new ChainableFilter(new PasswordHashFilter()), new FieldValueMatcher());
             } elseif (($context['conversion'] ?? false) === 'unmarshal') {
                 $copier->addTypeFilter(
                     new \DeepCopy\TypeFilter\ReplaceFilter(
