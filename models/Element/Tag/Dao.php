@@ -59,7 +59,7 @@ class Dao extends Model\Dao\AbstractDao
         $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
-            $this->db->beginTransaction();
+            $this->beginTransaction();
 
             $dataAttributes = $this->model->getObjectVars();
 
@@ -110,7 +110,7 @@ class Dao extends Model\Dao\AbstractDao
         $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
-            $this->db->beginTransaction();
+            $this->beginTransaction();
 
             $toRemoveTagIds = $this->db->fetchFirstColumn(
                 'SELECT id FROM tags WHERE idPath LIKE ?',
@@ -184,7 +184,7 @@ class Dao extends Model\Dao\AbstractDao
         $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
-            $this->db->beginTransaction();
+            $this->beginTransaction();
 
             $this->db->delete('tags_assignment', ['ctype' => $cType, 'cid' => $cId]);
 
