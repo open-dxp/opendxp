@@ -108,39 +108,29 @@ it('leaves a deadlock in the save of a user or a tag to the owner of the transac
 it('starts the save of a data object again after a lock wait timeout in the transaction of the owner', function () {
     $object = TestPlainObjectFactory::createOne();
 
-    $outcome = runIntoLockWaitTimeout(static function () use ($object): TransactionOutcome {
-        $object = Elements::refresh($object);
+    runIntoLockWaitTimeout(static function () use ($object): void {
         useSavepoints(true);
         $saves = failFirstVersionSave(writeLockedRow(...));
         Db::get()->beginTransaction();
+        $object->save();
 
-        return new TransactionOutcome(
-            exception: findException($object->save(...)),
-            level: Db::get()->getTransactionNestingLevel(),
-            saves: $saves(),
-        );
+        expect(Db::get()->getTransactionNestingLevel())->toBe(1)
+            ->and($saves())->toBe(2);
     });
-
-    expect($outcome)->toEqual(new TransactionOutcome(exception: null, level: 1, saves: 2));
 });
 
 it('leaves a lock wait timeout to the owner of the transaction without savepoints', function () {
     $object = TestPlainObjectFactory::createOne();
 
-    $outcome = runIntoLockWaitTimeout(static function () use ($object): TransactionOutcome {
-        $object = Elements::refresh($object);
+    runIntoLockWaitTimeout(static function () use ($object): void {
         useSavepoints(false);
         $saves = failFirstVersionSave(writeLockedRow(...));
         Db::get()->beginTransaction();
 
-        return new TransactionOutcome(
-            exception: findException($object->save(...)),
-            level: Db::get()->getTransactionNestingLevel(),
-            saves: $saves(),
-        );
+        expect(fn () => $object->save())->toThrow(LockWaitTimeoutException::class)
+            ->and(Db::get()->getTransactionNestingLevel())->toBe(1)
+            ->and($saves())->toBe(1);
     });
-
-    expect($outcome)->toEqual(new TransactionOutcome(exception: LockWaitTimeoutException::class, level: 1, saves: 1));
 });
 
 it('restores the transaction level after an error in the save', function (ElementInterface $element) {
