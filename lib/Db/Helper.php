@@ -191,6 +191,7 @@ class Helper
         $db->beginTransaction();
 
         // DBAL keeps the rollback-only mark when it loses the connection.
+        // See https://github.com/doctrine/dbal/issues/7545
         if ($db->getTransactionNestingLevel() === 1 && $db->isRollbackOnly()) {
             $db->rollBack();
             $db->beginTransaction();
