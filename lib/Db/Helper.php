@@ -137,9 +137,9 @@ class Helper
     }
 
     /**
-     * It never throws, so the exception of the caller stays the one that is thrown. It returns false when the
-     * transaction at the level is lost or the level is not reached, because then only the code that opened the
-     * transaction may start it again.
+     * Rolls back to the level without throwing, so the exception of the caller stays the one that is thrown. Returns
+     * false when the transaction at the level is lost or the level is not reached, because then only the code that
+     * opened the transaction may start it again.
      *
      * @internal
      */
