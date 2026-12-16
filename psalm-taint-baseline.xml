@@ -238,6 +238,12 @@
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
