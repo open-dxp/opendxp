@@ -10,6 +10,12 @@
 - [BUGFIX] Notifications and job runs throw the original error when their transaction fails. A failed rollback replaced it before
 - [BUGFIX] Sanity checks after deleting an element no longer overwrite changes saved in the meantime
 - [BUGFIX] Saving an element no longer fails once after a dropped database connection
+- [NEW FEATURE] Domain redirects can include the subdomains of their host
+- [ENHANCEMENT] The redirect grid shows refused values at their field and warnings at the source. The redirect editor explains the type, the source site and priority 99
+- [ENHANCEMENT] Adding a redirect opens the redirect editor with all its fields
+- [BUGFIX] Redirects refuse a path source without a leading slash, which never matched a request
+- [BUGFIX] A protected redirect wins over a domain redirect that is not protected
+- [BUGFIX] Importing an older CSV export keeps the values of an existing redirect in the columns the file lacks
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

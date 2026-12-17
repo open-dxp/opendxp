@@ -118,6 +118,7 @@ opendxp.settings.redirects = Class.create({
                     return opendxp.bundle.seo.redirectDate(v);
                 }},
                 {name: 'passThroughPath'},
+                {name: 'includeSubdomains'},
                 {name: 'protected'},
                 {name: 'hits', persist: false},
                 {name: 'lastHit', persist: false},
@@ -128,30 +129,27 @@ opendxp.settings.redirects = Class.create({
         );
 
         this.store.getProxy().setBatchActions(false);
-        var redirectStore = this.store;
 
-        // A refused redirect answers with success false. The row goes back to what was saved before.
-        this.store.getProxy().on("exception", function (proxy, response) {
-            var answer = {};
-            try {
-                answer = Ext.decode(response.responseText);
-            } catch (e) {
-                return;
-            }
+        // The warnings of the last save of each redirect, by its id. The source column shows them.
+        this.warnings = {};
+        this.refusedFields = [];
 
-            if (answer.errors) {
-                opendxp.bundle.seo.showRedirectErrors(answer.errors);
-                redirectStore.rejectChanges();
+        // A refused redirect answers with success false. Its row opens again with the refused fields marked.
+        this.store.getProxy().on("exception", function (proxy, response, operation) {
+            var answer = opendxp.bundle.seo.redirectAnswer(response);
+            var record = operation.getRecords()[0];
+
+            if (answer.errors && record) {
+                this.showRowErrors(record, answer.errors);
             }
-        });
+        }.bind(this));
 
         this.store.on("write", function (store, operation) {
-            try {
-                opendxp.bundle.seo.showRedirectWarnings(Ext.decode(operation.getResponse().responseText).warnings || []);
-            } catch (e) {
-                // a deleted redirect answers without warnings
-            }
-        });
+            var answer = opendxp.bundle.seo.redirectAnswer(operation.getResponse());
+            Ext.Array.each(operation.getRecords(), function (record) {
+                this.setWarnings(record.getId(), answer.warnings || []);
+            }.bind(this));
+        }.bind(this));
 
         this.pagingtoolbar = opendxp.helpers.grid.buildDefaultPagingToolbar(this.store);
 
@@ -174,6 +172,26 @@ opendxp.settings.redirects = Class.create({
 
         var getRedirectTypeCombo = this.getRedirectTypeCombo();
 
+        // The status and priority columns are narrow, so their editors show the number only.
+        // ExtJS replaces a displayTpl given in the config, so it is set afterwards.
+        var statusEditor = new Ext.form.ComboBox({
+            store: this.statusCodes,
+            displayField: 'display',
+            hideTrigger: true,
+            valueField: 'statusCode',
+            mode: "local",
+            typeAhead: false,
+            editable: false,
+            listConfig: {minWidth: 200},
+            forceSelection: true,
+            triggerAction: "all"
+        });
+
+        statusEditor.setDisplayTpl('<tpl for=".">{statusCode}</tpl>');
+
+        var priorityEditor = opendxp.bundle.seo.redirectPriorityCombo({hideTrigger: true});
+        priorityEditor.setDisplayTpl('<tpl for=".">{field1}</tpl>');
+
         var typesColumns = [
             {
                 text: t("type"),
@@ -181,48 +199,22 @@ opendxp.settings.redirects = Class.create({
                 sortable: true,
                 dataIndex: 'type',
                 editor: getRedirectTypeCombo,
-                renderer: function (redirectType) {
-                    var store = getRedirectTypeCombo.getStore();
-                    var pos = store.findExact("type", redirectType);
-                    if(pos >= 0) {
-                        return store.getAt(pos).get("name");
-                    }
-                    return redirectType;
-                }
+                renderer: opendxp.bundle.seo.redirectTypeName
             },
-            {text: t("source_site") + ' (' + t('optional') + ')', flex: 200, sortable:true, dataIndex: "sourceSite",
-                editor: new Ext.form.ComboBox({
-                store: opendxp.globalmanager.get("sites"),
-                valueField: "id",
-                displayField: "domain",
-                editable: false,
-                triggerAction: "all"
-            }), renderer: function (siteId) {
-                var store = opendxp.globalmanager.get("sites");
-                var pos = store.findExact("id", siteId);
-                if(pos >= 0) {
-                    return store.getAt(pos).get("domain");
-                }
-            }},
             {
-                text: t("source"),
+                text: t("source_site"),
+                tooltip: t("redirect_source_site_hint"),
                 flex: 200,
                 sortable: true,
-                dataIndex: 'source',
-                editor: new Ext.form.TextField({}),
-                renderer: function (value) {
-                    return Ext.util.Format.htmlEncode(value);
-                }
-            },
-            {
-                text: t("target_site") + ' (' + t('optional') + ')', flex: 200, sortable: true, dataIndex: "targetSite",
+                dataIndex: "sourceSite",
                 editor: new Ext.form.ComboBox({
                     store: opendxp.globalmanager.get("sites"),
                     valueField: "id",
                     displayField: "domain",
                     editable: false,
                     triggerAction: "all"
-                }), renderer: function (siteId) {
+                }),
+                renderer: function (siteId) {
                     var store = opendxp.globalmanager.get("sites");
                     var pos = store.findExact("id", siteId);
                     if (pos >= 0) {
@@ -231,7 +223,48 @@ opendxp.settings.redirects = Class.create({
                 }
             },
             {
-                text: t("target"), flex: 200, sortable: false, dataIndex: 'target',
+                text: t("source"),
+                flex: 200,
+                sortable: true,
+                dataIndex: 'source',
+                editor: new Ext.form.TextField({}),
+                renderer: function (value, metaData, record) {
+                    var source = Ext.util.Format.htmlEncode(value);
+                    var warnings = this.warnings[record.getId()];
+                    if (!warnings) {
+                        return source;
+                    }
+
+                    var tooltip = Ext.util.Format.htmlEncode(warnings.map(Ext.util.Format.htmlEncode).join("<br>"));
+
+                    return '<span class="opendxp_icon_warning opendxp_redirect_warning" data-qtip="' + tooltip + '"></span>' + source;
+                }.bind(this)
+            },
+            {
+                text: t("target_site") + ' (' + t('optional') + ')',
+                flex: 200,
+                sortable: true,
+                dataIndex: "targetSite",
+                editor: new Ext.form.ComboBox({
+                    store: opendxp.globalmanager.get("sites"),
+                    valueField: "id",
+                    displayField: "domain",
+                    editable: false,
+                    triggerAction: "all"
+                }),
+                renderer: function (siteId) {
+                    var store = opendxp.globalmanager.get("sites");
+                    var pos = store.findExact("id", siteId);
+                    if (pos >= 0) {
+                        return store.getAt(pos).get("domain");
+                    }
+                }
+            },
+            {
+                text: t("target"),
+                flex: 200,
+                sortable: false,
+                dataIndex: 'target',
                 editor: {
                     xtype: 'textfield',
                     id: 'targetEditor',
@@ -242,19 +275,8 @@ opendxp.settings.redirects = Class.create({
                     return Ext.util.Format.htmlEncode(value);
                 }
             },
-            {text: t("status"), flex: 70, sortable: true, dataIndex: 'statusCode', editor: new Ext.form.ComboBox({
-                store: this.statusCodes,
-                displayField: 'display',
-                valueField: 'statusCode',
-                mode: "local",
-                typeAhead: false,
-                editable: false,
-                listConfig: {minWidth: 200},
-                forceSelection: true,
-                triggerAction: "all"
-            })},
-            {text: t("priority"), flex: 60, sortable: true, dataIndex: 'priority',
-                editor: opendxp.bundle.seo.redirectPriorityCombo()},
+            {text: t("status"), flex: 70, sortable: true, dataIndex: 'statusCode', editor: statusEditor},
+            {text: t("priority"), flex: 60, sortable: true, dataIndex: 'priority', editor: priorityEditor},
             new Ext.grid.column.Check({
                 text: t("regex"),
                 dataIndex: "regex",
@@ -267,7 +289,7 @@ opendxp.settings.redirects = Class.create({
                             if (checked) {
                                 Ext.MessageBox.show({
                                     title: t("warning"),
-                                    msg: t("redirect_performance_warning"),
+                                    msg: t("redirect_regex_hint") + " " + t("redirect_continue"),
                                     buttons: Ext.MessageBox.YESNO,
                                     fn: function (result) {
                                         Ext.getCmp('regexEditor').setValue(result === 'yes');
@@ -342,7 +364,11 @@ opendxp.settings.redirects = Class.create({
                     xtype: 'checkbox'
                 }
             }),
-            {text: t("creationDate"), sortable: true, dataIndex: 'creationDate', editable: false,
+            {
+                text: t("creationDate"),
+                sortable: true,
+                dataIndex: 'creationDate',
+                editable: false,
                 hidden: true,
                 flex: 150,
                 renderer: function(d) {
@@ -354,7 +380,11 @@ opendxp.settings.redirects = Class.create({
                     }
                 }
             },
-            {text: t("modificationDate"), sortable: true, dataIndex: 'modificationDate', editable: false,
+            {
+                text: t("modificationDate"),
+                sortable: true,
+                dataIndex: 'modificationDate',
+                editable: false,
                 hidden: true,
                 flex: 150,
                 renderer: function(d) {
@@ -374,10 +404,7 @@ opendxp.settings.redirects = Class.create({
                     tooltip: t('redirect_edit_all'),
                     icon: "/bundles/opendxpadmin/img/flat-color-icons/edit.svg",
                     handler: function (grid, rowIndex) {
-                        this.rowEditing.cancelEdit();
-                        new opendxp.bundle.seo.redirectEditor(grid.getStore().getAt(rowIndex).getData(), function () {
-                            this.store.reload();
-                        }.bind(this));
+                        this.openEditor(grid.getStore().getAt(rowIndex).getData());
                     }.bind(this)
                 }]
             },
@@ -402,6 +429,7 @@ opendxp.settings.redirects = Class.create({
         this.rowEditing = Ext.create('Ext.grid.plugin.RowEditing', {
             clicksToEdit: 1,
             clicksToMoveEditor: 1,
+            errorSummary: false,
             listeners: {
                 beforeedit: function (el, e, eOpts, i) {
                     var editorRow = el.editor.body;
@@ -415,7 +443,7 @@ opendxp.settings.redirects = Class.create({
                         },
 
                         onNodeOver: function (target, dd, e, data) {
-                            if (data.records.length == 1) {
+                            if (data.records.length === 1) {
                                 try {
                                     var record = data.records[0];
                                     var data = record.data;
@@ -454,10 +482,14 @@ opendxp.settings.redirects = Class.create({
         });
 
         // Runs before the delayed listener above and stops it, because only a listener without delay can cancel.
-        // A click on the checkbox only selects the row.
+        // A click on the checkbox only selects the row, and a click on an action only runs the action.
         this.rowEditing.on("beforeedit", function (editor, context) {
-            return !context.column.isCheckerHd;
+            return !context.column.isCheckerHd && !(context.column instanceof Ext.grid.column.Action);
         }, null, {priority: 1});
+
+        this.rowEditing.on("beforeedit", function (editor, context) {
+            opendxp.bundle.seo.offerRedirectTypes(getRedirectTypeCombo, context.record.get('type'));
+        });
 
         var toolbar = Ext.create('Ext.Toolbar', {
             cls: 'opendxp_main_toolbar',
@@ -466,7 +498,7 @@ opendxp.settings.redirects = Class.create({
                     xtype: "splitbutton",
                     text: t('add'),
                     iconCls: "opendxp_icon_add",
-                    handler: this.openWizard.bind(this),
+                    handler: this.openNewEditor.bind(this),
                     menu: [{
                         iconCls: "opendxp_icon_add",
                         text: t("add_expert_mode"),
@@ -474,7 +506,7 @@ opendxp.settings.redirects = Class.create({
                     },{
                         iconCls: "opendxp_icon_add",
                         text: t("add_beginner_mode"),
-                        handler: this.openWizard.bind(this)
+                        handler: this.openNewEditor.bind(this)
                     }]
                 },
                 {
@@ -638,29 +670,94 @@ opendxp.settings.redirects = Class.create({
         this.store.on("update", this.updateRows.bind(this));
         this.grid.on("viewready", this.updateRows.bind(this));
         this.grid.on('validateedit', function (editor, context) {
+            var values = context.newValues;
 
-            if(context["field"] == 'priority' && context['newValues']['priority'] == 99) {
+            // A domain redirect does not run before the pages, whatever its priority.
+            if (values.priority === 99 && context.originalValues.priority !== 99 && values.type !== 'domain') {
                 Ext.MessageBox.show({
                     title: t("warning"),
-                    msg: t("redirect_performance_warning"),
+                    msg: t("redirect_priority_99_hint") + " " + t("redirect_continue"),
                     buttons: Ext.MessageBox.YESNO,
                     fn: function (result) {
                         if (result === 'yes') {
                             editor.cancelEdit();
-                            context['record'].set('priority', 99);
+                            context.record.set(values);
                         }
                     }
                 });
 
                 return false;
             }
-
-            if(context["field"] == 'type' && context['value'] == 'auto_create') {
-                return false;
-            }
         });
 
+        // Values that the server refused are dropped when the row is cancelled.
+        this.rowEditing.on('canceledit', function (editor, context) {
+            this.clearRowErrors();
+            if (context.record.dirty) {
+                context.record.reject();
+            }
+        }, this);
+        this.rowEditing.on('edit', this.clearRowErrors, this);
+
         return this.grid;
+    },
+
+    showRowErrors: function (record, errors) {
+        var columnOf = function (name) {
+            var column = this.grid.down('gridcolumn[dataIndex=' + name + ']');
+
+            return column && column.isVisible() ? column : null;
+        }.bind(this);
+
+        var startColumn = columnOf(errors[0].field) || columnOf('source');
+        this.rowEditing.startEdit(record, startColumn);
+        // A focused field hides its red border.
+        startColumn.getEditor().blur();
+
+        var unshown = [];
+        Ext.Array.each(errors, function (error) {
+            var column = columnOf(error.field);
+            if (!column) {
+                unshown.push(error);
+
+                return;
+            }
+
+            var field = column.getEditor();
+            var refused = field.getRawValue();
+            var message = t(error.message);
+
+            field.validator = function (value) {
+                return value === refused ? message : true;
+            };
+            field.validate();
+            this.refusedFields.push(field);
+        }, this);
+
+        if (unshown.length > 0) {
+            opendxp.bundle.seo.showRedirectErrors(unshown, Ext.emptyFn);
+        }
+    },
+
+    clearRowErrors: function () {
+        Ext.Array.each(this.refusedFields, function (field) {
+            delete field.validator;
+            field.clearInvalid();
+        });
+
+        this.refusedFields = [];
+    },
+
+    setWarnings: function (id, warnings) {
+        if (warnings.length > 0) {
+            this.warnings[id] = opendxp.bundle.seo.redirectWarningMessages(warnings);
+        } else {
+            delete this.warnings[id];
+        }
+
+        if (this.grid) {
+            this.grid.getView().refresh();
+        }
     },
 
     getShowFilter: function () {
@@ -763,7 +860,7 @@ opendxp.settings.redirects = Class.create({
                 },
 
                 onNodeOver : function(target, dd, e, data) {
-                    if (data.records.length == 1) {
+                    if (data.records.length === 1) {
                         try {
                             var record = data.records[0];
                             var data = record.data;
@@ -810,61 +907,16 @@ opendxp.settings.redirects = Class.create({
 		this.updateRows();
     },
 
-    openWizard: function () {
-        var typeCombo = this.getRedirectTypeCombo({
-            name: 'type',
-            fieldLabel: t("type"),
-            value: 'path'
-        });
-
-        this.wizardForm = new Ext.form.FormPanel({
-            bodyStyle: "padding:10px;",
-            items: [typeCombo, {
-                xtype: "textfield",
-                name: "pattern",
-                width: 600,
-                emptyText: "/some/example/path",
-                fieldLabel: t("source")
-            }, {
-                xtype: "textfield",
-                name: "target",
-                width: 600,
-                emptyText: "/some/example/path",
-                fieldLabel: t("target")
-            }]
-        });
-
-        this.wizardWindow = new Ext.Window({
-            width: 650,
-            modal: true,
-            items: [this.wizardForm],
-            buttons: [{
-                text: t("save"),
-                iconCls: "opendxp_icon_accept",
-                handler: this.saveWizard.bind(this)
-            }]
-        });
-
-        this.wizardWindow.show();
+    openNewEditor: function () {
+        this.openEditor({});
     },
 
-    saveWizard: function () {
-        var values = this.wizardForm.getForm().getFieldValues();
-        var pattern = values.pattern;
-
-        var record = {
-            type: values['type'],
-            priority: 1,
-            regex: false,
-            active: true,
-            source: pattern.replace('+', ' '),
-            target: values['target']
-        };
-
-        this.grid.store.insert(0, record);
-        this.updateRows();
-
-        this.wizardWindow.close();
+    openEditor: function (data) {
+        this.rowEditing.cancelEdit();
+        new opendxp.bundle.seo.redirectEditor(data, function (redirect, warnings) {
+            this.setWarnings(redirect.id, warnings);
+            this.store.reload();
+        }.bind(this));
     },
 
     getRedirectTypeCombo: function (config) {

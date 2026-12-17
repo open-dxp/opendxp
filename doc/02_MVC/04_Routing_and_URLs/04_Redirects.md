@@ -85,6 +85,11 @@ without a port, for example `summer2026.example.com`. It applies on every site. 
 With "Pass through path", the path of the request is added to the target. This moves a whole domain:
 `old-brand.com/products/shoes` goes to `new-brand.com/products/shoes`.
 
+With "Include subdomains", the redirect also applies to every subdomain of its host. A redirect for `example.com`
+then answers `www.example.com` and `shop.example.com` as well. A redirect for a more specific host wins, so a separate
+redirect for `shop.example.com` still applies to that host. The editor warns when a domain of a site falls under the
+redirect, because the site no longer answers on that domain.
+
 Domain redirects run before OpenDXP sends an additional domain to the main domain of its site.
 
 
@@ -116,6 +121,7 @@ permission cannot get around it:
 The editor refuses a redirect that cannot work:
 
 * a regular expression that does not compile
+* a path source that does not start with a slash
 * a target that is the same as the source
 * a domain redirect whose target stays on the same domain
 * an end date before the start date

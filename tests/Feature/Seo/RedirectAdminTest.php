@@ -376,6 +376,14 @@ it('refuses a redirect that cannot work', function (array $values, string $field
         'source',
         'redirect_regex_invalid',
     ],
+    'a path without a leading slash' => [
+        [
+            'source' => 'blog',
+            'target' => '/x',
+        ],
+        'source',
+        'redirect_source_slash',
+    ],
     'a redirect to itself' => [
         [
             'source' => '/circle',

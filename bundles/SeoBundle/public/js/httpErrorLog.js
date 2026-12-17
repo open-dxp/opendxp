@@ -64,7 +64,8 @@ opendxp.bundle.seo.httpErrorLog = Class.create({
             type: "path",
             source: record.get("path"),
             sourceSite: record.get("siteId")
-        }, function () {
+        }, function (redirect, warnings) {
+            opendxp.bundle.seo.showRedirectWarnings(warnings);
             Ext.Ajax.request({
                 url: Routing.generate('opendxp_bundle_seo_misc_httperrorlogentrydelete', {uri: record.get("uri")}),
                 method: "DELETE",

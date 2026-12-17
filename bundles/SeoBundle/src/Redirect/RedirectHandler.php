@@ -97,6 +97,7 @@ final class RedirectHandler
 
     /**
      * A domain redirect answers every request to its host, whatever its path.
+     * With includeSubdomains it also answers the subdomains of its host. The redirect of the most specific host wins.
      *
      * @throws Exception
      */
@@ -106,12 +107,22 @@ final class RedirectHandler
             return null;
         }
 
-        $now = time();
+        $domainRedirects = $this->redirectCache->get()->domainRedirects;
 
-        foreach ($this->redirectCache->get()->domainRedirects[$request->getHost()] ?? [] as $redirect) {
-            if ($this->isInEffect($redirect, $now)) {
-                return $this->buildRedirectResponse($redirect, $request);
+        $now = time();
+        $host = $request->getHost();
+        $isRequestHost = true;
+
+        while ($host !== '') {
+            foreach ($domainRedirects[$host] ?? [] as $redirect) {
+                if (($isRequestHost || $redirect->getIncludeSubdomains()) && $this->isInEffect($redirect, $now)) {
+                    return $this->buildRedirectResponse($redirect, $request);
+                }
             }
+
+            $dot = strpos($host, '.');
+            $host = $dot === false ? '' : substr($host, $dot + 1);
+            $isRequestHost = false;
         }
 
         return null;

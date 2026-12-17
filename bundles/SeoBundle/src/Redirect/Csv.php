@@ -61,6 +61,7 @@ class Csv
         'validFrom' => null,
         'passThroughPath' => false,
         'protected' => false,
+        'includeSubdomains' => false,
     ];
 
     private ?ArrayNormalizer $importNormalizer = null;
@@ -120,6 +121,7 @@ class Csv
             $validFrom,
             $redirect->getPassThroughPath(),
             $redirect->isProtected(),
+            $redirect->getIncludeSubdomains(),
         ];
     }
 
@@ -264,7 +266,7 @@ class Csv
             return (string)$value;
         });
 
-        $flags = ['regex', 'passThroughParameters', 'active', 'passThroughPath', 'protected'];
+        $flags = ['regex', 'passThroughParameters', 'active', 'passThroughPath', 'protected', 'includeSubdomains'];
         $normalizer->addNormalizer($flags, function ($value) {
             if (empty($value)) {
                 return false;
@@ -320,6 +322,7 @@ class Csv
         $resolver->setAllowedTypes('validFrom', ['int', 'null']);
         $resolver->setAllowedTypes('passThroughPath', ['bool']);
         $resolver->setAllowedTypes('protected', ['bool']);
+        $resolver->setAllowedTypes('includeSubdomains', ['bool']);
 
         $this->importResolver = $resolver;
 
