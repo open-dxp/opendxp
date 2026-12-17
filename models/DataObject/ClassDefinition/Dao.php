@@ -285,7 +285,7 @@ class Dao extends Model\Dao\AbstractDao
             $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $table));
         }
 
-        $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $id));
+        $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this->model->getId()));
 
         foreach ($this->getContainerTables('object_brick_', $id) as $table) {
             $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $table));
