@@ -93,6 +93,8 @@ parameters:
             enabled: false
         noSwitch:
             enabled: false
+        noTernary:
+            enabled: false
         privateInFinalClass:
             enabled: false
         testCaseWithSuffix:
