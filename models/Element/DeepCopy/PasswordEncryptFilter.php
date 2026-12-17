@@ -4,118 +4,15 @@ declare(strict_types=1);
 
 namespace OpenDxp\Model\Element\DeepCopy;
 
-use DeepCopy\Filter\Filter;
-use DeepCopy\Reflection\ReflectionHelper;
-use OpenDxp\Model\DataObject\ClassDefinition;
-use OpenDxp\Model\DataObject\ClassDefinition\Data;
-use OpenDxp\Model\DataObject\Concrete;
-use OpenDxp\Model\DataObject\Data\BlockElement;
-use OpenDxp\Model\DataObject\Fieldcollection;
-use OpenDxp\Model\DataObject\Localizedfield;
-use OpenDxp\Model\DataObject\Objectbrick;
-
 /**
  * Encrypts the new passwords in a stored copy of an object.
  *
  * @internal
  */
-final class PasswordEncryptFilter implements Filter
+final class PasswordEncryptFilter extends AbstractPasswordFilter
 {
-    private readonly Data\Password $passwordDefinition;
-
-    public function __construct()
+    protected function convert(string $value): string
     {
-        $this->passwordDefinition = new Data\Password();
-    }
-
-    public function apply($object, $property, $objectCopier): void
-    {
-        $reflectionProperty = ReflectionHelper::getProperty($object, $property);
-
-        if (!$reflectionProperty->isInitialized($object)) {
-            return;
-        }
-
-        $value = $reflectionProperty->getValue($object);
-
-        $reflectionProperty->setValue(
-            $object,
-            $object instanceof Localizedfield
-                ? $this->convertLocalizedPasswords($object, $value)
-                : $this->convertPassword($object, $property, $value),
-        );
-    }
-
-    private function convertPassword(object $object, string $property, mixed $value): mixed
-    {
-        if (!is_string($value) || empty($value)) {
-            return $value;
-        }
-
-        $isPassword = $object instanceof BlockElement
-            ? $object->getType() === 'password'
-            : $this->findFieldDefinition($object, $property) instanceof Data\Password;
-
-        return $isPassword ? $this->passwordDefinition->toVersionValue($value) : $value;
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $items
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function convertLocalizedPasswords(Localizedfield $localizedfield, array $items): array
-    {
-        $definition = $this->findLocalizedfieldsDefinition($localizedfield);
-
-        foreach ($items as $language => $fields) {
-            foreach ($fields as $name => $data) {
-                if (
-                    is_string($data) &&
-                    !empty($data) &&
-                    $definition?->getFieldDefinition($name) instanceof Data\Password
-                ) {
-                    $items[$language][$name] = $this->passwordDefinition->toVersionValue($data);
-                }
-            }
-        }
-
-        return $items;
-    }
-
-    private function findFieldDefinition(object $object, string $property): ?Data
-    {
-        if ($object instanceof Concrete) {
-            return ClassDefinition::getById($object->getClassId())?->getFieldDefinition($property);
-        }
-
-        if ($object instanceof Objectbrick\Data\AbstractData) {
-            return Objectbrick\Definition::getByKey($object->getType())?->getFieldDefinition($property);
-        }
-
-        if ($object instanceof Fieldcollection\Data\AbstractData) {
-            return Fieldcollection\Definition::getByKey($object->getType())?->getFieldDefinition($property);
-        }
-
-        return null;
-    }
-
-    private function findLocalizedfieldsDefinition(Localizedfield $localizedfield): ?Data\Localizedfields
-    {
-        $context = $localizedfield->getContext();
-        $containerKey = (string) ($context['containerKey'] ?? '');
-        $classId = $localizedfield->getObject()?->getClassId();
-        $class = $classId === null ? null : ClassDefinition::getById($classId);
-
-        $container = match ($context['containerType'] ?? null) {
-            'fieldcollection' => Fieldcollection\Definition::getByKey($containerKey),
-            'objectbrick' => Objectbrick\Definition::getByKey($containerKey),
-            'block' => $class?->getFieldDefinition($containerKey),
-            default => $class,
-        };
-
-        $definition = $container?->getFieldDefinition('localizedfields');
-
-        return $definition instanceof Data\Localizedfields ? $definition : null;
+        return $this->passwordDefinition->toVersionValue($value);
     }
 }
