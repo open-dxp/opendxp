@@ -23,6 +23,7 @@ use OpenDxp\Event\MailEvents;
 use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Helper\Mail as MailHelper;
 use OpenDxp\Mail\Mailer;
+use OpenDxp\Mail\SensitiveValues;
 use OpenDxp\Tool\DomCrawler;
 use Override;
 use Symfony\Component\Mailer\MailerInterface;
@@ -42,6 +43,11 @@ class Mail extends Email
      * If true - emails are logged in the database and on the file-system
      */
     private bool $loggingEnable = true;
+
+    /**
+     * @var string[]
+     */
+    private array $sensitiveValues = [];
 
     /**
      * Contains the email document
@@ -282,6 +288,37 @@ class Mail extends Email
     public function loggingIsEnabled(): bool
     {
         return $this->loggingEnable;
+    }
+
+    /**
+     * Adds values to hide in the email log. The log shows them as ***.
+     *
+     * @return $this Provides fluent interface
+     */
+    public function addSensitiveValues(string ...$values): static
+    {
+        array_push($this->sensitiveValues, ...$values);
+
+        return $this;
+    }
+
+    /**
+     * @internal
+     */
+    public function createSensitiveValues(): SensitiveValues
+    {
+        $values = [];
+        foreach ($this->sensitiveValues as $value) {
+            // Twig escapes a value. Inlining the css of the html body turns its escaped quotes back into quotes.
+            $escapedValue = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $inlinedValue = htmlspecialchars($value, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            // The text created from the html body escapes characters like _ and *.
+            $textValue = $this->html2Text('<p>' . $inlinedValue . '</p>');
+
+            array_push($values, $value, $escapedValue, $inlinedValue, $textValue);
+        }
+
+        return new SensitiveValues($values);
     }
 
     /**

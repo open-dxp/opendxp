@@ -149,11 +149,13 @@ CSS;
             $emailLog->setDocumentId($documentId);
         }
 
+        $sensitiveValues = $mail->createSensitiveValues();
+
         if (isset($_SERVER['REQUEST_URI'])) {
-            $emailLog->setRequestUri(htmlspecialchars($_SERVER['REQUEST_URI']));
+            $emailLog->setRequestUri($sensitiveValues->replaceInString(htmlspecialchars($_SERVER['REQUEST_URI'])));
         }
 
-        $emailLog->setParams($mail->getParams());
+        $emailLog->setParams($sensitiveValues->replaceInParams($mail->getParams()));
         $emailLog->setSentDate(time());
 
         $subject = $mail->getSubjectRendered();
@@ -163,7 +165,7 @@ CSS;
             $subject = mb_decode_mimeheader($subject);
             mb_internal_encoding($mbIntEnc);
         }
-        $emailLog->setSubject($subject);
+        $emailLog->setSubject($sensitiveValues->replaceInString($subject));
 
         $mailFrom = $mail->getFrom();
         if ($mailFrom) {
@@ -172,12 +174,12 @@ CSS;
 
         $html = $mail->getHtmlBody();
         if ($html) {
-            $emailLog->setBodyHtml($html);
+            $emailLog->setBodyHtml($sensitiveValues->replaceInString($html));
         }
 
         $text = $mail->getTextBody();
         if ($text) {
-            $emailLog->setBodyText($text);
+            $emailLog->setBodyText($sensitiveValues->replaceInString($text));
         }
 
         foreach (['To', 'Cc', 'Bcc', 'ReplyTo'] as $key) {
