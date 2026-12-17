@@ -177,9 +177,9 @@ CSS;
             $emailLog->setBodyHtml($sensitiveValues->replaceInString($html));
         }
 
-        $text = $mail->getTextBody();
+        $text = $mail->createLoggedTextBody($sensitiveValues);
         if ($text) {
-            $emailLog->setBodyText($sensitiveValues->replaceInString($text));
+            $emailLog->setBodyText($text);
         }
 
         foreach (['To', 'Cc', 'Bcc', 'ReplyTo'] as $key) {

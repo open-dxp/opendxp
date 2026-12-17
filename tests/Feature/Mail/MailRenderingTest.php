@@ -146,6 +146,25 @@ it('hides a sensitive value in the text created from an email document', functio
         ->toContain('***');
 });
 
+it('hides a sensitive value wherever the text created from the html escapes it', function (string $html) {
+    $mail = new Mail();
+    $mail->addTo('john@doe.com');
+    $mail->html($html);
+    $mail->setParams(['code' => '--Ab_x9']);
+    $mail->addSensitiveValues('--Ab_x9');
+
+    $mail->send(new Mailer(Transport::fromDsn('null://null')));
+
+    $log = Log::getById($mail->getLastLogEntry()->getId());
+    expect($log->getTextLog())
+        ->not->toContain('Ab')
+        ->toContain('***');
+})->with([
+    'at the start of a line' => ['<p>{{ code }}</p>'],
+    'within a line' => ['<p>Your code: {{ code }}</p>'],
+    'in bold within a line' => ['<p>Your code: <b>{{ code }}</b></p>'],
+]);
+
 it('hides a sensitive value with characters that html escapes', function (Closure $read) {
     $mail = new Mail();
     $mail->addTo('john@doe.com');
