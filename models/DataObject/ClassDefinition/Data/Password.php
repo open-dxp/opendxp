@@ -42,6 +42,8 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
 
     private const string EDITMODE_TOKEN_PREFIX = 'opendxp-password:';
 
+    private const string VERSION_PREFIX = 'opendxp-password-version:';
+
     public ?int $minimumLength = null;
 
     public function getMinimumLength(): ?int
@@ -70,7 +72,7 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
             return $value;
         }
 
-        $hashed = $this->calculateHash($value);
+        $hashed = $this->toHash($value);
 
         /** set the hashed password back to the object, to be sure that is not plain-text after the first save
          this is especially to avoid plaintext passwords in the search-index */
@@ -92,11 +94,58 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
     /**
      * Converts a password into its hash. It returns a hash as it is.
      *
+     * It refuses a version password that is still encrypted.
+     *
      * @internal
      */
     public function toHash(string $password): string
     {
+        if (str_starts_with($password, self::VERSION_PREFIX)) {
+            throw new Model\Element\ValidationException(
+                'Value in field [ ' . $this->getName() . ' ] is no longer valid',
+            );
+        }
+
         return $this->isPasswordStyleHash($password) ? $password : $this->calculateHash($password);
+    }
+
+    /**
+     * Encrypts a new password for a version. It returns a hash or an encrypted password as it is.
+     *
+     * A password is hashed only on its way into the object tables. Until then, its validation needs it readable.
+     *
+     * @internal
+     */
+    public function toVersionValue(string $password): string
+    {
+        if ($this->isPasswordStyleHash($password) || str_starts_with($password, self::VERSION_PREFIX)) {
+            return $password;
+        }
+
+        return self::VERSION_PREFIX . Crypto::encrypt($password, $this->createKey('opendxp-password-version'));
+    }
+
+    /**
+     * Decrypts a password of a version. It returns any other value as it is.
+     *
+     * A password encrypted with an earlier secret stays encrypted, and hashing it fails.
+     *
+     * @internal
+     */
+    public function fromVersionValue(string $value): string
+    {
+        if (!str_starts_with($value, self::VERSION_PREFIX)) {
+            return $value;
+        }
+
+        try {
+            return Crypto::decrypt(
+                substr($value, strlen(self::VERSION_PREFIX)),
+                $this->createKey('opendxp-password-version'),
+            );
+        } catch (WrongKeyOrModifiedCiphertextException) {
+            return $value;
+        }
     }
 
     /**
@@ -174,7 +223,7 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
             return null;
         }
 
-        return self::EDITMODE_TOKEN_PREFIX . Crypto::encrypt($data, $this->getEditmodeKey());
+        return self::EDITMODE_TOKEN_PREFIX . Crypto::encrypt($data, $this->createKey('opendxp-password-editmode'));
     }
 
     /**
@@ -192,7 +241,10 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
 
         // The editor sends the encrypted hash back when the password is unchanged.
         try {
-            return Crypto::decrypt(substr($data, strlen(self::EDITMODE_TOKEN_PREFIX)), $this->getEditmodeKey());
+            return Crypto::decrypt(
+                substr($data, strlen(self::EDITMODE_TOKEN_PREFIX)),
+                $this->createKey('opendxp-password-editmode'),
+            );
         } catch (WrongKeyOrModifiedCiphertextException $exception) {
             throw new Model\Element\ValidationException(
                 'Value in field [ ' . $this->getName() . ' ] is no longer valid',
@@ -343,10 +395,10 @@ class Password extends Data implements ResourcePersistenceAwareInterface, QueryR
     /**
      * Derives the key from the application secret, so every server of an installation shares it.
      */
-    private function getEditmodeKey(): Key
+    private function createKey(string $purpose): Key
     {
         $secret = OpenDxp::getContainer()->getParameter('secret');
-        $bytes = hash_hkdf('sha256', $secret, Key::KEY_BYTE_SIZE, 'opendxp-password-editmode');
+        $bytes = hash_hkdf('sha256', $secret, Key::KEY_BYTE_SIZE, $purpose);
 
         return Key::loadFromAsciiSafeString(
             Encoding::saveBytesToChecksummedAsciiSafeString(Key::KEY_CURRENT_VERSION, $bytes)

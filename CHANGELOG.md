@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.10
+- [BUGFIX] Versions and drafts store new passwords encrypted
+
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
 - [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash
