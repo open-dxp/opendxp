@@ -84,7 +84,6 @@ it('filters a relation of a class without inheritance by the relation alone', fu
 
     ClassDefinition::getByName('TestFieldTypes')->getFieldDefinition('objects')->addListingFilter($listing, $target);
 
-    // MySQL runs the subquery as a semi-join only without a UNION; with one it checks every row of the class.
     expect($listing->getCondition())->not->toContain('UNION')
         ->and($listing->loadIdList())->toBe([$owner->getId()]);
 });
