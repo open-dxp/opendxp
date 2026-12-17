@@ -1547,6 +1547,57 @@
                                         "height": null,
                                         "fieldtype": "hotspotimage",
                                         "datatype": "data"
+                                    },
+                                    {
+                                        "name": "localizedfields",
+                                        "title": null,
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "children": [
+                                            {
+                                                "name": "blockLpassword",
+                                                "title": "blockLpassword",
+                                                "tooltip": null,
+                                                "mandatory": false,
+                                                "noteditable": false,
+                                                "index": false,
+                                                "locked": false,
+                                                "style": null,
+                                                "permissions": null,
+                                                "relationType": false,
+                                                "invisible": false,
+                                                "visibleGridView": true,
+                                                "visibleSearch": true,
+                                                "minimumLength": null,
+                                                "width": null,
+                                                "fieldtype": "password",
+                                                "datatype": "data"
+                                            }
+                                        ],
+                                        "region": null,
+                                        "layout": null,
+                                        "maxTabs": null,
+                                        "border": false,
+                                        "provideSplitView": false,
+                                        "tabPosition": "top",
+                                        "hideLabelsWhenTabsReached": null,
+                                        "permissionView": null,
+                                        "permissionEdit": null,
+                                        "labelWidth": 100,
+                                        "labelAlign": "left",
+                                        "width": null,
+                                        "height": null,
+                                        "fieldtype": "localizedfields",
+                                        "datatype": "data"
                                     }
                                 ],
                                 "layout": null,
@@ -1737,7 +1788,8 @@
                                 "visibleGridView": true,
                                 "visibleSearch": true,
                                 "allowedTypes": [
-                                    "TestFeature"
+                                    "TestFeature",
+                                    "TestFieldTypesItem"
                                 ],
                                 "lazyLoading": false,
                                 "maxItems": null,
