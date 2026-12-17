@@ -1046,8 +1046,13 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
 
     public function getLinkGenerator(): ?ClassDefinition\LinkGeneratorInterface
     {
+        $reference = $this->getLinkGeneratorReference();
+        if (!$reference) {
+            return null;
+        }
+
         /** @var ClassDefinition\LinkGeneratorInterface|null $interface */
-        $interface = DataObject\ClassDefinition\Helper\LinkGeneratorResolver::resolveGenerator($this->getLinkGeneratorReference());
+        $interface = DataObject\ClassDefinition\Helper\LinkGeneratorResolver::resolveGenerator($reference);
 
         return $interface;
     }
