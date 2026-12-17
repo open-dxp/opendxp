@@ -19,6 +19,9 @@ namespace OpenDxp\Tests\Feature\DataType;
 use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Model\DataObject\Data\RgbaColor;
 use OpenDxp\Model\DataObject\TestFieldTypes;
+use OpenDxp\Model\DataObject\TestProduct;
+use OpenDxp\Test\Factory\TestCategoryFactory;
+use OpenDxp\Test\Factory\TestProductFactory;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
 
 /**
@@ -71,4 +74,28 @@ it('filters checkbox field with grid table prefix', function () {
     $listing->setCondition($condition);
 
     expect($listing->loadIdList())->toBe([$checked->getId()]);
+});
+
+it('filters a relation of a class without inheritance by the relation alone', function () {
+    $target = TestFieldTypesFactory::createOne();
+    $owner = TestFieldTypesFactory::createOne(['objects' => [$target]]);
+    TestFieldTypesFactory::createOne();
+    $listing = new TestFieldTypes\Listing();
+
+    ClassDefinition::getByName('TestFieldTypes')->getFieldDefinition('objects')->addListingFilter($listing, $target);
+
+    expect($listing->getCondition())->not->toContain('UNION')
+        ->and($listing->loadIdList())->toBe([$owner->getId()]);
+});
+
+it('filters a relation of a class with inheritance including the children that inherit it', function () {
+    $target = TestCategoryFactory::createOne();
+    $parent = TestProductFactory::createOne(['accessories' => [$target]]);
+    $child = TestProductFactory::new()->withParent($parent)->create();
+    TestProductFactory::createOne();
+    $listing = new TestProduct\Listing();
+
+    ClassDefinition::getByName('TestProduct')->getFieldDefinition('accessories')->addListingFilter($listing, $target);
+
+    expect($listing->loadIdList())->toEqualCanonicalizing([$parent->getId(), $child->getId()]);
 });
