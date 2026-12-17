@@ -176,6 +176,23 @@ it('throws a lock wait timeout while saving a data object in an outer transactio
         ->and($versionSaves())->toBe(1);
 });
 
+it('saves an element after a lost connection kept the rollback-only mark', function () {
+    $object = TestPlainObjectFactory::createOne();
+    $db = Db::get();
+    $db->setNestTransactionsWithSavepoints(false);
+
+    $db->beginTransaction();
+    $db->beginTransaction();
+    $db->rollBack();
+    createConnection()->executeStatement(sprintf('KILL %d', $db->fetchOne('SELECT CONNECTION_ID()')));
+    findException($db->rollBack(...));
+    findException($object->save(...));
+
+    $exception = findException($object->save(...));
+
+    expect($exception)->toBeNull();
+});
+
 it('restores the transaction level when a listener fails while saving', function (ElementInterface $element) {
     OpenDxp::getEventDispatcher()->addListener(VersionEvents::PRE_SAVE, static function (): void {
         throw new Error('The listener failed.');

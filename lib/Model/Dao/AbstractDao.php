@@ -20,6 +20,7 @@ use Doctrine\DBAL\Connection;
 use OpenDxp\Cache;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 
 abstract class AbstractDao implements DaoInterface
 {
@@ -36,7 +37,7 @@ abstract class AbstractDao implements DaoInterface
 
     public function beginTransaction(): void
     {
-        $this->db->beginTransaction();
+        Helper::beginTransaction($this->db);
     }
 
     public function commit(): void
