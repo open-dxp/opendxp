@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+- [BUGFIX] A deadlock while saving an element inside a transaction of the project reaches the project. So do a lock wait timeout without `use_savepoints` and a missing language table of a data object. The save repeated its write before, and the project only saw its own commit fail
+- [BUGFIX] A deadlock while saving or deleting an element in a nested transaction with `use_savepoints` throws the deadlock and restores the transaction level. Later transactions of the process ran inside the lost transaction before
+- [BUGFIX] An `Error` in a listener while saving or deleting an element closes its transaction. The transaction stayed open before
+
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
 - [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash
