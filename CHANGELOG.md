@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+- [FEATURE] Domain redirects can include the subdomains of their host
+- [IMPROVEMENT] The redirect grid shows refused values at their field and warnings at the source. The redirect editor explains the type, the source site and priority 99
+- [IMPROVEMENT] Adding a redirect opens the redirect editor with all its fields
+- [BUGFIX] Redirects refuse a path source without a leading slash, which never matched a request
+
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
 - [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash

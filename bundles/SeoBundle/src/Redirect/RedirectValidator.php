@@ -19,17 +19,16 @@ namespace OpenDxp\Bundle\SeoBundle\Redirect;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use OpenDxp\Bundle\SeoBundle\Model\Redirect;
+use OpenDxp\Model\Site;
 
 /**
- * Checks a redirect before an editor saves it.
- *
- * An error stops the save. A warning is shown, and the redirect is saved anyway.
- *
  * @internal
  */
 final readonly class RedirectValidator
 {
     private const array PATH_TYPES = [Redirect::TYPE_PATH, Redirect::TYPE_AUTO_CREATE];
+
+    private const array SLASH_TYPES = [Redirect::TYPE_PATH, Redirect::TYPE_PATH_QUERY, Redirect::TYPE_AUTO_CREATE];
 
     public function __construct(private Connection $db)
     {
@@ -49,6 +48,15 @@ final readonly class RedirectValidator
 
         if ($redirect->isRegex() && !$redirect->hasValidRegex()) {
             $result = $result->withError('source', 'redirect_regex_invalid');
+        }
+
+        // A request path always starts with a slash, so a path source without one never applies.
+        if (
+            !$redirect->isRegex() &&
+            in_array($redirect->getType(), self::SLASH_TYPES, true) &&
+            !str_starts_with($source, '/')
+        ) {
+            $result = $result->withError('source', 'redirect_source_slash');
         }
 
         $validFrom = $redirect->getValidFrom();
@@ -93,7 +101,32 @@ final readonly class RedirectValidator
             $result = $result->withError('target', 'redirect_domain_target_relative');
         }
 
+        if (
+            $redirect->getIncludeSubdomains() &&
+            ($siteDomain = $this->siteSubdomainOf((string) $redirect->getSource())) !== null
+        ) {
+            $result = $result->withWarning('redirect_domain_covers_site', ['%domain%' => $siteDomain]);
+        }
+
         return $result;
+    }
+
+    /**
+     * Returns a domain of a site below the host. A domain redirect runs before the site and would take its requests.
+     */
+    private function siteSubdomainOf(string $host): ?string
+    {
+        $suffix = '.' . strtolower($host);
+
+        foreach ((new Site\Listing())->load() as $site) {
+            foreach ([$site->getMainDomain(), ...$site->getDomains()] as $domain) {
+                if (str_ends_with(strtolower($domain), $suffix)) {
+                    return $domain;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function pointsToItself(Redirect $redirect): bool

@@ -17,3 +17,29 @@
 .opendxp_nav_icon_seo {
     background: url(/bundles/opendxpadmin/img/flat-white-icons/google.svg) center center no-repeat !important;
 }
+
+.opendxp_redirect_warning {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: text-bottom;
+    background-size: 16px 16px !important;
+}
+
+.opendxp_redirect_hint .x-form-display-field {
+    min-height: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: #464749;
+}
+
+.opendxp_redirect_usage .x-form-display-field,
+.opendxp_redirect_usage .x-form-item-label,
+.opendxp_redirect_usage .x-form-item-body {
+    min-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+}

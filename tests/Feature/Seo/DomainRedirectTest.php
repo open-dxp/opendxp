@@ -78,6 +78,45 @@ it('leaves other domains alone', function () {
     expect($response)->toBeAnsweredWithoutRedirect();
 });
 
+it('redirects the subdomains of a domain that includes them', function (string $url) {
+    $redirect = RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->includingSubdomains()
+        ->create(['target' => 'https://example.test/']);
+
+    $response = answerTo($url);
+
+    expect($response)->toBeAnsweredBy($redirect);
+})->with([
+    'the domain' => ['http://brand.test/'],
+    'a subdomain' => ['http://www.brand.test/'],
+    'a deeper subdomain' => ['http://a.shop.brand.test/'],
+]);
+
+it('leaves the subdomains alone when the redirect does not include them', function () {
+    RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->create(['target' => 'https://example.test/']);
+
+    $response = answerTo('http://www.brand.test/');
+
+    expect($response)->toBeAnsweredWithoutRedirect();
+});
+
+it('prefers the redirect of the more specific domain', function () {
+    RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->includingSubdomains()
+        ->create(['target' => 'https://example.test/']);
+    $shop = RedirectFactory::new()
+        ->forDomain('shop.brand.test')
+        ->create(['target' => 'https://shop.example.test/']);
+
+    $response = answerTo('http://shop.brand.test/');
+
+    expect($response)->toBeAnsweredBy($shop);
+});
+
 it('redirects a domain before the site sends it to its main domain', function () {
     SiteFactory::new()
         ->withDomains(['event.site.test'])
