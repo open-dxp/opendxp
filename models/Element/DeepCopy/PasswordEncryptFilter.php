@@ -15,13 +15,11 @@ use OpenDxp\Model\DataObject\Localizedfield;
 use OpenDxp\Model\DataObject\Objectbrick;
 
 /**
- * Replaces the passwords in a stored copy of an object with their hashes.
- *
- * A password is hashed only on its way into the object tables. A version or a draft stores the object as it is.
+ * Encrypts the new passwords in a stored copy of an object.
  *
  * @internal
  */
-final class PasswordHashFilter implements Filter
+final class PasswordEncryptFilter implements Filter
 {
     private readonly Data\Password $passwordDefinition;
 
@@ -43,12 +41,12 @@ final class PasswordHashFilter implements Filter
         $reflectionProperty->setValue(
             $object,
             $object instanceof Localizedfield
-                ? $this->hashLocalizedPasswords($object, $value)
-                : $this->hashPassword($object, $property, $value),
+                ? $this->convertLocalizedPasswords($object, $value)
+                : $this->convertPassword($object, $property, $value),
         );
     }
 
-    private function hashPassword(object $object, string $property, mixed $value): mixed
+    private function convertPassword(object $object, string $property, mixed $value): mixed
     {
         if (!is_string($value) || empty($value)) {
             return $value;
@@ -58,7 +56,7 @@ final class PasswordHashFilter implements Filter
             ? $object->getType() === 'password'
             : $this->findFieldDefinition($object, $property) instanceof Data\Password;
 
-        return $isPassword ? $this->passwordDefinition->toHash($value) : $value;
+        return $isPassword ? $this->passwordDefinition->toVersionValue($value) : $value;
     }
 
     /**
@@ -66,7 +64,7 @@ final class PasswordHashFilter implements Filter
      *
      * @return array<string, array<string, mixed>>
      */
-    private function hashLocalizedPasswords(Localizedfield $localizedfield, array $items): array
+    private function convertLocalizedPasswords(Localizedfield $localizedfield, array $items): array
     {
         $definition = $this->findLocalizedfieldsDefinition($localizedfield);
 
@@ -77,7 +75,7 @@ final class PasswordHashFilter implements Filter
                     !empty($data) &&
                     $definition?->getFieldDefinition($name) instanceof Data\Password
                 ) {
-                    $items[$language][$name] = $this->passwordDefinition->toHash($data);
+                    $items[$language][$name] = $this->passwordDefinition->toVersionValue($data);
                 }
             }
         }
