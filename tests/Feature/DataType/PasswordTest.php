@@ -274,6 +274,23 @@ it('keeps the stored password when a draft holds a password encrypted with anoth
     expect(password_verify('old$ecret!', $stored))->toBeTrue();
 })->with('password fields');
 
+it('keeps a text that holds the encrypted password of another draft as it is', function () {
+    $owner = TestFieldTypesFactory::createOne(['published' => true]);
+    $owner->setPassword('n3w$ecret!');
+    preg_match(
+        '/opendxp-password-version:[0-9a-f]+/',
+        stream_get_contents($owner->saveVersion()->getFileStream()),
+        $match,
+    );
+    $other = TestFieldTypesFactory::createOne(['published' => true]);
+    $other->setTextarea($match[0]);
+    $other->saveVersion();
+
+    $draft = Elements::refresh($other)->getLatestVersion()->loadData();
+
+    expect($draft->getTextarea())->toBe($match[0]);
+});
+
 it('publishes a new draft password as a hash', function () {
     $object = TestFieldTypesFactory::createOne(['published' => true]);
     $object->setPassword('n3w$ecret!');
