@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.10
+- [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before
+- [BUGFIX] Deleting a class or running `opendxp:locale:delete-unused-tables` no longer drops tables of another class. Deleting the class `ACC` dropped tables of the class `ACC_de` before
+
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
 - [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash

@@ -271,33 +271,24 @@ class Dao extends Model\Dao\AbstractDao
         // delete data
         $this->db->delete('objects', ['classId' => $this->model->getId()]);
 
-        // remove fieldcollection tables
-        $allTables = $this->db->fetchAllAssociative(sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId()));
-        foreach ($allTables as $table) {
-            $collectionTable = current($table);
-            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $collectionTable));
+        $id = $this->model->getId();
+
+        foreach ($this->getContainerTables('object_collection_', $id) as $table) {
+            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $table));
         }
 
-        // remove localized fields tables and views
-        $allViews = $this->db->fetchAllAssociative(sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId()));
-        foreach ($allViews as $view) {
-            $localizedView = current($view);
-            $this->db->executeQuery(sprintf('DROP VIEW IF EXISTS `%s`', $localizedView));
+        foreach ($this->getLocalizedTables('object_localized_', $id) as $view) {
+            $this->db->executeQuery(sprintf('DROP VIEW IF EXISTS `%s`', $view));
         }
 
-        $allTables = $this->db->fetchAllAssociative(sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId()));
-        foreach ($allTables as $table) {
-            $queryTable = current($table);
-            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $queryTable));
+        foreach ($this->getLocalizedTables('object_localized_query_', $id) as $table) {
+            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $table));
         }
 
         $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this->model->getId()));
 
-        // objectbrick tables
-        $allTables = $this->db->fetchAllAssociative(sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId()));
-        foreach ($allTables as $table) {
-            $brickTable = current($table);
-            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $brickTable));
+        foreach ($this->getContainerTables('object_brick_', $id) as $table) {
+            $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS `%s`', $table));
         }
 
         $this->db->executeQuery(sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this->model->getId()));
@@ -305,6 +296,77 @@ class Dao extends Model\Dao\AbstractDao
 
         // clean slug table
         DataObject\Data\UrlSlug::handleClassDeleted($this->model->getId());
+    }
+
+    /**
+     * @internal
+     *
+     * Returns the localized tables or views of a class per language, e.g. object_localized_query_ACC_en.
+     * A table of a class with a longer ID like ACC_de (object_localized_query_ACC_de_en) is not included.
+     *
+     * @return list<string>
+     */
+    public function getLocalizedTables(string $prefix, string $id): array
+    {
+        $otherPrefixes = [];
+        foreach ($this->db->fetchFirstColumn('SELECT id FROM classes') as $otherId) {
+            if (str_starts_with(strtolower($otherId), strtolower($id . '_'))) {
+                $otherPrefixes[] = strtolower($prefix . $otherId . '_');
+            }
+        }
+
+        $pattern = $this->escapeLike($prefix . $id . '_') . '%';
+        $tables = $this->db->fetchFirstColumn('SHOW TABLES LIKE ?', [$pattern]);
+
+        return array_values(array_filter(
+            $tables,
+            function (string $table) use ($otherPrefixes): bool {
+                foreach ($otherPrefixes as $otherPrefix) {
+                    if (str_starts_with(strtolower($table), $otherPrefix)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            },
+        ));
+    }
+
+    /**
+     * Returns the field collection or object brick tables of a class, e.g. object_collection_Features_ACC.
+     * A table of a class with a longer ID like X_ACC (object_collection_Features_X_ACC) is not included.
+     *
+     * @return list<string>
+     */
+    private function getContainerTables(string $prefix, string $id): array
+    {
+        $otherSuffixes = [];
+        foreach ($this->db->fetchFirstColumn('SELECT id FROM classes') as $otherId) {
+            if (str_ends_with(strtolower($otherId), strtolower('_' . $id))) {
+                $otherSuffixes[] = strtolower('_' . $otherId);
+            }
+        }
+
+        $pattern = $this->escapeLike($prefix) . '%' . $this->escapeLike('_' . $id);
+        $tables = $this->db->fetchFirstColumn('SHOW TABLES LIKE ?', [$pattern]);
+
+        return array_values(array_filter(
+            $tables,
+            function (string $table) use ($otherSuffixes): bool {
+                foreach ($otherSuffixes as $otherSuffix) {
+                    if (str_ends_with(strtolower($table), $otherSuffix)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            },
+        ));
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes($value, '\\%_');
     }
 
     /**
