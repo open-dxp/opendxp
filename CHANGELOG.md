@@ -7,6 +7,7 @@
 - [BUGFIX] Renaming a class renames it in the object bricks that name it, also when only the case changes. The bricks kept the old name before and could no longer be saved
 - [BUGFIX] Select options that a select field in a block or an encrypted field uses can no longer be deleted. Deleting them broke the object editor of the class before
 - [BUGFIX] Select options whose enum cannot be built are no longer stored. They broke `opendxp:deployment:classes-rebuild` before
+- [BUGFIX] Thumbnails of SVGs and other vector graphics without a resolution have the size of their configuration. They kept the size of the graphic before, and a cover crop of a small graphic ended as a 1x1 image
 - [ENHANCEMENT] `Mail::addSensitiveValues()` hides tokens and codes in the email log. See [OpenDXP Mail](doc/19_Development_Tools_and_Details/25_Email_Framework/01_OpenDxp_Mail.md)
 
 ## 1.5.9
