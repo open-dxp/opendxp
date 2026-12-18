@@ -354,7 +354,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
                 if ($class) {
                     $path = $this->getContainerClassFolder($class->getName());
                     $containerFile = Path::join($path, ucfirst($cl['fieldname'] . '.php'));
-                    if (Path::getDirectory($containerFile) === Path::canonicalize($path)) {
+                    if (Path::getDirectory($containerFile) === Path::canonicalize($path) && is_file($containerFile)) {
                         @unlink($containerFile);
                     }
 

@@ -20,70 +20,8 @@ use OpenDxp\Bundle\CoreBundle\Command\DeleteUnusedLocaleDataCommand;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db;
 use OpenDxp\Model\DataObject\ClassDefinition;
-use OpenDxp\Model\DataObject\ClassDefinition\Data\Fieldcollections;
-use OpenDxp\Model\DataObject\ClassDefinition\Data\Input;
-use OpenDxp\Model\DataObject\ClassDefinition\Data\Localizedfields;
-use OpenDxp\Model\DataObject\ClassDefinition\Data\Objectbricks;
-use OpenDxp\Model\DataObject\ClassDefinition\Layout\Panel;
 use OpenDxp\Model\DataObject\Objectbrick;
 use Symfony\Component\Console\Tester\CommandTester;
-
-function localizedTextLayout(): Panel
-{
-    $text = new Input();
-    $text->setName('text');
-    $localizedFields = new Localizedfields();
-    $localizedFields->setName('localizedfields');
-    $localizedFields->addChild($text);
-    $layout = new Panel();
-    $layout->setName('layout');
-    $layout->addChild($localizedFields);
-
-    return $layout;
-}
-
-/**
- * @param list<string> $bricks
- */
-function createDeletableClass(string $id, string $name, array $bricks = []): ClassDefinition
-{
-    $collections = new Fieldcollections();
-    $collections->setName('collections');
-    $collections->setAllowedTypes(['TestFeature']);
-    $brickField = new Objectbricks();
-    $brickField->setName('bricks');
-    $brickField->setAllowedTypes($bricks);
-    $layout = localizedTextLayout();
-    $layout->addChild($collections);
-    $layout->addChild($brickField);
-
-    $class = new ClassDefinition();
-    $class->setId($id);
-    $class->setName($name);
-    $class->setLayoutDefinitions($layout);
-    $class->save(true);
-
-    return $class;
-}
-
-function createDeletableBrick(string $key, string ...$classNames): Objectbrick\Definition
-{
-    $brick = new Objectbrick\Definition();
-    $brick->setKey($key);
-    $brick->setLayoutDefinitions(localizedTextLayout());
-    $brick->save();
-
-    $brick->setClassDefinitions(array_map(
-        fn (string $className) => [
-            'classname' => $className,
-            'fieldname' => 'bricks',
-        ],
-        $classNames,
-    ));
-    $brick->save();
-
-    return $brick;
-}
 
 function tableOrViewExists(string $table): bool
 {
@@ -114,8 +52,8 @@ afterEach(function () {
 });
 
 it('removes a deleted class from its object bricks', function () {
-    $class = createDeletableClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
-    createDeletableBrick('DeleteElectric', 'DeleteBike');
+    $class = createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
+    createSchemaBrick('DeleteElectric', 'DeleteBike');
 
     $class->delete();
 
@@ -123,8 +61,8 @@ it('removes a deleted class from its object bricks', function () {
 });
 
 it('leaves no class folder of a deleted class with an object brick', function () {
-    $class = createDeletableClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
-    createDeletableBrick('DeleteElectric', 'DeleteBike');
+    $class = createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
+    createSchemaBrick('DeleteElectric', 'DeleteBike');
 
     $class->delete();
 
@@ -133,9 +71,9 @@ it('leaves no class folder of a deleted class with an object brick', function ()
 });
 
 it('deletes a class when its object brick still lists a class that no longer exists', function () {
-    $otherClass = createDeletableClass('DELSCOOT', 'DeleteScooter', ['DeleteElectric']);
-    $class = createDeletableClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
-    createDeletableBrick('DeleteElectric', 'DeleteScooter', 'DeleteBike');
+    $otherClass = createSchemaClass('DELSCOOT', 'DeleteScooter', ['DeleteElectric']);
+    $class = createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
+    createSchemaBrick('DeleteElectric', 'DeleteScooter', 'DeleteBike');
     $otherClass->getDao()->delete();
 
     $class->delete();
@@ -145,10 +83,10 @@ it('deletes a class when its object brick still lists a class that no longer exi
 
 it('keeps the brick tables of another class whose brick field was renamed', function () {
 
-    $otherClass = createDeletableClass('DELSCOOT', 'DeleteScooter', ['DeleteElectric']);
-    $class = createDeletableClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
+    $otherClass = createSchemaClass('DELSCOOT', 'DeleteScooter', ['DeleteElectric']);
+    $class = createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
 
-    createDeletableBrick('DeleteElectric', 'DeleteScooter', 'DeleteBike');
+    createSchemaBrick('DeleteElectric', 'DeleteScooter', 'DeleteBike');
 
     $withoutBrickField = new ClassDefinition();
     $withoutBrickField->setId($otherClass->getId());
@@ -165,9 +103,9 @@ it('keeps the brick tables of another class whose brick field was renamed', func
 });
 
 it('does not drop tables of other classes whose id contains the id of the deleted class', function () {
-    $class = createDeletableClass('DELACC', 'DeleteAccount');
-    createDeletableClass('DELACC_de', 'DeleteAccountGerman');
-    createDeletableClass('DE_DELACC', 'DeleteGermanAccount');
+    $class = createSchemaClass('DELACC', 'DeleteAccount');
+    createSchemaClass('DELACC_de', 'DeleteAccountGerman');
+    createSchemaClass('DE_DELACC', 'DeleteGermanAccount');
 
     $class->delete();
 
@@ -178,7 +116,7 @@ it('does not drop tables of other classes whose id contains the id of the delete
 });
 
 it('drops the field collection tables of a deleted class whose field collection is gone', function () {
-    $class = createDeletableClass('DELACC', 'DeleteAccount');
+    $class = createSchemaClass('DELACC', 'DeleteAccount');
     Db::get()->executeStatement('CREATE TABLE object_collection_DeleteGone_DELACC (id int)');
 
     $class->delete();
@@ -187,8 +125,8 @@ it('drops the field collection tables of a deleted class whose field collection 
 });
 
 it('drops only the tables of unused languages when cleaning up locales', function () {
-    createDeletableClass('DELACC', 'DeleteAccount');
-    createDeletableClass('DELACC_de', 'DeleteAccountGerman');
+    createSchemaClass('DELACC', 'DeleteAccount');
+    createSchemaClass('DELACC_de', 'DeleteAccountGerman');
     Db::get()->executeStatement('CREATE TABLE object_localized_query_DELACC_xx (id int)');
 
     (new CommandTester(new DeleteUnusedLocaleDataCommand()))->execute([]);

@@ -278,11 +278,57 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
      */
     public function rename(string $name): void
     {
+        $oldName = $this->getName();
+
         $this->deletePhpClasses();
         $this->getDao()->updateClassNameInObjects($name);
 
         $this->setName($name);
         $this->save();
+
+        // A brick finds its classes by name case-insensitively. Saving it after a change of case only would drop
+        // the brick tables of this class.
+        if (strcasecmp($oldName, $name) !== 0) {
+            $this->renameInObjectbricks($oldName, $name);
+        }
+    }
+
+    private function renameInObjectbricks(string $oldName, string $newName): void
+    {
+        $brickListing = new DataObject\Objectbrick\Definition\Listing();
+        foreach ($brickListing->load() as $brickDefinition) {
+            $classDefinitions = $brickDefinition->getClassDefinitions();
+
+            if (
+                !in_array($oldName, array_column($classDefinitions, 'classname'), true) ||
+                !$brickDefinition->isWritable()
+            ) {
+                continue;
+            }
+
+            $brickDefinition->setClassDefinitions(array_map(
+                static function (array $classDefinition) use ($oldName, $newName): array {
+                    if ($classDefinition['classname'] === $oldName) {
+                        $classDefinition['classname'] = $newName;
+                    }
+
+                    return $classDefinition;
+                },
+                $classDefinitions,
+            ));
+
+            try {
+                $brickDefinition->save();
+            } catch (Exception $e) {
+                Logger::error(sprintf(
+                    'Could not rename the class %s to %s in the object brick %s: %s',
+                    $oldName,
+                    $newName,
+                    $brickDefinition->getKey(),
+                    $e->getMessage(),
+                ));
+            }
+        }
     }
 
     /**
