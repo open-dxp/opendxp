@@ -135,3 +135,14 @@ it('drops only the tables of unused languages when cleaning up locales', functio
         ->and(tableOrViewExists('object_localized_query_DELACC_de_en'))->toBeTrue()
         ->and(tableOrViewExists('object_localized_DELACC_de_en'))->toBeTrue();
 });
+
+it('removes a deleted class from a brick that names it in another case', function () {
+    createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
+    $brick = createSchemaBrick('DeleteElectric', 'DeleteBike');
+    $brick->setClassDefinitions([['classname' => 'Deletebike', 'fieldname' => 'bricks']]);
+    $brick->save();
+
+    ClassDefinition::getById('DELBIKE')->delete();
+
+    expect(Objectbrick\Definition::getByKey('DeleteElectric')->getClassDefinitions())->toBe([]);
+});

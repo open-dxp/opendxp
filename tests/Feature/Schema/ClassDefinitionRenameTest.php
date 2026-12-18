@@ -61,3 +61,23 @@ it('keeps the brick data of a class whose name changes only in case', function (
     expect(Db::get()->fetchOne("SHOW TABLES LIKE 'object_brick_store_RenameElectric_RENBIKE'"))
         ->toBe('object_brick_store_RenameElectric_RENBIKE');
 });
+
+it('renames a class in a brick that names it in another case', function () {
+    createSchemaClass('RENBIKE', 'RenameBike', ['RenameElectric']);
+    createSchemaBrick('RenameElectric', 'RenameBike');
+
+    ClassDefinition::getById('RENBIKE')->rename('Renamebike');
+    ClassDefinition::getById('RENBIKE')->rename('RenameScooter');
+
+    expect(Objectbrick\Definition::getByKey('RenameElectric')->getClassDefinitions())
+        ->toBe([['classname' => 'RenameScooter', 'fieldname' => 'bricks']]);
+});
+
+it('writes the brick container of a class whose name changes only in case', function () {
+    createSchemaClass('RENBIKE', 'RenameBike', ['RenameElectric']);
+    createSchemaBrick('RenameElectric', 'RenameBike');
+
+    ClassDefinition::getById('RENBIKE')->rename('Renamebike');
+
+    expect(OPENDXP_CLASS_DEFINITION_DIRECTORY . '/DataObject/Renamebike/Bricks.php')->toBeFile();
+});

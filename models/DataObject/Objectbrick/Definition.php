@@ -303,11 +303,16 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         OpenDxp::getContainer()->get(PHPObjectBrickClassDumperInterface::class)->dumpPHPClasses($this);
     }
 
+    /**
+     * Class names are unique without regard to case, so a change of case only keeps the key.
+     *
+     * @return array<string, array{classname: string, fieldname: string}>
+     */
     private function buildClassList(array $definitions): array
     {
         $result = [];
         foreach ($definitions as $definition) {
-            $result[] = $definition['classname'] . '-' . $definition['fieldname'];
+            $result[strtolower($definition['classname']) . '-' . $definition['fieldname']] = $definition;
         }
 
         return $result;
@@ -318,23 +323,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
      */
     private function getClassesToCleanup(Definition $oldObject): array
     {
-        $oldDefinitions = $oldObject->getClassDefinitions() ?: [];
-        $newDefinitions = $this->getClassDefinitions() ?: [];
+        $old = $this->buildClassList($oldObject->getClassDefinitions() ?: []);
+        $new = $this->buildClassList($this->getClassDefinitions() ?: []);
 
-        $old = $this->buildClassList($oldDefinitions);
-        $new = $this->buildClassList($newDefinitions);
-
-        $diff1 = array_diff($old, $new);
-        $diff2 = array_diff($new, $old);
-
-        $diff = [...$diff1, ...$diff2];
-        $result = [];
-        foreach ($diff as $item) {
-            $parts = explode('-', $item);
-            $result[] = ['classname' => $parts[0], 'fieldname' => $parts[1]];
-        }
-
-        return $result;
+        return array_values([...array_diff_key($old, $new), ...array_diff_key($new, $old)]);
     }
 
     private function cleanupOldFiles(string $serializedFilename): void

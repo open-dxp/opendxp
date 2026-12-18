@@ -286,11 +286,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         $this->setName($name);
         $this->save();
 
-        // A brick finds its classes by name case-insensitively. Saving it after a change of case only would drop
-        // the brick tables of this class.
-        if (strcasecmp($oldName, $name) !== 0) {
-            $this->renameInObjectbricks($oldName, $name);
-        }
+        $this->renameInObjectbricks($oldName, $name);
     }
 
     private function renameInObjectbricks(string $oldName, string $newName): void
@@ -299,16 +295,18 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         foreach ($brickListing->load() as $brickDefinition) {
             $classDefinitions = $brickDefinition->getClassDefinitions();
 
-            if (
-                !in_array($oldName, array_column($classDefinitions, 'classname'), true) ||
-                !$brickDefinition->isWritable()
-            ) {
+            $namesClass = array_filter(
+                $classDefinitions,
+                static fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $oldName) === 0,
+            );
+
+            if ($namesClass === [] || !$brickDefinition->isWritable()) {
                 continue;
             }
 
             $brickDefinition->setClassDefinitions(array_map(
                 static function (array $classDefinition) use ($oldName, $newName): array {
-                    if ($classDefinition['classname'] === $oldName) {
+                    if (strcasecmp($classDefinition['classname'], $oldName) === 0) {
                         $classDefinition['classname'] = $newName;
                     }
 
@@ -551,7 +549,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             $classDefinitions = $brickDefinition->getClassDefinitions();
             $remaining = array_values(array_filter(
                 $classDefinitions,
-                fn (array $classDefinition) => $classDefinition['classname'] !== $this->getName(),
+                fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $this->getName()) !== 0,
             ));
 
             if (count($remaining) === count($classDefinitions) || !$brickDefinition->isWritable()) {
