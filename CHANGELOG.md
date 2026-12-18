@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.5.10
+- [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
 - [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before
 - [BUGFIX] Deleting a class or running `opendxp:locale:delete-unused-tables` no longer drops tables of another class. Deleting the class `ACC` dropped tables of the class `ACC_de` before
 - [BUGFIX] Relation filters (`getBy<Field>`, `filterBy<Field>`) on classes without inheritance look up the relation table without a `UNION`, so MySQL uses a semi-join instead of checking every object of the class. A lookup on 1.2 million objects took up to 40 seconds before
