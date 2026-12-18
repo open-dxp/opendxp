@@ -5,6 +5,10 @@ on:
     schedule:
         - cron: '37 7 * * *'
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   call-stale-workflow:
     uses: open-dxp/workflows-collection-public/.github/workflows/stale.yml@main

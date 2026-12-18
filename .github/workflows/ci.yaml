@@ -11,6 +11,10 @@ on:
     pull_request:
         types: [ opened, synchronize, reopened ]
 
+permissions:
+    contents: read
+    security-events: write
+
 jobs:
     ci:
         uses: open-dxp/workflows-collection-public/.github/workflows/reusable-ci.yaml@main
