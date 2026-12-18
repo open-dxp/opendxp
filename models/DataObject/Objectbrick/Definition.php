@@ -242,12 +242,13 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
     /**
      * Rejects a class or field that cannot hold this brick. The cleanup of old files builds file paths from both.
+     * Stores the class name as the class spells it, because the container classes are found by the exact name.
      *
      * @throws Exception
      */
     private function checkClassDefinitions(): void
     {
-        foreach ($this->classDefinitions as $classDefinition) {
+        foreach ($this->classDefinitions as &$classDefinition) {
             $class = DataObject\ClassDefinition::getByName($classDefinition['classname']);
             $field = $class?->getFieldDefinition($classDefinition['fieldname']);
 
@@ -258,7 +259,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
                     $classDefinition['fieldname'],
                 ));
             }
+
+            $classDefinition['classname'] = $class->getName();
         }
+        unset($classDefinition);
     }
 
     private function checkContainerRestrictions(): void
@@ -341,7 +345,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             $classlist = $this->getClassesToCleanup($oldObject);
 
             foreach ($classlist as $cl) {
-                $this->oldClassDefinitions[$cl['classname']] = $cl['classname'];
+                $this->oldClassDefinitions[strtolower($cl['classname'])] = $cl['classname'];
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
                 if ($class) {
                     $path = $this->getContainerClassFolder($class->getName());
@@ -374,7 +378,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     {
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (empty($processedClasses[$cl['classname']])) {
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
@@ -499,7 +503,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (!isset($processedClasses[$cl['classname']])) {
                 $processedClasses[$cl['classname']] = true;

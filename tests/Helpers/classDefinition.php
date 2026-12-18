@@ -14,6 +14,7 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
  */
 
+use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Model\DataObject\ClassDefinition\Data\Fieldcollections;
 use OpenDxp\Model\DataObject\ClassDefinition\Data\Input;
@@ -77,4 +78,22 @@ function createSchemaBrick(string $key, string ...$classNames): Objectbrick\Defi
     $brick->save();
 
     return $brick;
+}
+
+/**
+ * Writes another spelling of a class into the stored brick, like a brick from before a class changed its case.
+ */
+function storeBrickClassSpelling(string $key, string $className, string $fieldName, string $spelling): void
+{
+    $file = Objectbrick\Definition::getByKey($key)->getDefinitionFile();
+    $pattern = sprintf("/'classname' => '%s',(\\s*)'fieldname' => '%s',/", $className, $fieldName);
+    $replacement = sprintf("'classname' => '%s',\$1'fieldname' => '%s',", $spelling, $fieldName);
+
+    $definition = preg_replace($pattern, $replacement, file_get_contents($file), 1, $count);
+    if ($count !== 1) {
+        throw new RuntimeException(sprintf('The brick %s names no class %s in the field %s.', $key, $className, $fieldName));
+    }
+
+    file_put_contents($file, $definition);
+    RuntimeCache::set('objectbrick_' . $key, null);
 }

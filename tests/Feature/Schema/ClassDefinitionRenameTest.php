@@ -65,8 +65,8 @@ it('keeps the brick data of a class whose name changes only in case', function (
 it('renames a class in a brick that names it in another case', function () {
     createSchemaClass('RENBIKE', 'RenameBike', ['RenameElectric']);
     createSchemaBrick('RenameElectric', 'RenameBike');
+    storeBrickClassSpelling('RenameElectric', 'RenameBike', 'bricks', 'Renamebike');
 
-    ClassDefinition::getById('RENBIKE')->rename('Renamebike');
     ClassDefinition::getById('RENBIKE')->rename('RenameScooter');
 
     expect(Objectbrick\Definition::getByKey('RenameElectric')->getClassDefinitions())

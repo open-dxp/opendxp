@@ -138,9 +138,8 @@ it('drops only the tables of unused languages when cleaning up locales', functio
 
 it('removes a deleted class from a brick that names it in another case', function () {
     createSchemaClass('DELBIKE', 'DeleteBike', ['DeleteElectric']);
-    $brick = createSchemaBrick('DeleteElectric', 'DeleteBike');
-    $brick->setClassDefinitions([['classname' => 'Deletebike', 'fieldname' => 'bricks']]);
-    $brick->save();
+    createSchemaBrick('DeleteElectric', 'DeleteBike');
+    storeBrickClassSpelling('DeleteElectric', 'DeleteBike', 'bricks', 'Deletebike');
 
     ClassDefinition::getById('DELBIKE')->delete();
 
