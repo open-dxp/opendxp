@@ -53,3 +53,4 @@ services:
 
     OpenDxp\DataObject\ClassBuilder\SelectOptionsEnumBuilderInterface:
         class: 'OpenDxp\DataObject\ClassBuilder\SelectOptionsEnumBuilder'
+        public: true
