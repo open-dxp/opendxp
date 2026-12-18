@@ -487,6 +487,7 @@ class Imagick extends Adapter
                     'x' => ($width / $this->getWidth()) * 96,
                     'y' => ($height / $this->getHeight()) * 96,
                 ];
+                $this->resource->removeImage();
             }
 
             $this->resource->setResolution($res['x'], $res['y']);
