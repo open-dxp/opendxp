@@ -340,16 +340,36 @@ final class Config extends AbstractModel implements JsonSerializable
     protected function getAllFieldDefinitions(
         ClassDefinition|Fieldcollection\Definition|Objectbrick\Definition $definition
     ): array {
-        $fieldDefinitions = $definition->getFieldDefinitions(['suppressEnrichment' => true]);
-        $localizedFieldDefinition = $definition->getFieldDefinition('localizedfields', ['suppressEnrichment' => true]);
-        if ($localizedFieldDefinition instanceof ClassDefinition\Data\Localizedfields) {
-            return [
-                ...$fieldDefinitions,
-                ...$localizedFieldDefinition->getFieldDefinitions(['suppressEnrichment' => true]),
-            ];
+        return $this->flattenFieldDefinitions($definition->getFieldDefinitions(['suppressEnrichment' => true]));
+    }
+
+    /**
+     * @param ClassDefinition\Data[] $fieldDefinitions
+     *
+     * @return ClassDefinition\Data[]
+     */
+    private function flattenFieldDefinitions(array $fieldDefinitions): array
+    {
+        $flattened = [];
+        foreach ($fieldDefinitions as $fieldDefinition) {
+            if (
+                $fieldDefinition instanceof ClassDefinition\Data\Localizedfields ||
+                $fieldDefinition instanceof ClassDefinition\Data\Block
+            ) {
+                array_push($flattened, ...$this->flattenFieldDefinitions(
+                    $fieldDefinition->getFieldDefinitions(['suppressEnrichment' => true])
+                ));
+            } elseif ($fieldDefinition instanceof ClassDefinition\Data\EncryptedField) {
+                $delegate = $fieldDefinition->getDelegate();
+                if ($delegate instanceof ClassDefinition\Data) {
+                    $flattened[] = $delegate;
+                }
+            } else {
+                $flattened[] = $fieldDefinition;
+            }
         }
 
-        return $fieldDefinitions;
+        return $flattened;
     }
 
     /**

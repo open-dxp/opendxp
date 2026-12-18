@@ -17,7 +17,9 @@ declare(strict_types=1);
 namespace OpenDxp\Model\DataObject\SelectOptions\Config;
 
 use InvalidArgumentException;
+use OpenDxp;
 use OpenDxp\Config;
+use OpenDxp\DataObject\ClassBuilder\SelectOptionsEnumBuilderInterface;
 use OpenDxp\Model;
 use Override;
 use RuntimeException;
@@ -81,6 +83,8 @@ class Dao extends Model\Dao\OpenDxpLocationAwareConfigDao
     public function save(): void
     {
         $this->validateId();
+        // The configuration must not be stored when its enum cannot be built.
+        OpenDxp::getContainer()->get(SelectOptionsEnumBuilderInterface::class)->buildEnum($this->model);
 
         $this->saveConfiguration();
         $this->model->generateEnumFiles();
