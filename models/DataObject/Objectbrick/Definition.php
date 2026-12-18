@@ -248,7 +248,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
      */
     private function checkClassDefinitions(): void
     {
-        foreach ($this->classDefinitions as &$classDefinition) {
+        foreach ($this->classDefinitions as $index => $classDefinition) {
             $class = DataObject\ClassDefinition::getByName($classDefinition['classname']);
             $field = $class?->getFieldDefinition($classDefinition['fieldname']);
 
@@ -260,9 +260,8 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
                 ));
             }
 
-            $classDefinition['classname'] = $class->getName();
+            $this->classDefinitions[$index]['classname'] = $class->getName();
         }
-        unset($classDefinition);
     }
 
     private function checkContainerRestrictions(): void
