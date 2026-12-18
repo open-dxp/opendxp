@@ -23,6 +23,7 @@ use OpenDxp\Event\MailEvents;
 use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Helper\Mail as MailHelper;
 use OpenDxp\Mail\Mailer;
+use OpenDxp\Mail\SensitiveValues;
 use OpenDxp\Tool\DomCrawler;
 use Override;
 use Symfony\Component\Mailer\MailerInterface;
@@ -42,6 +43,11 @@ class Mail extends Email
      * If true - emails are logged in the database and on the file-system
      */
     private bool $loggingEnable = true;
+
+    /**
+     * @var string[]
+     */
+    private array $sensitiveValues = [];
 
     /**
      * Contains the email document
@@ -107,6 +113,8 @@ class Mail extends Email
     private ?string $renderedHtmlBody = null;
 
     private ?string $renderedTextBody = null;
+
+    private bool $textBodyFromHtml = false;
 
     /**
      * @return $this
@@ -282,6 +290,35 @@ class Mail extends Email
     public function loggingIsEnabled(): bool
     {
         return $this->loggingEnable;
+    }
+
+    /**
+     * Adds values to hide in the email log. The log shows them as ***.
+     *
+     * @return $this Provides fluent interface
+     */
+    public function addSensitiveValues(string ...$values): static
+    {
+        array_push($this->sensitiveValues, ...$values);
+
+        return $this;
+    }
+
+    /**
+     * @internal
+     */
+    public function createSensitiveValues(): SensitiveValues
+    {
+        $values = [];
+        foreach ($this->sensitiveValues as $value) {
+            // Twig escapes a value. Inlining the css of the html body turns its escaped quotes back into quotes.
+            $escapedValue = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $inlinedValue = htmlspecialchars($value, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+            array_push($values, $value, $escapedValue, $inlinedValue);
+        }
+
+        return new SensitiveValues($values);
     }
 
     /**
@@ -684,35 +721,53 @@ class Mail extends Email
             return $text;
         }
 
+        $this->textBodyFromHtml = !$text;
+
         //if the content was manually set with $obj->text(); this content will be used
-        if ($text) {
-            $content = $this->renderParams($text, 'body');
-        } else {
-            //creating text version from html email
-            try {
-                $htmlContent = $this->getBodyHtmlRendered();
-                $html = new DomCrawler($htmlContent);
+        return $text ? $this->renderParams($text, 'body') : $this->createTextFromHtml($this->getBodyHtmlRendered());
+    }
 
-                $body = $html->filter('body')->eq(0);
-                if ($body->count()) {
-                    $style = $body->filter('style')->eq(0);
-                    if ($style->count()) {
-                        $style->clear();
-                    }
-                    $htmlContent = $body->html();
-                }
+    /**
+     * @internal
+     */
+    public function createLoggedTextBody(SensitiveValues $sensitiveValues): ?string
+    {
+        $text = $this->getTextBody();
 
-                $html->clear();
-                unset($html);
-
-                $content = $this->html2Text($htmlContent);
-            } catch (Exception $e) {
-                Logger::err((string) $e);
-                $content = '';
-            }
+        if (!$text || !$this->textBodyFromHtml) {
+            return $text === null ? null : $sensitiveValues->replaceInString($text);
         }
 
-        return $content;
+        // The converter escapes characters of a value depending on where it stands, so the text is created again
+        // from the html with the values already hidden. It escapes the asterisks of the mask as well.
+        $text = $this->createTextFromHtml($sensitiveValues->replaceInString((string) $this->getBodyHtmlRendered()));
+
+        return str_replace('\\*\\*\\*', '***', $text);
+    }
+
+    private function createTextFromHtml(?string $htmlContent): string
+    {
+        try {
+            $html = new DomCrawler($htmlContent);
+
+            $body = $html->filter('body')->eq(0);
+            if ($body->count()) {
+                $style = $body->filter('style')->eq(0);
+                if ($style->count()) {
+                    $style->clear();
+                }
+                $htmlContent = $body->html();
+            }
+
+            $html->clear();
+            unset($html);
+
+            return $this->html2Text($htmlContent);
+        } catch (Exception $e) {
+            Logger::err((string) $e);
+
+            return '';
+        }
     }
 
     /**
