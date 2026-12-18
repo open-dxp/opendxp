@@ -242,12 +242,13 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
     /**
      * Rejects a class or field that cannot hold this brick. The cleanup of old files builds file paths from both.
+     * Stores the class name as the class spells it, because the container classes are found by the exact name.
      *
      * @throws Exception
      */
     private function checkClassDefinitions(): void
     {
-        foreach ($this->classDefinitions as $classDefinition) {
+        foreach ($this->classDefinitions as $index => $classDefinition) {
             $class = DataObject\ClassDefinition::getByName($classDefinition['classname']);
             $field = $class?->getFieldDefinition($classDefinition['fieldname']);
 
@@ -258,6 +259,8 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
                     $classDefinition['fieldname'],
                 ));
             }
+
+            $this->classDefinitions[$index]['classname'] = $class->getName();
         }
     }
 
@@ -303,11 +306,16 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         OpenDxp::getContainer()->get(PHPObjectBrickClassDumperInterface::class)->dumpPHPClasses($this);
     }
 
+    /**
+     * Class names are unique without regard to case, so a change of case only keeps the key.
+     *
+     * @return array<string, array{classname: string, fieldname: string}>
+     */
     private function buildClassList(array $definitions): array
     {
         $result = [];
         foreach ($definitions as $definition) {
-            $result[] = $definition['classname'] . '-' . $definition['fieldname'];
+            $result[strtolower($definition['classname']) . '-' . $definition['fieldname']] = $definition;
         }
 
         return $result;
@@ -318,23 +326,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
      */
     private function getClassesToCleanup(Definition $oldObject): array
     {
-        $oldDefinitions = $oldObject->getClassDefinitions() ?: [];
-        $newDefinitions = $this->getClassDefinitions() ?: [];
+        $old = $this->buildClassList($oldObject->getClassDefinitions() ?: []);
+        $new = $this->buildClassList($this->getClassDefinitions() ?: []);
 
-        $old = $this->buildClassList($oldDefinitions);
-        $new = $this->buildClassList($newDefinitions);
-
-        $diff1 = array_diff($old, $new);
-        $diff2 = array_diff($new, $old);
-
-        $diff = [...$diff1, ...$diff2];
-        $result = [];
-        foreach ($diff as $item) {
-            $parts = explode('-', $item);
-            $result[] = ['classname' => $parts[0], 'fieldname' => $parts[1]];
-        }
-
-        return $result;
+        return array_values([...array_diff_key($old, $new), ...array_diff_key($new, $old)]);
     }
 
     private function cleanupOldFiles(string $serializedFilename): void
@@ -349,12 +344,12 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             $classlist = $this->getClassesToCleanup($oldObject);
 
             foreach ($classlist as $cl) {
-                $this->oldClassDefinitions[$cl['classname']] = $cl['classname'];
+                $this->oldClassDefinitions[strtolower($cl['classname'])] = $cl['classname'];
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
                 if ($class) {
                     $path = $this->getContainerClassFolder($class->getName());
                     $containerFile = Path::join($path, ucfirst($cl['fieldname'] . '.php'));
-                    if (Path::getDirectory($containerFile) === Path::canonicalize($path)) {
+                    if (Path::getDirectory($containerFile) === Path::canonicalize($path) && is_file($containerFile)) {
                         @unlink($containerFile);
                     }
 
@@ -382,7 +377,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     {
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (empty($processedClasses[$cl['classname']])) {
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
@@ -507,7 +502,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (!isset($processedClasses[$cl['classname']])) {
                 $processedClasses[$cl['classname']] = true;

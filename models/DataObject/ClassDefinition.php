@@ -278,11 +278,55 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
      */
     public function rename(string $name): void
     {
+        $oldName = $this->getName();
+
         $this->deletePhpClasses();
         $this->getDao()->updateClassNameInObjects($name);
 
         $this->setName($name);
         $this->save();
+
+        $this->renameInObjectbricks($oldName, $name);
+    }
+
+    private function renameInObjectbricks(string $oldName, string $newName): void
+    {
+        $brickListing = new DataObject\Objectbrick\Definition\Listing();
+        foreach ($brickListing->load() as $brickDefinition) {
+            $classDefinitions = $brickDefinition->getClassDefinitions();
+
+            $namesClass = array_filter(
+                $classDefinitions,
+                static fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $oldName) === 0,
+            );
+
+            if ($namesClass === [] || !$brickDefinition->isWritable()) {
+                continue;
+            }
+
+            $brickDefinition->setClassDefinitions(array_map(
+                static function (array $classDefinition) use ($oldName, $newName): array {
+                    if (strcasecmp($classDefinition['classname'], $oldName) === 0) {
+                        $classDefinition['classname'] = $newName;
+                    }
+
+                    return $classDefinition;
+                },
+                $classDefinitions,
+            ));
+
+            try {
+                $brickDefinition->save();
+            } catch (Exception $e) {
+                Logger::error(sprintf(
+                    'Could not rename the class %s to %s in the object brick %s: %s',
+                    $oldName,
+                    $newName,
+                    $brickDefinition->getKey(),
+                    $e->getMessage(),
+                ));
+            }
+        }
     }
 
     /**
@@ -505,7 +549,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             $classDefinitions = $brickDefinition->getClassDefinitions();
             $remaining = array_values(array_filter(
                 $classDefinitions,
-                fn (array $classDefinition) => $classDefinition['classname'] !== $this->getName(),
+                fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $this->getName()) !== 0,
             ));
 
             if (count($remaining) === count($classDefinitions) || !$brickDefinition->isWritable()) {
