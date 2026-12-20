@@ -71,6 +71,7 @@ pest()->extend(CacheTestCase::class)->in('Feature/Cache');
 pest()->extend(GenericExecutionEngineTestCase::class)->in('Feature/GenericExecutionEngine');
 pest()->extend(HttpCacheTestCase::class)->in('Feature/HttpCache');
 pest()->extend(InstallerTestCase::class)->in('Feature/Installer');
+pest()->extend(WithoutRollbackTestCase::class)->in('Feature/Maintenance');
 pest()->extend(SchemaTestCase::class)->in('Feature/Schema');
 pest()->extend(SearchTestCase::class)->in('Feature/Search');
 pest()->extend(SiteDeclarationTestCase::class)->in('Feature/SiteDeclaration');
