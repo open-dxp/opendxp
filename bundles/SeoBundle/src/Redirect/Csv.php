@@ -55,7 +55,7 @@ class Csv
     ];
 
     /**
-     * Older exports lack these columns. An import without them takes the defaults.
+     * Older exports lack these columns. A new redirect from such an import takes the defaults.
      */
     private const array OPTIONAL_COLUMNS = [
         'validFrom' => null,
@@ -159,11 +159,13 @@ class Csv
             'errored' => 0,
         ];
 
+        $missingColumns = array_diff_key(self::OPTIONAL_COLUMNS, array_flip($reader->getHeader()));
+
         $errors = [];
         foreach ($result as $line => $record) {
             try {
                 $data = $this->preprocessImportData($record);
-                $messages = $this->processImportData($data, $stats, $mayManageProtected);
+                $messages = $this->processImportData($data, $missingColumns, $stats, $mayManageProtected);
             } catch (Throwable $e) {
                 $messages = [$e->getMessage()];
             }
@@ -199,11 +201,20 @@ class Csv
      *
      * @return list<string>
      */
-    private function processImportData(array $data, array &$stats, bool $mayManageProtected): array
-    {
+    private function processImportData(
+        array $data,
+        array $missingColumns,
+        array &$stats,
+        bool $mayManageProtected,
+    ): array {
         $redirect = $data['id'] ? Redirect::getById($data['id']) : null;
 
-        if (!$mayManageProtected && ($redirect?->isProtected() || $data['protected'])) {
+        // An existing redirect keeps the values of the columns that the file lacks.
+        if ($redirect instanceof Redirect) {
+            $data = array_diff_key($data, $missingColumns);
+        }
+
+        if (!$mayManageProtected && ($redirect?->isProtected() || ($data['protected'] ?? false))) {
             throw new InvalidArgumentException(
                 'Only users with the permission redirects_protected import a protected redirect.',
             );

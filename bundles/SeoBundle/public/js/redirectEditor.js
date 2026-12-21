@@ -71,7 +71,7 @@ opendxp.bundle.seo.redirectEditor = Class.create({
             iconCls: "opendxp_icon_redirects",
             width: 720,
             maxHeight: Ext.getBody().getViewSize().height - 40,
-            modal: true,
+            modal: false,
             layout: "fit",
             items: [this.form],
             buttons: [
@@ -328,7 +328,9 @@ opendxp.bundle.seo.redirectEditor = Class.create({
             return date instanceof Date ? Math.round(date.getTime() / 1000) : null;
         };
 
+        // The form hides the regex checkbox of a domain redirect but still sends its value.
         const redirect = Ext.apply({}, {
+            regex: values.type !== "domain" && values.regex,
             validFrom: timestamp(values.validFrom),
             expiry: timestamp(values.expiry),
             sourceSite: values.sourceSite || null,

@@ -117,6 +117,39 @@ it('prefers the redirect of the more specific domain', function () {
     expect($response)->toBeAnsweredBy($shop);
 });
 
+it('prefers a protected redirect over the redirect of a more specific domain', function () {
+    $protected = RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->includingSubdomains()
+        ->protected()
+        ->create(['target' => 'https://example.test/']);
+    RedirectFactory::new()
+        ->forDomain('shop.brand.test')
+        ->create(['target' => 'https://shop.example.test/']);
+
+    $response = answerTo('http://shop.brand.test/');
+
+    expect($response)->toBeAnsweredBy($protected);
+});
+
+it('prefers a protected redirect of another type over a domain redirect', function () {
+    RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->includingSubdomains()
+        ->create(['target' => 'https://example.test/']);
+    $protected = RedirectFactory::new()
+        ->protected()
+        ->create([
+            'type' => 'entire_uri',
+            'source' => 'http://shop.brand.test/sale',
+            'target' => 'https://shop.example.test/sale',
+        ]);
+
+    $response = answerTo('http://shop.brand.test/sale');
+
+    expect($response)->toBeAnsweredBy($protected);
+});
+
 it('redirects a domain before the site sends it to its main domain', function () {
     SiteFactory::new()
         ->withDomains(['event.site.test'])

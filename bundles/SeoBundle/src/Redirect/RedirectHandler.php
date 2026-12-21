@@ -97,7 +97,9 @@ final class RedirectHandler
 
     /**
      * A domain redirect answers every request to its host, whatever its path.
-     * With includeSubdomains it also answers the subdomains of its host. The redirect of the most specific host wins.
+     * With includeSubdomains it also answers the subdomains of its host. Protected redirects come first. Among them,
+     * and then among the others, the redirect of the most specific host wins. A protected redirect of another type
+     * that matches the request wins over an unprotected domain redirect.
      *
      * @throws Exception
      */
@@ -107,25 +109,54 @@ final class RedirectHandler
             return null;
         }
 
-        $domainRedirects = $this->redirectCache->get()->domainRedirects;
-
+        $cachedRedirects = $this->redirectCache->get();
+        $hosts = $this->hostAndParentHosts($request->getHost());
         $now = time();
-        $host = $request->getHost();
-        $isRequestHost = true;
 
-        while ($host !== '') {
-            foreach ($domainRedirects[$host] ?? [] as $redirect) {
-                if (($isRequestHost || $redirect->getIncludeSubdomains()) && $this->isInEffect($redirect, $now)) {
+        foreach ([true, false] as $protected) {
+            foreach ($hosts as $index => $host) {
+                foreach ($cachedRedirects->domainRedirects[$host] ?? [] as $redirect) {
+                    if (
+                        $redirect->isProtected() !== $protected ||
+                        ($index > 0 && !$redirect->getIncludeSubdomains()) ||
+                        !$this->isInEffect($redirect, $now)
+                    ) {
+                        continue;
+                    }
+
+                    // Domain redirects run before routing, so the site of the request is not resolved yet.
+                    if (!$protected && $this->matchesProtectedRedirect(
+                        $request,
+                        Site::getByDomain($request->getHost()),
+                        $cachedRedirects,
+                        new RedirectUrlPartResolver($request),
+                        $now,
+                    )) {
+                        return null;
+                    }
+
                     return $this->buildRedirectResponse($redirect, $request);
                 }
             }
-
-            $dot = strpos($host, '.');
-            $host = $dot === false ? '' : substr($host, $dot + 1);
-            $isRequestHost = false;
         }
 
         return null;
+    }
+
+    /**
+     * @return list<string> the host first, then each parent host
+     */
+    private function hostAndParentHosts(string $host): array
+    {
+        $hosts = [];
+
+        while ($host !== '') {
+            $hosts[] = $host;
+            $dot = strpos($host, '.');
+            $host = $dot === false ? '' : substr($host, $dot + 1);
+        }
+
+        return $hosts;
     }
 
     /**

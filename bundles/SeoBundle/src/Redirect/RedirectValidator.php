@@ -99,34 +99,49 @@ final readonly class RedirectValidator
         // A relative target stays on the same host, so the domain would redirect to itself.
         if (!$redirect->getTargetSite() && preg_match('@^https?://@i', (string) $redirect->getTarget()) !== 1) {
             $result = $result->withError('target', 'redirect_domain_target_relative');
+        } elseif ($this->targetsOwnHost($redirect)) {
+            $result = $result->withError('target', 'redirect_domain_target_own_host');
         }
 
-        if (
-            $redirect->getIncludeSubdomains() &&
-            ($siteDomain = $this->siteSubdomainOf((string) $redirect->getSource())) !== null
-        ) {
+        if (($siteDomain = $this->coveredSiteDomain($redirect)) !== null) {
             $result = $result->withWarning('redirect_domain_covers_site', ['%domain%' => $siteDomain]);
         }
 
         return $result;
     }
 
-    /**
-     * Returns a domain of a site below the host. A domain redirect runs before the site and would take its requests.
-     */
-    private function siteSubdomainOf(string $host): ?string
+    private function targetsOwnHost(Redirect $redirect): bool
     {
-        $suffix = '.' . strtolower($host);
+        // A full URL as the target wins over the target site, as in the redirect handler.
+        $targetHost = parse_url((string) $redirect->getTarget(), PHP_URL_HOST)
+            ?? ($redirect->getTargetSite() ? Site::getById($redirect->getTargetSite())?->getMainDomain() : null);
 
+        return is_string($targetHost) && $this->coversHost($redirect, $targetHost);
+    }
+
+    /**
+     * Returns a domain of a site that the redirect covers. A domain redirect runs before the site and would take its
+     * requests.
+     */
+    private function coveredSiteDomain(Redirect $redirect): ?string
+    {
         foreach ((new Site\Listing())->load() as $site) {
             foreach ([$site->getMainDomain(), ...$site->getDomains()] as $domain) {
-                if (str_ends_with(strtolower($domain), $suffix)) {
+                if ($this->coversHost($redirect, $domain)) {
                     return $domain;
                 }
             }
         }
 
         return null;
+    }
+
+    private function coversHost(Redirect $redirect, string $host): bool
+    {
+        $host = strtolower($host);
+        $source = strtolower((string) $redirect->getSource());
+
+        return $host === $source || ($redirect->getIncludeSubdomains() && str_ends_with($host, '.' . $source));
     }
 
     private function pointsToItself(Redirect $redirect): bool

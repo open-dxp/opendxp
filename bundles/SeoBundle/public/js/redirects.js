@@ -139,9 +139,19 @@ opendxp.settings.redirects = Class.create({
             var answer = opendxp.bundle.seo.redirectAnswer(response);
             var record = operation.getRecords()[0];
 
-            if (answer.errors && record) {
-                this.showRowErrors(record, answer.errors);
+            if (!answer.errors || !record) {
+                return;
             }
+
+            // Only one row can be edited. Another refused row of the same action goes back to its saved values.
+            if (this.rowEditing.editing && this.rowEditing.context.record !== record) {
+                record.reject();
+                opendxp.bundle.seo.showRedirectErrors(answer.errors, Ext.emptyFn);
+
+                return;
+            }
+
+            this.showRowErrors(record, answer.errors);
         }.bind(this));
 
         this.store.on("write", function (store, operation) {

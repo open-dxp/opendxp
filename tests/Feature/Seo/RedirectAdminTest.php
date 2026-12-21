@@ -20,6 +20,7 @@ use OpenDxp\Bundle\AdminBundle\Test\GridExport\GridExports;
 use OpenDxp\Bundle\SeoBundle\Model\Redirect;
 use OpenDxp\Model\User;
 use OpenDxp\Test\Factory\RedirectFactory;
+use OpenDxp\Test\Factory\SiteFactory;
 use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\TestFoundation\Browser;
 use OpenDxp\Tests\Value\RedirectImport;
@@ -427,6 +428,25 @@ it('refuses a redirect that cannot work', function (array $values, string $field
         'target',
         'redirect_domain_target_relative',
     ],
+    'a domain to itself' => [
+        [
+            'type' => 'domain',
+            'source' => 'event.test',
+            'target' => 'https://Event.test/landing',
+        ],
+        'target',
+        'redirect_domain_target_own_host',
+    ],
+    'a domain with its subdomains to a subdomain' => [
+        [
+            'type' => 'domain',
+            'source' => 'brand.test',
+            'target' => 'https://www.brand.test/',
+            'includeSubdomains' => true,
+        ],
+        'target',
+        'redirect_domain_target_own_host',
+    ],
     'an expiry before the start' => [
         [
             'source' => '/later',
@@ -438,6 +458,54 @@ it('refuses a redirect that cannot work', function (array $values, string $field
         'redirect_expires_before_start',
     ],
 ]);
+
+it('takes the host of a full URL over the target site', function (string $target, ?string $message) {
+    $site = SiteFactory::createOne(['mainDomain' => 'brand.test']);
+
+    $browser = redirectGrid($this->seoSpecialist, 'create', [
+        'type' => 'domain',
+        'source' => 'brand.test',
+        'target' => $target,
+        'targetSite' => $site->getId(),
+        'includeSubdomains' => true,
+        'statusCode' => 301,
+        'priority' => 1,
+        'active' => true,
+    ]);
+
+    expect(array_column(gridResponse($browser)['errors'] ?? [], 'message'))
+        ->toBe($message === null ? [] : [$message]);
+})->with([
+    'a URL on another host' => ['https://new.test/', null],
+    'a URL on a subdomain' => ['https://www.brand.test/', 'redirect_domain_target_own_host'],
+    'a path on the target site' => ['/landing', 'redirect_domain_target_own_host'],
+]);
+
+it('warns when a domain redirect takes the domain of a site', function () {
+    SiteFactory::new()
+        ->withDomains(['event.site.test'])
+        ->create();
+
+    $browser = redirectGrid($this->seoSpecialist, 'create', [
+        'type' => 'domain',
+        'source' => 'event.site.test',
+        'target' => 'https://example.test/',
+        'statusCode' => 301,
+        'priority' => 1,
+        'active' => true,
+    ]);
+
+    expect(gridResponse($browser))
+        ->success
+        ->toBeTrue()
+        ->warnings
+        ->toBe([
+            [
+                'message' => 'redirect_domain_covers_site',
+                'parameters' => ['%domain%' => 'event.site.test'],
+            ],
+        ]);
+});
 
 it('refuses an empty row of the grid without failing', function () {
     $browser = redirectGrid($this->seoSpecialist, 'create', [
@@ -621,6 +689,27 @@ it('imports a file of an older export without the new columns', function () {
         ->toBe(0)
         ->and(redirectSources())
         ->toContain('/older-export');
+});
+
+it('keeps the values of an existing redirect that an older export lacks', function () {
+    $redirect = RedirectFactory::new()
+        ->forDomain('brand.test')
+        ->includingSubdomains()
+        ->passingThroughPath()
+        ->create(['target' => 'https://example.test/']);
+
+    importRedirects($this->seoSpecialist, [
+        'id;type;source;sourceSite;target;targetSite;statusCode;priority;regex;passThroughParameters;active;expiry',
+        sprintf('%d;domain;brand.test;;https://new.test/;;301;1;0;0;1;', $redirect->getId()),
+    ]);
+
+    expect(Redirect::getById($redirect->getId()))
+        ->getTarget()
+        ->toBe('https://new.test/')
+        ->getIncludeSubdomains()
+        ->toBeTrue()
+        ->getPassThroughPath()
+        ->toBeTrue();
 });
 
 it('lists the hits and the last hit of each redirect', function () {
