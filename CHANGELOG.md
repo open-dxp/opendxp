@@ -21,6 +21,13 @@
 - [BUGFIX] Moving a top-level tag keeps valid paths for its child tags. Filters with child tags missed elements before
 - [BUGFIX] Tags can no longer be moved below themselves or their child tags. The request ran into the memory or time limit before
 - [ENHANCEMENT] Object bricks, field collections and many-to-many relations without metadata load with fewer database queries
+- [NEW FEATURE] The installer offers the bundles listed in `extra.opendxp.bundles` of installed `opendxp-bundle` packages, see [Advanced Installation Topics](doc/01_Getting_Started/02_Advanced_Installation_Topics/README.md#installing-bundles)
+- [NEW FEATURE] `--with-installable-bundles` and `--with-composer-bundles` install all bundles of their list
+- [NEW FEATURE] Subscribers of `BundleSetupEvent` can read, recommend, hide and look up composer bundles
+- [ENHANCEMENT] The installer preselects the bundles that `config/bundles.php` registers
+- [BUGFIX] The installer reads `OPENDXP_INSTALL_INSTALL_BUNDLES`
+- [BUGFIX] The installer warns about unknown bundles in `--install-bundles`
+- [BUGFIX] `opendxp:bundle:install` warns about a bundle without an installer
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

@@ -16,17 +16,53 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Unit\Extension\Bundle;
 
-use OpenDxp\Composer\PackageInfo;
 use OpenDxp\Extension\Bundle\OpenDxpBundleLocator;
+use OpenDxp\Tests\Application\Composer\MockPackageInfo;
+use OpenDxp\Tests\Fixtures\Bundle\Composer\Acme\ExampleBundle as AcmeExampleBundle;
+use OpenDxp\Tests\Fixtures\Bundle\Composer\Other\ExampleBundle as OtherExampleBundle;
+use OpenDxp\Tests\Fixtures\Bundle\OpenDxpBundle;
+use stdClass;
 
-it('finds no bundles without search paths', function () {
-    $locator = new OpenDxpBundleLocator(new PackageInfo(), [], false);
+beforeEach(fn () => $this->packageInfo = new MockPackageInfo([
+    [
+        'name' => 'acme/example-bundle',
+        'type' => 'opendxp-bundle',
+        'extra' => [
+            'opendxp' => [
+                'bundles' => [
+                    OtherExampleBundle::class,
+                    AcmeExampleBundle::class,
+                    stdClass::class,
+                    'Acme\MissingBundle',
+                ],
+            ],
+        ],
+    ],
+    [
+        'name' => 'acme/undeclared-bundle',
+        'type' => 'opendxp-bundle',
+    ],
+    [
+        'name' => 'acme/library',
+        'type' => 'library',
+        'extra' => ['opendxp' => ['bundles' => [OpenDxpBundle::class]]],
+    ],
+]));
 
-    expect($locator->findBundles())->toBe([]);
+it('finds only the bundles that opendxp-bundle packages declare', function () {
+    $locator = new OpenDxpBundleLocator($this->packageInfo);
+
+    expect($locator->findDeclaredComposerBundles())->toBe([
+        AcmeExampleBundle::class,
+        OtherExampleBundle::class,
+    ]);
 });
 
-it('skips search paths that do not exist', function () {
-    $locator = new OpenDxpBundleLocator(new PackageInfo(), ['/does/not/exist'], false);
+it('finds the declared bundles when no search path exists', function () {
+    $locator = new OpenDxpBundleLocator($this->packageInfo);
 
-    expect($locator->findBundles())->toBe([]);
+    expect($locator->findBundles())->toBe([
+        AcmeExampleBundle::class,
+        OtherExampleBundle::class,
+    ]);
 });
