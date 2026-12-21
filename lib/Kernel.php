@@ -21,7 +21,6 @@ use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use FOS\JsRoutingBundle\FOSJsRoutingBundle;
 use Knp\Bundle\PaginatorBundle\KnpPaginatorBundle;
 use League\FlysystemBundle\FlysystemBundle;
-use LogicException;
 use OpenDxp;
 use OpenDxp\Bundle\CoreBundle\DependencyInjection\ConfigurationHelper;
 use OpenDxp\Bundle\CoreBundle\OpenDxpCoreBundle;
@@ -30,6 +29,7 @@ use OpenDxp\Config\BundleConfigLocator;
 use OpenDxp\Config\LocationAwareConfigRepository;
 use OpenDxp\Event\SystemEvents;
 use OpenDxp\HttpKernel\BundleCollection\BundleCollection;
+use OpenDxp\Logger;
 use Override;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
 use Symfony\Bundle\DebugBundle\DebugBundle;
@@ -45,6 +45,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as SymfonyKernel;
+use Throwable;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 
 abstract class Kernel extends SymfonyKernel
@@ -168,20 +169,15 @@ abstract class Kernel extends SymfonyKernel
 
         // on opendxp shutdown
         register_shutdown_function(function (): void {
-
+            // The response is sent at this point. In debug mode the output of an exception would be appended to it.
             try {
-                // check if container still exists at this point as it could already
-                // be cleared (e.g. when running tests which boot multiple containers)
-                $container = $this->getContainer();
-            } catch (LogicException) {
-                // Container is cleared. Allow tests to finish.
-            }
+                // The container is already cleared when tests boot multiple containers.
+                $this->container?->get('event_dispatcher')->dispatch(new GenericEvent(), SystemEvents::SHUTDOWN);
 
-            if (isset($container)) {
-                $container->get('event_dispatcher')->dispatch(new GenericEvent(), SystemEvents::SHUTDOWN);
+                OpenDxp::shutdown();
+            } catch (Throwable $exception) {
+                Logger::critical('The shutdown failed: ' . $exception->getMessage(), ['exception' => $exception]);
             }
-
-            OpenDxp::shutdown();
         });
     }
 
