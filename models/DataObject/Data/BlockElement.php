@@ -20,12 +20,14 @@ use DeepCopy\DeepCopy;
 use DeepCopy\Filter\SetNullFilter;
 use DeepCopy\Matcher\PropertyNameMatcher;
 use DeepCopy\Reflection\ReflectionHelper;
+use DeepCopy\TypeMatcher\TypeMatcher;
 use OpenDxp\Cache\Core\CacheMarshallerInterface;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Model\AbstractModel;
 use OpenDxp\Model\DataObject\OwnerAwareFieldInterface;
 use OpenDxp\Model\DataObject\Traits\OwnerAwareFieldTrait;
 use OpenDxp\Model\Element\AbstractElement;
+use OpenDxp\Model\Element\DeepCopy\CarbonPeriodFilter;
 use OpenDxp\Model\Element\DeepCopy\UnmarshalMatcher;
 use OpenDxp\Model\Element\ElementDescriptor;
 use OpenDxp\Model\Element\ElementDumpStateInterface;
@@ -101,6 +103,7 @@ class BlockElement extends AbstractModel implements OwnerAwareFieldInterface, Ca
     {
         $copier = new DeepCopy();
         $copier->skipUncloneable(true);
+        $copier->prependTypeFilter(new CarbonPeriodFilter(), new TypeMatcher(CarbonPeriodFilter::TYPE));
         $copier->addTypeFilter(
             new \DeepCopy\TypeFilter\ReplaceFilter(
                 function ($currentValue) {

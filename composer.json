@@ -90,6 +90,7 @@
         "symfony/finder": "^7.4",
         "symfony/framework-bundle": "^7.4",
         "symfony/html-sanitizer": "^7.4",
+        "symfony/http-client": "^7.4",
         "symfony/http-foundation": "^7.4",
         "symfony/http-kernel": "^7.4",
         "symfony/lock": "^7.4",
@@ -132,10 +133,10 @@
     },
     "require-dev": {
         "composer/composer": "*",
-        "ergebnis/phpstan-rules": "^2.9",
+        "ergebnis/phpstan-rules": "^2.20",
         "friendsofsymfony/http-cache-bundle": "^3.0",
         "gotenberg/gotenberg-php": "^2.4",
-        "open-dxp/test-foundation": "^1.0",
+        "open-dxp/test-foundation": "^1.2.13",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-symfony": "^2.0.9",
         "symfony/dotenv": "^7.4",
@@ -210,6 +211,13 @@
     "extra": {
         "branch-alias": {
             "dev-1.x": "1.5.x-dev"
+        },
+        "opendxp": {
+            "database": {
+                "mariadb": "10.11",
+                "mysql": "8.0",
+                "percona-server": "8.0"
+            }
         }
     },
     "config": {

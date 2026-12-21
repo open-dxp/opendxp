@@ -1,13 +1,143 @@
 # Changelog
 
+## 1.5.11
+- [NEW FEATURE] The installer offers installable bundles and composer bundles: the bundles that installed composer packages of type `opendxp-bundle` list in `extra.opendxp.bundles`. `--with-installable-bundles` and `--with-composer-bundles` install all bundles of one group and combine with each other and with `--install-bundles`. In interactive mode, the installer asks for each group no option covers and preselects the bundles that `config/bundles.php` registers or a `BundleSetupEvent` subscriber recommends. See [Advanced Installation Topics](doc/01_Getting_Started/02_Advanced_Installation_Topics/README.md#installing-bundles)
+- [NEW FEATURE] `BundleSetupEvent::addRecommendedBundle()` recommends an installable or composer bundle without moving it into another group
+- [BUGFIX] The installer reads `OPENDXP_INSTALL_INSTALL_BUNDLES`. It warns about unknown bundles in `--install-bundles` and leaves them out
+- [BUGFIX] `opendxp:bundle:install` warns that a bundle has no installer. It reported such a bundle as already installed before
+- [CHORE] The installer no longer recommends `OpenDxpSimpleBackendSearchBundle` by default, `Installer::RECOMMENDED_BUNDLES` is removed. `--install-bundles` without a list no longer asks for bundles. `BundleSetupEvent::clearBundlesAndRecommendations()` also clears the composer bundles
+
+## 1.5.10
+- [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
+- [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before
+- [BUGFIX] Deleting a class or running `opendxp:locale:delete-unused-tables` no longer drops tables of another class. Deleting the class `ACC` dropped tables of the class `ACC_de` before
+- [BUGFIX] Links to data objects of a class without link generator no longer fail
+- [BUGFIX] Relation filters (`getBy<Field>`, `filterBy<Field>`) on classes without inheritance look up the relation table without a `UNION`, so MySQL uses a semi-join instead of checking every object of the class. A lookup on 1.2 million objects took up to 40 seconds before
+- [BUGFIX] Renaming a class renames it in the object bricks that name it, also when only the case changes. The bricks kept the old name before and could no longer be saved
+- [BUGFIX] Select options that a select field in a block or an encrypted field uses can no longer be deleted. Deleting them broke the object editor of the class before
+- [BUGFIX] Select options whose enum cannot be built are no longer stored. They broke `opendxp:deployment:classes-rebuild` before
+- [BUGFIX] Thumbnails of SVGs and other vector graphics without a resolution have the size of their configuration. They kept the size of the graphic before, and a cover crop of a small graphic ended as a 1x1 image
+- [BUGFIX] Versions and drafts store new passwords encrypted
+- [ENHANCEMENT] `Mail::addSensitiveValues()` hides tokens and codes in the email log. See [OpenDXP Mail](doc/19_Development_Tools_and_Details/25_Email_Framework/01_OpenDxp_Mail.md)
+- [SECURITY] [OPENDXP-SA-2026-081] SQL sources of custom reports run a single SELECT and no longer read or write files on the database server
+- [SECURITY] [OPENDXP-SA-2026-083] The Xliff export skips elements the user may not view. The Xliff import skips elements the user may not save, and imports into a new version of a published element the user may not publish
+
+## 1.5.9
+- [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
+- [BUGFIX] [FOLLOW-UP] Password fields in blocks and classification stores store a hash
+  1. Save objects with passwords in blocks or classification stores with `DataObject::disableDirtyDetection()`.
+- [BUGFIX] Workflow permissions of higher priority workflows override those of lower ones
+- [BUGFIX] Scheduled tasks publish only versions of their own element and no longer run for deleted users
+- [BUGFIX] Restoring from the recycle bin checks the publish permission before it writes anything
+- [BUGFIX] Ghostscript reads PDFs with parentheses in their filename and runs in SAFER mode
+- [BUGFIX] WebDAV refuses inactive users
+- [BUGFIX] WebDAV opens only assets with list permission
+- [BUGFIX] WebDAV locks need publish permission
+- [BUGFIX] WebDAV moves into another folder need settings permission on the asset and create permission on the folder
+- [SECURITY] [OPENDXP-SA-2026-076] Glossary replaces terms only in text and renders no link for a URL that runs a script
+- [SECURITY] [OPENDXP-SA-2026-077] Preview and editmode parameters show pages of other sites only to logged-in backend users
+- [SECURITY] [OPENDXP-SA-2026-077] Backend sessions waiting for the second factor no longer count as logged in
+- [SECURITY] [OPENDXP-SA-2026-077] The `v` parameter shows only public versions of the requested page
+- [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-078] Static pages are stored only for plain requests without query or session. The static page router serves no page of another site
+  1. Only if your project uses the static page generator: run `bin/console opendxp:documents:generate-static-pages` to replace the pages stored before.
+- [SECURITY] [OPENDXP-SA-2026-079] Paths behind `/app.php` redirect only to the same host
+- [BUGFIX] Previews of unpublished pages need the view permission. Version previews need the versions permission and a version of the same page
+- [BUGFIX] Installations without sites no longer load the site list on every request
+- [BUGFIX] Select, number, multiselect and table editables escape their values in the frontend. Video editables accept only plain YouTube and Dailymotion IDs
+- [BUGFIX] Wysiwyg editables and fields remove scripts from text that comes from the editor, also for drafts
+- [BUGFIX] Link documents and navigation pages render no script URL. Navigation properties of link documents are escaped
+- [BUGFIX] Thumbnail URLs only accept the extensions of allowed thumbnail formats
+- [BUGFIX] Thumbnail background images and masks are only read from the web root and the project root
+- [BUGFIX] Class, object brick and select options definitions write only plain names, types and texts into generated code and SQL
+- [BUGFIX] Saving an object brick no longer deletes files outside its class folder
+- [BUGFIX] [FOLLOW-UP] Pages, snippets, renderlets, static routes and object slugs run only registered controllers
+  1. Only if one of these uses a controller that neither extends `AbstractController` nor is a service tagged `controller.service_arguments`: add `#[AsController]` to the class.
+- [BUGFIX] Navigation page types must extend `Page`, and select field options need a data object class. Other classes are no longer constructed
+- [BUGFIX] Pasting the contents of an object into another one replaces its relations instead of adding to them, and both objects keep their own scheduled tasks. The tasks of the source moved to the target before
+- [BUGFIX] Pasting the contents of an object into another one keeps the published state, the position, the type, the sort of the children, the owner, the creation date and the lock of the target. A published target went offline when the source was unpublished before
+- [BUGFIX] Static route links work while the router loads its routes. They failed with "Not supported name" for the rest of the process before
+- [BUGFIX] A moved element keeps its own properties over inherited ones of the same name, and a moved document no longer rewrites the properties of assets and objects under the same path. Pages below a moved site root find their site without a cache clear
+- [BUGFIX] Moving an element changes only the path prefix of its children
+- [BUGFIX] Changes saved to a video during conversion are no longer lost
+- [BUGFIX] A video moved during conversion finds its converted files. The conversion wrote them to the old folder before
+- [DEPRECATION] [FOLLOW-UP] Unserializing classes outside `opendxp.serialization` in blocks, editables and asset custom settings is deprecated. 2.0 rejects them
+  1. Search the log for `opendxp.serialization` deprecations.
+  2. Element classes, `Localizedfield`, `Property` and `ElementDescriptor` in scope `block` or `editable` come from old hotspot markers. Save the object or document again instead of allowing them.
+  3. Add every other reported class to `allowed_classes` of the reported scope.
+- [ENHANCEMENT] [OPT-IN] `opendxp.serialization.strict` rejects classes not allowed in `opendxp.serialization` with an exception
+  1. Resolve the `opendxp.serialization` deprecations.
+  2. Set `opendxp.serialization.strict: true`.
+- [DEPRECATION] Calling `Serialize::unserialize()` without the `allowed_classes` option is deprecated. 2.0 allows no classes by default
+- [ENHANCEMENT] Test API adds `UntrustedObject`. No scope allows this class. See [Test API](doc/19_Development_Tools_and_Details/29_Testing/07_Test_API.md)
+- [BUGFIX] Sites, field types and classification store values unserialize only their own classes
+- [BUGFIX] Hotspot markers hold their element as ID
+- [BUGFIX] Elements in markers of image editables count as dependencies and add their cache tags
+- [BUGFIX] WebDAV restores deleted assets only from its own delete log
+- [BUGFIX] A workflow without `label` and a transition without `options` work. They failed with an error before
+- [BUGFIX] `opendxp_url()` keeps an `object` value from the query string, such as a class name or a list, as a plain parameter of the link. It failed with an error before
+- [CHORE] OpenDXP supports MariaDB 10.11 and newer, MySQL 8.0 and newer and Percona Server 8.0 and newer. `extra.opendxp.database` in `composer.json` declares the versions
+
+## 1.5.8
+- [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-060] Mails fetch remote stylesheets from public hosts only
+  1. Only if your project sends mails through a proxy with a private address and links remote stylesheets in them: load these stylesheets from a local path.
+- [BUGFIX] Copied objects and blocks from cache keep date range as CarbonPeriod
+- [BUGFIX] Numeric and quantity value fields reject decimal scale larger than precision with their own message. They named the range of the scale before
+
+## 1.5.7
+- [BUGFIX] A kernel booted after another one in the same process reads its own system settings and languages. It read those of the first kernel before
+- [BUGFIX] Alt+R opens redirects. The SeoBundle registers the key binding. It failed with an error before
+- [BUGFIX] A Vimeo video whose id is a number renders without a deprecation
+- [BUGFIX] Grid filter on checkbox keys of classification stores
+- [BUGFIX] Xliff import writes translations into elements again. It skipped every element since 1.2.0
+- [BUGFIX] Xliff import and export reject file ids with path characters. Import sets only localized fields of objects and title, description and key of pages
+- [DEPRECATION] `OpenDxp\Security\User\User::eraseCredentials()` is deprecated and will be removed in 2.0
+- [BUGFIX] Object dependencies of a user include objects that name the user in only one of several user fields
+- [ENHANCEMENT] Users and roles declare `hasChildren()`. The Symfony property accessor and PHPStan see it
+- [BUGFIX] Grid filters on input, select, multiselect and color fields match `_` and `%` literally
+- [BUGFIX] A data object folder in a many-to-many relation inside a block opens as a folder. It failed with `element_not_found` before
+- [ENHANCEMENT] The test API fills an areablock of a saved document, for bricks that point at pages created after it. See [Test API](doc/19_Development_Tools_and_Details/29_Testing/07_Test_API.md)
+- [BUGFIX] The HTTP error log shows the path of an error as text
+- [ENHANCEMENT] The test API creates every kind of data OpenDXP stores and applies workflow transitions. See [Test API](doc/19_Development_Tools_and_Details/29_Testing/07_Test_API.md)
+
+## 1.5.6
+- [BUGFIX] A translation that is missing in a language falls back to the fallback language on the first call. It returned the key until the next request before
+- [BUGFIX] The first request after a cache clear shows the translations of the database. It showed some of their keys before
+- [BUGFIX] Deleting a site removes its content from every site declaration, also from the disabled ones. It stayed in the settings store before
+- [BUGFIX] The slug of a data object resolves to its route without a request on the stack, such as in a worker or on the command line
+- [ENHANCEMENT] `OpenDxp\Routing\DynamicRouteProvider` is public API
+
+## 1.5.5
+- [SECURITY] The TinymceBundle ships TinyMCE 8.10.1 instead of 6.8.4, which has known vulnerabilities (CVE-2026-47759, CVE-2026-47760, CVE-2026-47761, CVE-2026-47762). A project with its own TinyMCE plugins or options checks them against the [TinyMCE migration guide](https://www.tiny.cloud/docs/tinymce/latest/migration-from-6x-to-8x/)
+- [SECURITY] [OPENDXP-SA-2026-032] A mail renders its params only once. Sending no longer runs a param value as a template in the text part, the logged subject or a second send
+- [ENHANCEMENT] An admin user who is deactivated or changes the password is logged out of every other session. A deleted user is logged out instead of causing an error
+- [ENHANCEMENT] [OPT-IN] A thumbnail configuration can render the pages of a PDF inside their CropBox, the visible page area, instead of their MediaBox, see [Document Thumbnails](doc/04_Assets/03_Working_with_Thumbnails/05_Document_Thumbnails.md#render-only-the-visible-page-area-cropbox)
+  1. Only if the PDF thumbnails of your project should leave out the margins, bleed or crop marks around the CropBox: add `useCropBox: true` to their thumbnail configuration.
+
+## 1.5.4
+- [SECURITY] [OPENDXP-SA-2026-024] A configuration that is stored as a file is only written into its own directory
+- [SECURITY] [OPENDXP-SA-2026-025] A link escapes its URL and its attributes, and renders nothing for a URL that runs a script. The free attributes of an object link drop every event handler
+- [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-026] An embed renders only a single web URL and only the HTML of its provider. A URL without a provider is shown as text
+  1. Run `bin/console opendxp:cache:clear`.
+- [BUGFIX] A YouTube video in the video editable also plays when the page sends a strict `Referrer-Policy`, such as `same-origin`
+- [BUGFIX] The diff data of localized fields, used by the object merger, handles a language that holds only some of the fields, such as a new object with only its title set
+- [BUGFIX] A WYSIWYG field keeps the alignment of a heading and the size of an image after saving
+- [BUGFIX] The link editable renders only the attributes of the template and of the link dialog, no longer its internal data such as `path` or `linktype`
+- [BUGFIX] An object link without a URL renders nothing instead of an empty `<a>` tag
+- [CHORE] Check code and commits for security issues
+
+## 1.5.3
+- [NEW FEATURE] `OpenDxp\Test` ships the classes `TestArticle`, `TestCategory`, `TestGuide` and `TestProduct` with their factories, the brick `TestDimensions`, the field collection `TestFeature` and the store `TestSpecifications`, see [Test API](doc/19_Development_Tools_and_Details/29_Testing/07_Test_API.md#definitions-for-tests)
+- [BUGFIX] A block item with an unknown original index throws instead of taking the data of another item
+- [BUGFIX] A missing translation that is created on lookup is stored with empty texts and no longer with its key. Only a lookup that asks for the key gets it back as text
+
 ## 1.5.2
-- [NEW FEATURE] The installer offers core bundles and extension bundles: all installed composer packages of type `opendxp-bundle` that are no core bundles. `--with-core-bundles` and `--with-extension-bundles` install all bundles of one kind and combine with each other and with `--install-bundles`. In interactive mode, the installer asks for each kind no flag covers and preselects the bundles that `config/bundles.php` registers or a `BundleSetupEvent` subscriber recommends. See [Advanced Installation Topics](doc/01_Getting_Started/02_Advanced_Installation_Topics/README.md#installing-bundles)
-- [BUGFIX] The installer reads `OPENDXP_INSTALL_INSTALL_BUNDLES` and warns about unknown bundles in `--install-bundles`.
-- [CHORE] The installer no longer recommends `OpenDxpSimpleBackendSearchBundle` by default, `Installer::RECOMMENDED_BUNDLES` is removed. `--install-bundles` without a list no longer asks for bundles. `BundleSetupEvent::clearBundlesAndRecommendations()` also clears the extension bundles.
+- [BUGFIX] In debug mode, the admin session is no longer lost when a deprecation occurs while its token is unserialized
 - [BUGFIX] A stored slug of a language that the requested site does not offer returns 404
+- [BUGFIX] An unset field of a new object is stored as null when the field has no default value
+- [BUGFIX] `Input::setDefaultValue()` accepts null
 
 ## 1.5.1
-- [SECURITY] A field collection or an object brick loads its definition only for a valid key
+- [SECURITY] [OPENDXP-SA-2026-008] A field collection or an object brick loads its definition only for a valid key
 - [ENHANCEMENT] `UrlSlugEvents::AVAILABLE_SITES` narrows the sites of a slug field for each language, or takes a language out of the field
 - [ENHANCEMENT] "Fill an empty slug" also fills the empty slug of a site, with the prefix of that site. A site whose prefix differs from the prefix of the fallback slug gets a slug of its own
 - [BUGFIX] The object editor opens when a slug generator throws an exception, and shows its message at the slug field
@@ -16,12 +146,12 @@
 - [BUGFIX] Hide empty job run menu in sidebar
 
 ## 1.5.0
-- [SECURITY] The drill-down filter of a custom report reads its field only as the name of a column
-- [SECURITY] Mail placeholders and dynamic layout texts no longer read the file of an asset or a password
-- [SECURITY] A data object listing reads the field name of a field collection only as a value
-- [SECURITY] The deprecated `NotificationServiceFilterParser` filters only by title and date
+- [SECURITY] [OPENDXP-SA-2026-004] The drill-down filter of a custom report reads its field only as the name of a column
+- [SECURITY] [OPENDXP-SA-2026-006] Mail placeholders and dynamic layout texts no longer read the file of an asset or a password
+- [ENHANCEMENT] A data object listing reads the field name of a field collection only as a value
+- [SECURITY] [OPENDXP-SA-2026-005] The deprecated `NotificationServiceFilterParser` filters only by title and date
 - [BUGFIX] The "Edit Site" dialog opens for a site with an empty entry in its domains [#265](https://github.com/open-dxp/opendxp/issues/265)
-- [SECURITY] The simple backend search opens a workspace only for its own path and the paths below it. A workspace on `/shop` does not open `/shopping`, and a workspace on `/shop_de` does not open `/shopXde` [#261](https://github.com/open-dxp/opendxp/pull/261)
+- [SECURITY] [OPENDXP-SA-2026-007] The simple backend search opens a workspace only for its own path and the paths below it. A workspace on `/shop` does not open `/shopping`, and a workspace on `/shop_de` does not open `/shopXde` [#261](https://github.com/open-dxp/opendxp/pull/261)
 - [NEW FEATURE] `GeneralHostProviderInterface::CONTEXT_SOURCE` names the `source` key of the general host context, which holds the request. See [Domain and Host Handling](doc/02_MVC/04_Routing_and_URLs/06_Domain_and_Host_Handling.md)
 - [NEW FEATURE] `TrustedHosts` knows the general domain, the site domains and `opendxp.security.trusted_hosts`. `opendxp.security.enforce_trusted_hosts: true` answers every request to another host with 400. See [Domain and Host Handling](doc/02_MVC/04_Routing_and_URLs/06_Domain_and_Host_Handling.md#trusted-hosts) [#234](https://github.com/open-dxp/opendxp/pull/234)
 - [NEW FEATURE] [HIGHLIGHT] [OPT-IN] Site declarations serve robots.txt, security.txt, ads.txt, app-ads.txt and llms.txt per site. Only robots.txt is enabled after the update. See [Site Declarations](doc/18_Tools_and_Features/38_Site_Declarations.md) [#84](https://github.com/open-dxp/opendxp/issues/84)
@@ -74,10 +204,10 @@
 - [BUGFIX] Deleting an element removes the dependencies on it [#116](https://github.com/open-dxp/opendxp/issues/116)
 - [BUGFIX] The dependency views list existing elements only [#116](https://github.com/open-dxp/opendxp/issues/116)
 - [BUGFIX] Filtering "Required By" by path finds elements of every type [#116](https://github.com/open-dxp/opendxp/issues/116)
-- [SECURITY] [FOLLOW-UP] Mail placeholders and dynamic layout texts may only read objects
+- [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-006] Mail placeholders and dynamic layout texts may only read objects
   1. Only if a placeholder or a layout text of your project reads anything else: allow it with `readable_classes` and `methods` in `opendxp.templating_engine.twig.sandbox_security_policy`.
   2. Only if a placeholder or a layout text of your project calls a function that is not listed in [Sandbox Restrictions](doc/19_Development_Tools_and_Details/25_Email_Framework/README.md#sandbox-restrictions): allow it with `functions` in the same policy.
-- [SECURITY] Mail placeholders and dynamic layout texts can no longer call `opendxp_dump`.
+- [SECURITY] [OPENDXP-SA-2026-006] Mail placeholders and dynamic layout texts can no longer call `opendxp_dump`.
 - [CHORE] Require `twig/twig` ^3.29
 - [BUGFIX] A mail placeholder that breaks the sandbox policy names what is not allowed.
 - [BUGFIX] Saving a classification store key checks its definition. A key whose definition names an invalid field is not saved.
@@ -114,10 +244,10 @@
 - [CHORE] Remove the abandoned `doctrine/annotations` dependency. If your project uses it directly, add it to your own composer.json [#196](https://github.com/open-dxp/opendxp/issues/196)
 
 ## 1.4.2
-- [SECURITY] Validate DataObject field names against a strict identifier pattern and quote identifiers when building DDL, closing a SQL injection path via crafted class definition field names.
-- [SECURITY] Anchor the class definition name/ID validation and quote table names built from a class ID, closing a SQL injection path in `Block` field loading.
-- [SECURITY] `Asset\WebDAV\Tree::move()` and `Element\Service::getElementFromSession()` now verify what a deserialized element actually is before using it, instead of trusting it implicitly.
-- [SECURITY] Restrict which classes the admin session token and `TmpStore` may deserialize into. Custom authenticators and objects stored via `TmpStore` may need a config entry after this update, see [Restrict Deserialization Classes](doc/19_Development_Tools_and_Details/10_Security_Authentication/06_Restrict_Deserialization_Classes.md).
+- [SECURITY] [OPENDXP-SA-2026-001] Validate DataObject field names against a strict identifier pattern and quote identifiers when building DDL, closing a SQL injection path via crafted class definition field names.
+- [SECURITY] [OPENDXP-SA-2026-001] Anchor the class definition name/ID validation and quote table names built from a class ID, closing a SQL injection path in `Block` field loading.
+- [ENHANCEMENT] `Asset\WebDAV\Tree::move()` and `Element\Service::getElementFromSession()` now verify what a deserialized element actually is before using it, instead of trusting it implicitly.
+- [ENHANCEMENT] Restrict which classes the admin session token and `TmpStore` may deserialize into. Custom authenticators and objects stored via `TmpStore` may need a config entry after this update, see [Restrict Deserialization Classes](doc/19_Development_Tools_and_Details/10_Security_Authentication/06_Restrict_Deserialization_Classes.md).
 - [BUGFIX] [MIGRATION] `JobRun#context` is now mapped as `json` instead of `text`, matching its `array` property type [#182](https://github.com/open-dxp/opendxp/issues/182)
 - [BUGFIX] `PermissionService` reads the session on the first permission check instead of in its constructor, which broke requests that had already closed the session
 

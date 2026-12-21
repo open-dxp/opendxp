@@ -33,6 +33,7 @@ use OpenDxp\Model\DataObject\ClassDefinition\Data\FieldDefinitionEnrichmentInter
 use OpenDxp\Tool;
 use Override;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
 
 /**
  * @method \OpenDxp\Model\DataObject\Objectbrick\Definition\Dao getDao()
@@ -193,6 +194,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         }
 
         $this->classDefinitions = $newClassDefinitions;
+        $this->checkClassDefinitions();
 
         $this->generateClassFiles($saveDefinitionFile);
 
@@ -238,6 +240,30 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         }
     }
 
+    /**
+     * Rejects a class or field that cannot hold this brick. The cleanup of old files builds file paths from both.
+     * Stores the class name as the class spells it, because the container classes are found by the exact name.
+     *
+     * @throws Exception
+     */
+    private function checkClassDefinitions(): void
+    {
+        foreach ($this->classDefinitions as $index => $classDefinition) {
+            $class = DataObject\ClassDefinition::getByName($classDefinition['classname']);
+            $field = $class?->getFieldDefinition($classDefinition['fieldname']);
+
+            if (!$field instanceof DataObject\ClassDefinition\Data\Objectbricks) {
+                throw new Exception(sprintf(
+                    'Invalid class definition for object-brick: %s-%s',
+                    $classDefinition['classname'],
+                    $classDefinition['fieldname'],
+                ));
+            }
+
+            $this->classDefinitions[$index]['classname'] = $class->getName();
+        }
+    }
+
     private function checkContainerRestrictions(): void
     {
         $fds = $this->getFieldDefinitions();
@@ -280,11 +306,16 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
         OpenDxp::getContainer()->get(PHPObjectBrickClassDumperInterface::class)->dumpPHPClasses($this);
     }
 
+    /**
+     * Class names are unique without regard to case, so a change of case only keeps the key.
+     *
+     * @return array<string, array{classname: string, fieldname: string}>
+     */
     private function buildClassList(array $definitions): array
     {
         $result = [];
         foreach ($definitions as $definition) {
-            $result[] = $definition['classname'] . '-' . $definition['fieldname'];
+            $result[strtolower($definition['classname']) . '-' . $definition['fieldname']] = $definition;
         }
 
         return $result;
@@ -295,23 +326,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
      */
     private function getClassesToCleanup(Definition $oldObject): array
     {
-        $oldDefinitions = $oldObject->getClassDefinitions() ?: [];
-        $newDefinitions = $this->getClassDefinitions() ?: [];
+        $old = $this->buildClassList($oldObject->getClassDefinitions() ?: []);
+        $new = $this->buildClassList($this->getClassDefinitions() ?: []);
 
-        $old = $this->buildClassList($oldDefinitions);
-        $new = $this->buildClassList($newDefinitions);
-
-        $diff1 = array_diff($old, $new);
-        $diff2 = array_diff($new, $old);
-
-        $diff = [...$diff1, ...$diff2];
-        $result = [];
-        foreach ($diff as $item) {
-            $parts = explode('-', $item);
-            $result[] = ['classname' => $parts[0], 'fieldname' => $parts[1]];
-        }
-
-        return $result;
+        return array_values([...array_diff_key($old, $new), ...array_diff_key($new, $old)]);
     }
 
     private function cleanupOldFiles(string $serializedFilename): void
@@ -326,11 +344,14 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             $classlist = $this->getClassesToCleanup($oldObject);
 
             foreach ($classlist as $cl) {
-                $this->oldClassDefinitions[$cl['classname']] = $cl['classname'];
+                $this->oldClassDefinitions[strtolower($cl['classname'])] = $cl['classname'];
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
                 if ($class) {
                     $path = $this->getContainerClassFolder($class->getName());
-                    @unlink($path . '/' . ucfirst($cl['fieldname'] . '.php'));
+                    $containerFile = Path::join($path, ucfirst($cl['fieldname'] . '.php'));
+                    if (Path::getDirectory($containerFile) === Path::canonicalize($path) && is_file($containerFile)) {
+                        @unlink($containerFile);
+                    }
 
                     foreach ($class->getFieldDefinitions() as $fieldDef) {
                         if ($fieldDef instanceof DataObject\ClassDefinition\Data\Objectbricks) {
@@ -356,7 +377,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     {
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (empty($processedClasses[$cl['classname']])) {
                 $class = DataObject\ClassDefinition::getByName($cl['classname']);
@@ -413,15 +434,10 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
     private function createContainerClasses(): void
     {
         foreach ($this->classDefinitions as $cl) {
+            /** @var DataObject\ClassDefinition $class */
             $class = DataObject\ClassDefinition::getByName($cl['classname']);
-            if (!$class) {
-                throw new Exception('Could not load class ' . $cl['classname']);
-            }
-
+            /** @var DataObject\ClassDefinition\Data\Objectbricks $fd */
             $fd = $class->getFieldDefinition($cl['fieldname']);
-            if (!$fd instanceof DataObject\ClassDefinition\Data\Objectbricks) {
-                throw new Exception('Could not resolve field definition for ' . $cl['fieldname']);
-            }
 
             $old = $this->getAllowedTypesWithFieldname($class);
 
@@ -486,7 +502,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
         $processedClasses = [];
         foreach ($this->classDefinitions as $cl) {
-            unset($this->oldClassDefinitions[$cl['classname']]);
+            unset($this->oldClassDefinitions[strtolower($cl['classname'])]);
 
             if (!isset($processedClasses[$cl['classname']])) {
                 $processedClasses[$cl['classname']] = true;

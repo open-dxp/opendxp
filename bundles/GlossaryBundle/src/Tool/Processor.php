@@ -16,6 +16,10 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\GlossaryBundle\Tool;
 
+use DOMDocument;
+use DOMElement;
+use DOMText;
+use DOMXPath;
 use OpenDxp\Bundle\GlossaryBundle\Model\Glossary;
 use OpenDxp\Cache;
 use OpenDxp\Http\Request\Resolver\DocumentResolver;
@@ -23,6 +27,7 @@ use OpenDxp\Http\Request\Resolver\EditmodeResolver;
 use OpenDxp\Http\RequestHelper;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Site;
+use OpenDxp\Security\SecurityHelper;
 use OpenDxp\Tool\DomCrawler;
 
 /**
@@ -30,6 +35,25 @@ use OpenDxp\Tool\DomCrawler;
  */
 class Processor
 {
+    /**
+     * Keeps terms in these elements unlinked, independent of blocked_tags:
+     * - A link inside a link is invalid HTML.
+     * - A browser reads the content of the other elements as raw text. Inserted markup would break out of the element.
+     */
+    private const array ALWAYS_BLOCKED_TAGS = [
+        'a',
+        'iframe',
+        'noembed',
+        'noframes',
+        'noscript',
+        'plaintext',
+        'script',
+        'style',
+        'textarea',
+        'title',
+        'xmp',
+    ];
+
     public function __construct(
         private readonly RequestHelper $requestHelper,
         private readonly EditmodeResolver $editmodeResolver,
@@ -56,188 +80,221 @@ class Processor
 
     public function parse(string $content, array $options, string $locale, ?Document $document, ?string $uri): string
     {
-        $data = $this->getData($locale);
-        if ($data === []) {
+        $terms = $this->getTerms($locale);
+        if ($terms === []) {
             return $content;
         }
 
-        $options = ['limit' => -1, ...$options];
+        $limit = (int) ($options['limit'] ?? -1);
+        $terms = array_filter(
+            $terms,
+            fn (GlossaryTerm $term): bool => !$this->isLinkToCurrentPage($term, $document, $uri),
+        );
+        $replacementCounts = array_fill_keys(array_keys($terms), 0);
 
-        // why not using a simple str_ireplace(array(), array(), $subject) ?
-        // because if you want to replace the terms "Donec vitae" and "Donec" you will get nested links, so the content
-        // of the html must be reloaded every search term to ensure that there is no replacement within a blocked tag
         $html = new DomCrawler($content);
-        $es = $html->filterXPath('//*[normalize-space(text())]');
+        $root = $html->getNode(0);
+        $textNodes = (new DOMXPath($root->ownerDocument))->query('.//text()[normalize-space()]', $root);
 
-        $tmpData = [
-            'search' => [],
-            'replace' => [],
-        ];
-
-        foreach ($data as $entry) {
-            $linkTarget = $entry['linkTarget'] ?? '';
-            $linkTargetTrimmed = rtrim((string)$linkTarget, ' /');
-            if ($document instanceof Document) {
-                // check if the current document is the target link (id check)
-                if ($entry['linkType'] === 'internal' && $document->getId() == $linkTarget) {
-                    continue;
-                }
-
-                // check if the current document is the target link (path check)
-                if ($document->getFullPath() === $linkTargetTrimmed) {
-                    continue;
-                }
+        foreach ($textNodes as $textNode) {
+            if ($textNode instanceof DOMText && !$this->isInBlockedTag($textNode)) {
+                $this->replaceTerms($textNode, $terms, $limit, $replacementCounts);
             }
-
-            // check if the current URI is the target link (path check)
-            if ($uri === $linkTargetTrimmed) {
-                continue;
-            }
-
-            $tmpData['search'][] = $entry['search'];
-            $tmpData['replace'][] = $entry['replace'];
         }
 
-        $data = $tmpData;
-        $data['count'] = array_fill(0, count($data['search']), 0);
-
-        $es->each(function (DomCrawler $parentNode) use ($options, $data): void {
-
-            $text = $parentNode->html();
-
-            if (
-                trim($text) !== '' &&
-                !in_array($parentNode->nodeName(), $this->blockedTags)
-            ) {
-                $originalText = $text;
-                if ($options['limit'] < 0) {
-                    $text = preg_replace($data['search'], $data['replace'], $text);
-                } else {
-                    foreach ($data['search'] as $index => $search) {
-                        if ($data['count'][$index] < $options['limit']) {
-                            $limit = $options['limit'] - $data['count'][$index];
-                            $text = preg_replace($search, $data['replace'][$index], $text, $limit, $count);
-                            $data['count'][$index] += $count;
-                        }
-                    }
-                }
-
-                if ($originalText !== $text) {
-                    $domNode = $parentNode->getNode(0);
-                    $fragment = $domNode->ownerDocument->createDocumentFragment();
-                    $fragment->appendXML(htmlentities($text, ENT_XML1));
-                    $clone = $domNode->cloneNode();
-                    $clone->appendChild($fragment);
-                    $domNode->parentNode->replaceChild($clone, $domNode);
-                }
-            }
-        });
-
-        $result = html_entity_decode($html->html(), ENT_XML1);
+        $result = $html->html();
         $html->clear();
-
-        unset($html);
 
         return $result;
     }
 
-    private function getData(string $locale): array
+    private function isLinkToCurrentPage(GlossaryTerm $term, ?Document $document, ?string $uri): bool
+    {
+        if ($term->link === null) {
+            return false;
+        }
+
+        $link = rtrim($term->link, ' /');
+
+        if ($document instanceof Document) {
+            if ($term->documentId === $document->getId() || $link === $document->getFullPath()) {
+                return true;
+            }
+        }
+
+        return $link === $uri;
+    }
+
+    private function isInBlockedTag(DOMText $textNode): bool
+    {
+        for ($node = $textNode->parentNode; $node instanceof DOMElement; $node = $node->parentNode) {
+            $tagName = strtolower($node->nodeName);
+            if (in_array($tagName, self::ALWAYS_BLOCKED_TAGS, true) || in_array($tagName, $this->blockedTags, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Expects the terms sorted longest first, as getTerms() loads them. A shorter term never matches inside a
+     * replaced longer term.
+     *
+     * @param array<int, GlossaryTerm> $terms
+     * @param array<int, int> $replacementCounts
+     */
+    private function replaceTerms(DOMText $textNode, array $terms, int $limit, array &$replacementCounts): void
+    {
+        $text = $textNode->data;
+        $elements = [];
+        $lengths = [];
+
+        foreach ($terms as $index => $term) {
+            preg_match_all($term->pattern, $text, $matches, PREG_OFFSET_CAPTURE);
+
+            foreach ($matches[0] ?? [] as [$match, $offset]) {
+                $length = strlen($match);
+                if ($replacementCounts[$index] === $limit || $this->isReplaced($lengths, $offset, $length)) {
+                    continue;
+                }
+
+                $elements[$offset] = $this->createTermElement($textNode->ownerDocument, $term, $match);
+                $lengths[$offset] = $length;
+                $replacementCounts[$index]++;
+            }
+        }
+
+        if ($elements === []) {
+            return;
+        }
+
+        ksort($elements);
+        $position = 0;
+
+        foreach ($elements as $offset => $element) {
+            if ($offset > $position) {
+                $before = $textNode->ownerDocument->createTextNode(substr($text, $position, $offset - $position));
+                $textNode->parentNode->insertBefore($before, $textNode);
+            }
+
+            $textNode->parentNode->insertBefore($element, $textNode);
+            $position = $offset + $lengths[$offset];
+        }
+
+        if ($position < strlen($text)) {
+            $after = $textNode->ownerDocument->createTextNode(substr($text, $position));
+            $textNode->parentNode->insertBefore($after, $textNode);
+        }
+
+        $textNode->parentNode->removeChild($textNode);
+    }
+
+    /**
+     * @param array<int, int> $lengths
+     */
+    private function isReplaced(array $lengths, int $offset, int $length): bool
+    {
+        foreach ($lengths as $replacedOffset => $replacedLength) {
+            if ($offset < $replacedOffset + $replacedLength && $replacedOffset < $offset + $length) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function createTermElement(DOMDocument $document, GlossaryTerm $term, string $text): DOMElement
+    {
+        $content = $document->createTextNode($text);
+
+        if ($term->abbreviation !== null) {
+            $abbreviation = $document->createElement('abbr');
+            $abbreviation->setAttribute('class', 'opendxp_glossary');
+            $abbreviation->setAttribute('title', $term->abbreviation);
+            $abbreviation->appendChild($content);
+
+            if ($term->link === null) {
+                return $abbreviation;
+            }
+
+            $content = $abbreviation;
+        }
+
+        $link = $document->createElement('a');
+        $link->setAttribute('class', 'opendxp_glossary');
+        $link->setAttribute('href', $term->link);
+        $link->appendChild($content);
+
+        return $link;
+    }
+
+    /**
+     * @return array<int, GlossaryTerm>
+     */
+    private function getTerms(string $locale): array
     {
         $siteId = '';
         if (Site::isSiteRequest()) {
             $siteId = Site::getCurrentSite()->getId();
         }
 
-        $cacheKey = 'glossary_' . $locale . '_' . $siteId;
+        $cacheKey = 'glossary_terms_' . $locale . '_' . $siteId;
 
         if (Cache\RuntimeCache::isRegistered($cacheKey)) {
             return Cache\RuntimeCache::get($cacheKey);
         }
 
-        if (!$data = Cache::load($cacheKey)) {
+        $terms = Cache::load($cacheKey);
+        if ($terms === false) {
             $list = new Glossary\Listing();
             $list->setCondition("(language = ? OR language IS NULL OR language = '') AND (site = ? OR site IS NULL OR site = '')", [$locale, $siteId]);
             $list->setOrderKey('LENGTH(`text`)', false);
             $list->setOrder('DESC');
 
-            $data = $list->getDataArray();
-            $data = $this->prepareData($data);
-
-            Cache::save($data, $cacheKey, ['glossary'], null, 995);
-            Cache\RuntimeCache::set($cacheKey, $data);
+            $terms = $this->createTerms($list->getDataArray());
+            Cache::save($terms, $cacheKey, ['glossary'], null, 995);
         }
 
-        return $data;
+        Cache\RuntimeCache::set($cacheKey, $terms);
+
+        return $terms;
     }
 
-    private function prepareData(array $data): array
+    /**
+     * @return array<int, GlossaryTerm>
+     */
+    private function createTerms(array $data): array
     {
-        $mappedData = [];
+        $terms = [];
 
-        // fix htmlentities issues
-        $tmpData = [];
-        foreach ($data as $d) {
-            if (!($d['text'])) {
-                continue;
-            }
-            $text = htmlentities($d['text'], ENT_COMPAT, 'UTF-8');
-            if ($d['text'] !== $text) {
-                $td = $d;
-                $td['text'] = $text;
-                $tmpData[] = $td;
-            }
+        foreach ($data as $row) {
+            $link = ($row['link'] && !SecurityHelper::isScriptUrl($row['link'])) ? $row['link'] : null;
+            $abbreviation = $row['abbr'] ?: null;
 
-            $tmpData[] = $d;
-        }
-
-        $data = $tmpData;
-
-        // prepare data
-        foreach ($data as $d) {
-            if (!$d['link'] && !$d['abbr']) {
+            if (!$row['text'] || ($link === null && $abbreviation === null)) {
                 continue;
             }
 
-            $r = $d['text'];
-            if ($d['abbr']) {
-                $r = '<abbr class="opendxp_glossary" title="' . $d['abbr'] . '">' . $r . '</abbr>';
+            $documentId = null;
+            if ($link !== null && (int) $link && $linkedDocument = Document::getById((int) $link)) {
+                $link = $linkedDocument->getFullPath();
+                $documentId = $linkedDocument->getId();
             }
 
-            $linkType = '';
-            $linkTarget = '';
-
-            if ($d['link']) {
-                $linkType = 'external';
-                $linkTarget = $d['link'];
-
-                if ((int) $d['link'] && $doc = Document::getById((int) $d['link'])) {
-                    $d['link'] = $doc->getFullPath();
-                    $linkType = 'internal';
-                    $linkTarget = $doc->getId();
-                }
-
-                $r = '<a class="opendxp_glossary" href="' . $d['link'] . '">' . $r . '</a>';
+            $pattern = preg_quote($row['text'], '/');
+            if ($row['exactmatch']) {
+                $pattern = '(?<!\w)' . $pattern . '(?!\w)';
             }
 
-            // add PCRE delimiter and modifiers
-            if ($d['exactmatch']) {
-                $d['text'] = '/<a.*?\/a>(*SKIP)(*FAIL)|(?<!\w)' . preg_quote($d['text'], '/') . '(?!\w)/';
-            } else {
-                $d['text'] = '/<a.*?\/a>(*SKIP)(*FAIL)|' . preg_quote($d['text'], '/') . '/';
-            }
-
-            if (!$d['casesensitive']) {
-                $d['text'] .= 'i';
-            }
-
-            $mappedData[] = [
-                'replace' => $r,
-                'search' => $d['text'],
-                'linkType' => $linkType,
-                'linkTarget' => $linkTarget,
-            ];
+            $terms[] = new GlossaryTerm(
+                pattern: '/' . $pattern . '/u' . ($row['casesensitive'] ? '' : 'i'),
+                link: $link,
+                abbreviation: $abbreviation,
+                documentId: $documentId,
+            );
         }
 
-        return $mappedData;
+        return $terms;
     }
 }

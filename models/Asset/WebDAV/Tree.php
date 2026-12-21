@@ -67,7 +67,8 @@ class Tree extends DAV\Tree
                 // see: Asset\WebDAV\File::delete() why this is necessary
                 $log = Asset\WebDAV\Service::getDeleteLog();
                 if (!$asset && array_key_exists('/' .$destinationPath, $log)) {
-                    $asset = Asset\WebDAV\Service::restoreDeletedAsset($log['/' .$destinationPath]['data']);
+                    $entry = $log['/' .$destinationPath];
+                    $asset = Asset\WebDAV\Service::restoreDeletedAsset($entry['data'], $entry['signature'] ?? '');
                     if ($asset instanceof Asset) {
                         $sourceAsset = Asset::getByPath('/' . $sourcePath);
                         if (!$sourceAsset->isAllowed('delete') || !$asset->isAllowed('publish')) {
@@ -87,12 +88,12 @@ class Tree extends DAV\Tree
                 $asset->setFilename(basename($destinationPath));
             } else {
                 $asset = Asset::getByPath('/' . $sourcePath);
-                if (!$asset->isAllowed('rename')) {
+                $parent = Asset::getByPath(dirname('/' . $destinationPath));
+                if (!$asset->isAllowed('settings') || !$parent?->isAllowed('create')) {
                     throw new DAV\Exception\Forbidden('Insufficient permissions to move asset');
                 }
-                $parent = Asset::getByPath('/' . dirname($destinationPath));
 
-                $asset->setPath($parent->getRealFullPath() . '/');
+                $asset->setPath(rtrim($parent->getRealFullPath(), '/') . '/');
                 $asset->setParentId($parent->getId());
             }
 

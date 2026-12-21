@@ -19,6 +19,7 @@ namespace OpenDxp\Model\DataObject\ClassDefinition\Data;
 use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\DataObject\ClassDefinition\Data;
+use OpenDxp\Model\DataObject\ClassDefinition\Service;
 use OpenDxp\Model\DataObject\Concrete;
 use OpenDxp\Model\DataObject\Fieldcollection\Definition;
 use OpenDxp\Normalizer\NormalizerInterface;
@@ -207,7 +208,7 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
      */
     public function getDataFromResource(mixed $data, ?DataObject\Concrete $object = null, array $params = []): array
     {
-        $unserializedData = Serialize::unserialize((string) $data);
+        $unserializedData = Serialize::unserialize((string) $data, ['allowed_classes' => false]);
 
         if ($data === null || empty($unserializedData)) {
             return [];
@@ -462,7 +463,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
         $typeDeclaration = $this->getReturnTypeDeclaration() ? ': ' . $this->getReturnTypeDeclaration() : '';
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -505,7 +507,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -545,7 +548,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
 
         $code = '';
         $code .= '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";
@@ -577,7 +581,8 @@ class Table extends Data implements ResourcePersistenceAwareInterface, QueryReso
         $typeDeclaration = $this->getReturnTypeDeclaration() ? ': ' . $this->getReturnTypeDeclaration() : '';
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . ' (?string $language = null)' . $typeDeclaration . "\n";

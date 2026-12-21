@@ -278,6 +278,8 @@ class EditableHandler implements LoggerAwareInterface
             $attributes = $this->addDocumentAttributes($document, $attributes);
         }
 
+        $attributes['_check_controller_is_allowed'] = true;
+
         $uri = new ControllerReference($controller, $attributes, $query);
 
         if ($this->requestHelper->hasCurrentRequest()) {
@@ -286,10 +288,12 @@ class EditableHandler implements LoggerAwareInterface
         // this case could happen when rendering on CLI, e.g. search-reindex ...
         $request = $this->requestHelper->createRequestWithContext();
         $this->requestStack->push($request);
-        $response = $this->fragmentRenderer->render($uri, $request, $attributes);
-        $this->requestStack->pop();
 
-        return $response;
+        try {
+            return $this->fragmentRenderer->render($uri, $request, $attributes);
+        } finally {
+            $this->requestStack->pop();
+        }
     }
 
     public function addDocumentAttributes(PageSnippet $document, array $attributes = []): array

@@ -1,0 +1,92 @@
+imports:
+    - { resource: test.yaml }
+
+framework:
+    workflows:
+        test_ticket:
+            type: state_machine
+            marking_store:
+                type: method
+                property: state
+            supports:
+                - OpenDxp\Tests\Application\Workflow\Ticket
+            initial_marking: open
+            places:
+                - open
+                - closed
+            transitions:
+                close:
+                    from: open
+                    to: closed
+
+opendxp:
+    workflows:
+        test_review:
+            label: Review
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Page
+            initial_markings: [draft]
+            places:
+                draft:
+                    label: Draft
+                review:
+                    label: Review
+                published:
+                    label: Published
+            transitions:
+                submit:
+                    from: [draft]
+                    to: [review]
+                    options:
+                        label: Submit
+                        changePublishedState: no_change
+                publish:
+                    from: [review]
+                    to: [published]
+                    options:
+                        label: Publish
+                        changePublishedState: no_change
+        test_plain:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Page
+            initial_markings: [open]
+            places:
+                open:
+                    label: Open
+                done:
+                    label: Done
+            transitions:
+                finish:
+                    from: [open]
+                    to: [done]
+        test_strict:
+            priority: 10
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Snippet
+            initial_markings: [locked]
+            places:
+                locked:
+                    permissions:
+                        - publish: false
+                unlocked: ~
+            transitions:
+                unlock:
+                    from: [locked]
+                    to: [unlocked]
+        test_loose:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Snippet
+            initial_markings: [open]
+            places:
+                open:
+                    permissions:
+                        - publish: true
+                closed: ~
+            transitions:
+                close:
+                    from: [open]
+                    to: [closed]

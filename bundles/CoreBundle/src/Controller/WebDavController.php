@@ -17,9 +17,11 @@ namespace OpenDxp\Bundle\CoreBundle\Controller;
 
 use Exception;
 use OpenDxp\Logger;
-use OpenDxp\Model\Asset;
-use PDO;
+use OpenDxp\Model\Asset\WebDAV\Service;
+use OpenDxp\Tool\Admin;
+use OpenDxp\Tool\Authentication;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @internal
@@ -28,27 +30,13 @@ class WebDavController extends AbstractController
 {
     public function webdavAction(): void
     {
-        $homeDir = Asset::getById(1);
+        // A project firewall without OpenDXP's user checker lets inactive users in.
+        if (!Authentication::isValidUser(Admin::getCurrentUser())) {
+            throw new UnauthorizedHttpException('Basic realm="Secured Area"');
+        }
 
         try {
-            $publicDir = new Asset\WebDAV\Folder($homeDir);
-            $objectTree = new Asset\WebDAV\Tree($publicDir);
-            $server = new \Sabre\DAV\Server($objectTree);
-            $server->setBaseUri($this->generateUrl('opendxp_webdav', ['path' => '/']));
-
-            // lock plugin
-            /** @var PDO $pdo */
-            $pdo = \OpenDxp\Db::get()->getNativeConnection();
-            $lockBackend = new \Sabre\DAV\Locks\Backend\PDO($pdo);
-            $lockBackend->tableName = 'webdav_locks';
-
-            $lockPlugin = new \Sabre\DAV\Locks\Plugin($lockBackend);
-            $server->addPlugin($lockPlugin);
-
-            // browser plugin
-            $server->addPlugin(new \Sabre\DAV\Browser\Plugin());
-
-            $server->start();
+            Service::createServer($this->generateUrl('opendxp_webdav', ['path' => '/']))->start();
         } catch (Exception $e) {
             Logger::error((string)$e);
         }

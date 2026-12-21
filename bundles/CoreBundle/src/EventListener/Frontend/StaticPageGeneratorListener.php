@@ -20,6 +20,7 @@ use DateTimeInterface;
 use Exception;
 use OpenDxp\Bundle\CoreBundle\EventListener\Traits\OpenDxpContextAwareTrait;
 use OpenDxp\Bundle\CoreBundle\EventListener\Traits\StaticPageContextAwareTrait;
+use OpenDxp\Cache\FullPage\SessionStatus;
 use OpenDxp\Config;
 use OpenDxp\Document\StaticPageGenerator;
 use OpenDxp\Event\DocumentEvents;
@@ -31,6 +32,7 @@ use OpenDxp\Logger;
 use OpenDxp\Model\Document\Page;
 use OpenDxp\Model\Document\PageSnippet;
 use OpenDxp\Model\Site;
+use OpenDxp\Tool\Frontend;
 use OpenDxp\Tool\Storage;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,7 +53,8 @@ class StaticPageGeneratorListener implements EventSubscriberInterface
         protected StaticPageGenerator $staticPageGenerator,
         protected DocumentResolver $documentResolver,
         protected RequestHelper $requestHelper,
-        private Config $config
+        private Config $config,
+        private SessionStatus $sessionStatus
     ) {
     }
 
@@ -102,7 +105,10 @@ class StaticPageGeneratorListener implements EventSubscriberInterface
             }
             $filename = $path .  $filename  . '.html';
 
-            if ($storage->fileExists($filename)) {
+            if (
+                $storage->fileExists($filename) &&
+                (Site::isSiteRequest() || Frontend::getSiteIdForPath($filename) === null)
+            ) {
                 $content = $storage->read($filename);
                 $date = date(DateTimeInterface::ATOM, $storage->lastModified($filename));
 
@@ -144,9 +150,12 @@ class StaticPageGeneratorListener implements EventSubscriberInterface
 
         $document = $this->documentResolver->getDocument();
 
-        if ($document instanceof Page && $document->getStaticGeneratorEnabled()) {
-            $response = $event->getResponse()->getContent();
-            $this->staticPageGenerator->generate($document, ['response' => $response]);
+        if (
+            $document instanceof Page &&
+            $document->getStaticGeneratorEnabled() &&
+            $this->shouldStore($event, $document)
+        ) {
+            $this->staticPageGenerator->generate($document, ['response' => $event->getResponse()->getContent()]);
         }
     }
 
@@ -170,6 +179,19 @@ class StaticPageGeneratorListener implements EventSubscriberInterface
                 return;
             }
         }
+    }
+
+    /**
+     * Returns true for a response that every visitor gets under the path of the page.
+     */
+    private function shouldStore(ResponseEvent $event, Page $page): bool
+    {
+        $request = $event->getRequest();
+
+        return $event->getResponse()->getStatusCode() === Response::HTTP_OK &&
+            $request->getQueryString() === null &&
+            !$this->sessionStatus->isDisabledBySession($request) &&
+            rawurldecode($request->getPathInfo()) === ($page->getPrettyUrl() ?: $page->getFullPath());
     }
 
     private function checkValidRequest(Request $request): bool

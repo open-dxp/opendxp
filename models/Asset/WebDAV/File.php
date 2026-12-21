@@ -33,6 +33,11 @@ class File extends DAV\File
     {
     }
 
+    public function getAsset(): Asset
+    {
+        return $this->asset;
+    }
+
     public function getName(): string
     {
         return $this->asset->getFilename();
@@ -76,10 +81,12 @@ class File extends DAV\File
             $log = Asset\WebDAV\Service::getDeleteLog();
 
             $this->asset->setInDumpState(true);
+            $data = \OpenDxp\Tool\Serialize::serialize($this->asset);
             $log[$this->asset->getRealFullPath()] = [
                 'id'        => $this->asset->getId(),
                 'timestamp' => time(),
-                'data'      => \OpenDxp\Tool\Serialize::serialize($this->asset),
+                'data'      => $data,
+                'signature' => Asset\WebDAV\Service::getDeleteLogSignature($data),
             ];
 
             $this->asset->setInDumpState(false);

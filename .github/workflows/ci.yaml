@@ -1,0 +1,26 @@
+name: CI
+
+on:
+    workflow_dispatch:
+    schedule:
+        -   cron: '0 5 * * *'
+    push:
+        branches:
+            - "[0-9]+.[0-9]+"
+            - "[0-9]+.x"
+    pull_request:
+        types: [ opened, synchronize, reopened ]
+
+permissions:
+    contents: read
+    security-events: write
+
+jobs:
+    ci:
+        uses: open-dxp/workflows-collection-public/.github/workflows/reusable-ci.yaml@main
+        with:
+            enable_redis_service: true
+            install_ffmpeg: true
+            install_ghostscript_and_pdfinfo: true
+            taint_sources: 'bundles lib models'
+        secrets: inherit

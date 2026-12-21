@@ -25,6 +25,7 @@ use OpenDxp\Logger;
 use OpenDxp\Model\Exception\NotFoundException;
 use OpenDxp\Model\User;
 use OpenDxp\Security\User\UserProvider;
+use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -50,7 +51,8 @@ class Authentication
         $token = $session->get('_security_opendxp_admin');
         $token = $token ? static::safelyUnserialize($token) : null;
 
-        if ($token instanceof TokenInterface) {
+        // A user who still has to enter the second factor is not logged in yet.
+        if ($token instanceof TokenInterface && !$token instanceof TwoFactorTokenInterface) {
             $token = static::refreshUser($token, OpenDxp::getContainer()->get(UserProvider::class));
             $user = $token->getUser();
 
@@ -68,12 +70,15 @@ class Authentication
     protected static function safelyUnserialize(string $serializedToken): mixed
     {
         $token = null;
-        // Scoped to just the unserialize() call below via try/finally, so any warning raised
-        // while this handler is active belongs to it, regardless of which file reports it -
-        // unserialize() itself lives in Serialize.php, not here.
-        set_error_handler(static function (int $type, string $msg) {
-            throw new CorruptedSerializedDataException($msg);
-        });
+        $previousHandler = set_error_handler(
+            static function (int $type, string $msg, string $file, int $line) use (&$previousHandler): bool {
+                if ($type === E_WARNING || $type === E_NOTICE) {
+                    throw new CorruptedSerializedDataException($msg);
+                }
+
+                return $previousHandler !== null && $previousHandler($type, $msg, $file, $line);
+            }
+        );
 
         try {
             $token = Serialize::unserializeWithScope(SerializationScope::Authentication, $serializedToken);

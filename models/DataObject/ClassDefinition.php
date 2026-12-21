@@ -278,11 +278,55 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
      */
     public function rename(string $name): void
     {
+        $oldName = $this->getName();
+
         $this->deletePhpClasses();
         $this->getDao()->updateClassNameInObjects($name);
 
         $this->setName($name);
         $this->save();
+
+        $this->renameInObjectbricks($oldName, $name);
+    }
+
+    private function renameInObjectbricks(string $oldName, string $newName): void
+    {
+        $brickListing = new DataObject\Objectbrick\Definition\Listing();
+        foreach ($brickListing->load() as $brickDefinition) {
+            $classDefinitions = $brickDefinition->getClassDefinitions();
+
+            $namesClass = array_filter(
+                $classDefinitions,
+                static fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $oldName) === 0,
+            );
+
+            if ($namesClass === [] || !$brickDefinition->isWritable()) {
+                continue;
+            }
+
+            $brickDefinition->setClassDefinitions(array_map(
+                static function (array $classDefinition) use ($oldName, $newName): array {
+                    if (strcasecmp($classDefinition['classname'], $oldName) === 0) {
+                        $classDefinition['classname'] = $newName;
+                    }
+
+                    return $classDefinition;
+                },
+                $classDefinitions,
+            ));
+
+            try {
+                $brickDefinition->save();
+            } catch (Exception $e) {
+                Logger::error(sprintf(
+                    'Could not rename the class %s to %s in the object brick %s: %s',
+                    $oldName,
+                    $newName,
+                    $brickDefinition->getKey(),
+                    $e->getMessage(),
+                ));
+            }
+        }
     }
 
     /**
@@ -461,11 +505,11 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         $cd .= ' * Variants: '.($this->getAllowVariants() ? 'yes' : 'no')."\n";
 
         if ($title = $this->getTitle()) {
-            $cd .= ' * Title: ' . $title."\n";
+            $cd .= ' * Title: ' . ClassDefinition\Service::buildDocBlockText($title)."\n";
         }
 
         if ($description = $this->getDescription()) {
-            $description = str_replace(['/**', '*/', '//'], '', $description);
+            $description = ClassDefinition\Service::buildDocBlockText($description);
             $description = str_replace("\n", "\n * ", $description);
 
             $cd .= ' * '.$description."\n";
@@ -498,6 +542,44 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
             $o->delete();
         }
 
+        // Saving a brick also saves the class, so this has to run before the class files are deleted.
+        $brickListing = new DataObject\Objectbrick\Definition\Listing();
+        $brickListing = $brickListing->load();
+        foreach ($brickListing as $brickDefinition) {
+            $classDefinitions = $brickDefinition->getClassDefinitions();
+            $remaining = array_values(array_filter(
+                $classDefinitions,
+                fn (array $classDefinition) => strcasecmp($classDefinition['classname'], $this->getName()) !== 0,
+            ));
+
+            if (count($remaining) === count($classDefinitions) || !$brickDefinition->isWritable()) {
+                continue;
+            }
+
+            // The brick refuses to save an entry whose class or field no longer exists. Removing that entry would
+            // drop the brick tables of that class, so the brick stays as it is.
+            foreach ($remaining as $classDefinition) {
+                $otherClass = self::getByName($classDefinition['classname']);
+                $field = $otherClass?->getFieldDefinition($classDefinition['fieldname']);
+                if (!$field instanceof Data\Objectbricks) {
+                    continue 2;
+                }
+            }
+
+            $brickDefinition->setClassDefinitions($remaining);
+
+            try {
+                $brickDefinition->save();
+            } catch (Exception $e) {
+                Logger::error(sprintf(
+                    'Could not remove the class %s from the object brick %s: %s',
+                    $this->getName(),
+                    $brickDefinition->getKey(),
+                    $e->getMessage(),
+                ));
+            }
+        }
+
         $this->deletePhpClasses();
 
         // empty object cache
@@ -519,24 +601,6 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
 
         foreach ($customLayouts as $customLayout) {
             $customLayout->delete();
-        }
-
-        $brickListing = new DataObject\Objectbrick\Definition\Listing();
-        $brickListing = $brickListing->load();
-        foreach ($brickListing as $brickDefinition) {
-            $modified = false;
-
-            $classDefinitions = $brickDefinition->getClassDefinitions();
-            foreach ($classDefinitions as $key => $classDefinition) {
-                if ($classDefinition['classname'] == $this->getId()) {
-                    unset($classDefinitions[$key]);
-                    $modified = true;
-                }
-            }
-            if ($modified) {
-                $brickDefinition->setClassDefinitions($classDefinitions);
-                $brickDefinition->save();
-            }
         }
 
         $this->getDao()->delete();
@@ -1046,8 +1110,13 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
 
     public function getLinkGenerator(): ?ClassDefinition\LinkGeneratorInterface
     {
+        $reference = $this->getLinkGeneratorReference();
+        if (!$reference) {
+            return null;
+        }
+
         /** @var ClassDefinition\LinkGeneratorInterface|null $interface */
-        $interface = DataObject\ClassDefinition\Helper\LinkGeneratorResolver::resolveGenerator($this->getLinkGeneratorReference());
+        $interface = DataObject\ClassDefinition\Helper\LinkGeneratorResolver::resolveGenerator($reference);
 
         return $interface;
     }

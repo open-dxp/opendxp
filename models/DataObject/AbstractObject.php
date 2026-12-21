@@ -567,6 +567,7 @@ abstract class AbstractObject extends Model\Element\AbstractElement
                     if ($oldPath && $oldPath != $this->getRealFullPath()) {
                         $differentOldPath = $oldPath;
                         $this->getDao()->updateWorkspaces();
+                        $this->getDao()->updatePropertyPaths();
                         $updatedChildren = $this->getDao()->updateChildPaths($oldPath);
                     }
 
@@ -1058,6 +1059,16 @@ abstract class AbstractObject extends Model\Element\AbstractElement
         }
 
         return $this->__rawRelationData;
+    }
+
+    /**
+     * @internal
+     *
+     * @param list<array<string, mixed>> $rows
+     */
+    public function __setRawRelationData(array $rows): void
+    {
+        $this->__rawRelationData = $rows;
     }
 
     /**

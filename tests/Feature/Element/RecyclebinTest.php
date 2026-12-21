@@ -16,14 +16,17 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Element;
 
+use Exception;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Recyclebin;
 use OpenDxp\Model\Element\Recyclebin\Item;
 use OpenDxp\Test\Factory\UserFactory;
+use OpenDxp\TestFoundation\Admin;
 use OpenDxp\TestFoundation\Container;
-use OpenDxp\Tests\Factory\UnittestFactory;
+use OpenDxp\Tests\Factory\TestFieldTypesFactory;
 use OpenDxp\Tool\Storage;
+use stdClass;
 
 function recycled(string $path): Item
 {
@@ -52,7 +55,7 @@ beforeEach(function () {
 });
 
 it('stores an element it takes in', function () {
-    $object = UnittestFactory::createOne();
+    $object = TestFieldTypesFactory::createOne();
 
     Item::create($object, $this->user);
 
@@ -61,7 +64,7 @@ it('stores an element it takes in', function () {
 });
 
 it('restores a deleted element', function () {
-    $object = UnittestFactory::createOne();
+    $object = TestFieldTypesFactory::createOne();
     Item::create($object, $this->user);
     $object->delete();
 
@@ -70,9 +73,30 @@ it('restores a deleted element', function () {
     expect(DataObject::getById($object->getId()))->toBeInstanceOf($object::class);
 });
 
+it('restores nothing when the user may not publish in the parent folder', function () {
+    $object = TestFieldTypesFactory::createOne();
+    Item::create($object, $this->user);
+    $object->delete();
+    Admin::actingAs(UserFactory::new()->withPermissions('objects')->create());
+
+    expect(fn () => recycled($object->getFullPath())->restore())
+        ->toThrow(Exception::class, 'Not sufficient permissions')
+        ->and(DataObject::getById($object->getId(), ['force' => true]))->toBeNull();
+});
+
+it('rejects an item without an element', function () {
+    $object = TestFieldTypesFactory::createOne();
+    Item::create($object, $this->user);
+    $item = recycled($object->getFullPath());
+    Storage::get('recycle_bin')->write($item->getStorageFile(), serialize(new stdClass()));
+
+    expect(fn () => $item->restore())
+        ->toThrow(Exception::class, sprintf('Recycle bin item %d holds no element.', $item->getId()));
+});
+
 it('stores the children of an element it takes in', function () {
-    $parent = UnittestFactory::createOne();
-    UnittestFactory::new()
+    $parent = TestFieldTypesFactory::createOne();
+    TestFieldTypesFactory::new()
         ->withParent($parent)
         ->create();
 
@@ -86,8 +110,8 @@ it('stores the children of an element it takes in', function () {
 });
 
 it('restores the children of a deleted element', function () {
-    $parent = UnittestFactory::createOne();
-    $child = UnittestFactory::new()
+    $parent = TestFieldTypesFactory::createOne();
+    $child = TestFieldTypesFactory::new()
         ->withParent($parent)
         ->create();
     Item::create($parent, $this->user);
@@ -99,8 +123,8 @@ it('restores the children of a deleted element', function () {
 });
 
 it('restores the data and the relations of a deleted element', function () {
-    $related = UnittestFactory::createOne();
-    $object = UnittestFactory::createOne([
+    $related = TestFieldTypesFactory::createOne();
+    $object = TestFieldTypesFactory::createOne([
         'input' => 'some input',
         'objects' => [$related],
         'lobjects' => [$related],
@@ -124,7 +148,7 @@ it('empties itself when its storage root is a symlink', function () {
     $target = sprintf('%s-moved', $root);
     rename($root, $target);
     symlink($target, $root);
-    $object = UnittestFactory::createOne();
+    $object = TestFieldTypesFactory::createOne();
     Item::create($object, $this->user);
     $object->delete();
 

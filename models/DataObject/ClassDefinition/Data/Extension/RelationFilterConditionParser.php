@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Model\DataObject\ClassDefinition\Data\Extension;
 
 use OpenDxp\Db\Helper;
+use OpenDxp\Model\DataObject\ClassDefinition;
 
 /**
  * Trait RelationFilterConditionParser
@@ -49,9 +50,12 @@ trait RelationFilterConditionParser
             $quotedClassId = $db->quote($classId);
             $quotedFieldName = $db->quote($name);
             $quotedOwnerType = $db->quote('object');
+            // MySQL runs the lookup as an indexed semi-join only without the UNION, so add the inherited branch
+            // only for classes that can inherit. An unknown class keeps the UNION.
+            $allowInherit = ClassDefinition::getById($classId)?->getAllowInherit() ?? true;
 
             $fieldConditions = array_map(
-                static function (string $value) use ($relationsTable, $quotedClassId, $quotedFieldName, $quotedOwnerType, $destinationType, $db): string {
+                static function (string $value) use ($relationsTable, $quotedClassId, $quotedFieldName, $quotedOwnerType, $destinationType, $allowInherit, $db): string {
                     // A value can be a plain id ("60") or "type|id" ("object|60"); the embedded type wins if present.
                     $id = $value;
                     $type = $destinationType;
@@ -71,6 +75,10 @@ trait RelationFilterConditionParser
                         $quotedId,
                         $typeCondition
                     );
+
+                    if (!$allowInherit) {
+                        return sprintf('id IN (%s)', $directMatch);
+                    }
 
                     // Variants inherit the relation from their parent instead of storing their own row, so match those too.
                     $inheritedMatch = sprintf(

@@ -71,3 +71,6 @@ services:
 
     OpenDxp\Workflow\Dumper\StateMachineGraphvizDumper:
         public: true
+
+    OpenDxp\Test\Workflows:
+        tags: ['opendxp.test_api']

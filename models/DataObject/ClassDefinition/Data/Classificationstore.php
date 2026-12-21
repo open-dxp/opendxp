@@ -23,6 +23,7 @@ use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\DataObject\ClassDefinition\Data;
 use OpenDxp\Model\DataObject\ClassDefinition\Layout;
+use OpenDxp\Model\DataObject\ClassDefinition\Service;
 use OpenDxp\Model\DataObject\Concrete;
 use OpenDxp\Model\DataObject\Fieldcollection\Data\AbstractData;
 use OpenDxp\Model\DataObject\Localizedfield;
@@ -538,14 +539,6 @@ class Classificationstore extends Data implements
     public function getLayout(): string
     {
         return $this->layout;
-    }
-
-    #[Override]
-    public function setName(string $name): static
-    {
-        $this->name = $name;
-
-        return $this;
     }
 
     #[Override]
@@ -1105,7 +1098,8 @@ class Classificationstore extends Data implements
         }
 
         $code = '/**' . "\n";
-        $code .= '* Get ' . str_replace(['/**', '*/', '//'], '', $this->getName()) . ' - ' . str_replace(['/**', '*/', '//'], '', $this->getTitle()) . "\n";
+        $code .= '* Get ' . Service::buildDocBlockText($this->getName());
+        $code .= ' - ' . Service::buildDocBlockText($this->getTitle()) . "\n";
         $code .= '* @return ' . $this->getPhpdocReturnType() . "\n";
         $code .= '*/' . "\n";
         $code .= 'public function get' . ucfirst($key) . '()' . $typeDeclaration . "\n";

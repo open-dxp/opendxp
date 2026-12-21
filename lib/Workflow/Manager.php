@@ -376,11 +376,18 @@ class Manager
                 continue;
             }
 
+            $workflowPermissions = [];
             foreach ($this->getOrderedPlaceConfigs($workflow, $marking) as $placeConfig) {
                 if (!empty($placeConfig->getPermissions($workflow, $element))) {
-                    $userPermissions = [...$userPermissions, ...$placeConfig->getUserPermissions($workflow, $element)];
+                    $workflowPermissions = [
+                        ...$workflowPermissions,
+                        ...$placeConfig->getUserPermissions($workflow, $element),
+                    ];
                 }
             }
+
+            // The workflows come by priority, so a permission of an earlier workflow wins.
+            $userPermissions += $workflowPermissions;
         }
 
         return $userPermissions;

@@ -487,6 +487,7 @@ class Imagick extends Adapter
                     'x' => ($width / $this->getWidth()) * 96,
                     'y' => ($height / $this->getHeight()) * 96,
                 ];
+                $this->resource->removeImage();
             }
 
             $this->resource->setResolution($res['x'], $res['y']);
@@ -705,10 +706,9 @@ class Imagick extends Adapter
     {
         $this->preModify();
 
-        $image = ltrim($image, '/');
-        $image = OPENDXP_WEB_ROOT . '/' . $image;
+        $image = $this->findFileInDirectory($image, OPENDXP_WEB_ROOT);
 
-        if (is_file($image)) {
+        if ($image !== null) {
             $newImage = new \Imagick();
 
             if ($mode === 'asTexture') {
@@ -813,10 +813,9 @@ class Imagick extends Adapter
     public function applyMask(string $image): static
     {
         $this->preModify();
-        $image = ltrim($image, '/');
-        $image = OPENDXP_PROJECT_ROOT . '/' . $image;
+        $image = $this->findFileInDirectory($image, OPENDXP_PROJECT_ROOT);
 
-        if (is_file($image)) {
+        if ($image !== null) {
             $this->resource->setImageMatte(true);
             $newImage = new \Imagick();
             $newImage->readimage($image);

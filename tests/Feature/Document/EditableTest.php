@@ -17,14 +17,24 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Document;
 
 use Carbon\Carbon;
-use OpenDxp\Model\DataObject\Unittest;
+use Closure;
+use OpenDxp\Model\DataObject\TestCategory;
+use OpenDxp\Model\DataObject\TestFieldTypes;
 use OpenDxp\Model\Document\Editable;
+use OpenDxp\Model\Element\Data\MarkerHotspotItem;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetDocumentFactory;
 use OpenDxp\Test\Factory\AssetImageFactory;
 use OpenDxp\Test\Factory\AssetVideoFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
-use OpenDxp\Tests\Factory\UnittestFactory;
+use OpenDxp\Test\Factory\TestCategoryFactory;
+use OpenDxp\Test\Serialization\UntrustedObject;
+use OpenDxp\Test\Settings;
+use OpenDxp\Tests\Factory\TestFieldTypesFactory;
+use OpenDxp\Tool\ClassNotAllowedException;
+use OpenDxp\Tool\SerializationScope;
+
+afterEach(fn () => UntrustedObject::clear());
 
 function savedAndLoaded(Editable $editable): Editable
 {
@@ -125,6 +135,76 @@ it('keeps the image of an image editable', function () {
     expect($reloaded->getImage()->getId())->toBe($image->getId());
 });
 
+it('stores an element in an image editable marker by ID without a deprecation', function () {
+    $category = TestCategoryFactory::createOne();
+    $editable = (new Editable\Image())->setMarker([markerWith(itemHolding($category))]);
+    $reloaded = null;
+
+    $deprecations = deprecationsTriggeredBy(function () use ($editable, &$reloaded) {
+        $reloaded = savedAndLoaded($editable);
+    });
+
+    expect($deprecations)
+        ->toBe([])
+        ->and($reloaded->getMarker()[0]['data'][0]->getValue())
+        ->toBe($category->getId());
+});
+
+it('reports the element class in an image editable marker and keeps the element', function () {
+    $category = TestCategoryFactory::createOne();
+    $editable = new Editable\Image();
+    $stored = serialize(['marker' => [markerWith(itemHolding($category))]]);
+
+    $deprecations = deprecationsTriggeredBy(fn () => $editable->setDataFromResource($stored));
+
+    expect($deprecations)
+        ->toContain(disallowedClassDeprecation(TestCategory::class, SerializationScope::Editable))
+        ->and($editable->getMarker()[0]['data'][0]->getValue())
+        ->toBeInstanceOf(TestCategory::class);
+});
+
+dataset('marker values', [
+    'the ID of the element' => [fn (TestCategory $category): int => $category->getId()],
+    'the element' => [fn (TestCategory $category): TestCategory => $category],
+]);
+
+it('depends on an element in an image editable marker', function (Closure $getValue) {
+    $category = TestCategoryFactory::createOne();
+    $item = new MarkerHotspotItem([
+        'name' => 'category',
+        'type' => 'object',
+        'value' => $getValue($category),
+    ]);
+    $editable = (new Editable\Image())->setMarker([markerWith($item)]);
+
+    expect($editable->resolveDependencies())->toHaveKey(sprintf('object_%d', $category->getId()));
+})->with('marker values');
+
+it('carries the cache tag of an element in an image editable marker', function (Closure $getValue) {
+    $category = TestCategoryFactory::createOne();
+    $item = new MarkerHotspotItem([
+        'name' => 'category',
+        'type' => 'object',
+        'value' => $getValue($category),
+    ]);
+    $editable = (new Editable\Image())->setMarker([markerWith($item)]);
+    $page = DocumentPageFactory::createOne();
+
+    expect($editable->getCacheTags($page))->toHaveKey($category->getCacheTag());
+})->with('marker values');
+
+it('rejects a disallowed class in an editable in strict mode', function () {
+    $table = new Editable\Table();
+    $stored = serialize([[new UntrustedObject()]]);
+
+    Settings::override(['serialization' => ['strict' => true]]);
+
+    expect(fn () => $table->setDataFromResource($stored))
+        ->toThrow(ClassNotAllowedException::class)
+        ->and(UntrustedObject::isUnserialized())
+        ->toBeFalse();
+});
+
 it('keeps the pdf of a pdf editable', function () {
     $pdf = AssetDocumentFactory::createOne();
     $editable = (new Editable\Pdf())->setDataFromEditmode(['id' => $pdf->getId()]);
@@ -182,7 +262,7 @@ it('keeps a link with its text, title and target', function () {
 });
 
 it('keeps the element of a relation', function () {
-    $target = UnittestFactory::createOne();
+    $target = TestFieldTypesFactory::createOne();
     $editable = (new Editable\Relation())->setDataFromEditmode([
         'id' => $target->getId(),
         'type' => 'object',
@@ -194,9 +274,9 @@ it('keeps the element of a relation', function () {
 });
 
 it('keeps every element of a list of relations', function () {
-    $targets = UnittestFactory::createMany(4);
+    $targets = TestFieldTypesFactory::createMany(4);
     $related = array_map(
-        static fn (Unittest $target): array => [
+        static fn (TestFieldTypes $target): array => [
             'id' => $target->getId(),
             'type' => 'object',
         ],

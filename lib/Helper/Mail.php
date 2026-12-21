@@ -18,10 +18,12 @@ namespace OpenDxp\Helper;
 
 use Exception;
 use Net_URL2;
+use OpenDxp;
 use OpenDxp\Mail as MailClient;
 use OpenDxp\Model;
 use OpenDxp\Tool;
 use Symfony\Component\Mime\Address;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
 /**
@@ -147,11 +149,13 @@ CSS;
             $emailLog->setDocumentId($documentId);
         }
 
+        $sensitiveValues = $mail->createSensitiveValues();
+
         if (isset($_SERVER['REQUEST_URI'])) {
-            $emailLog->setRequestUri(htmlspecialchars($_SERVER['REQUEST_URI']));
+            $emailLog->setRequestUri($sensitiveValues->replaceInString(htmlspecialchars($_SERVER['REQUEST_URI'])));
         }
 
-        $emailLog->setParams($mail->getParams());
+        $emailLog->setParams($sensitiveValues->replaceInParams($mail->getParams()));
         $emailLog->setSentDate(time());
 
         $subject = $mail->getSubjectRendered();
@@ -161,7 +165,7 @@ CSS;
             $subject = mb_decode_mimeheader($subject);
             mb_internal_encoding($mbIntEnc);
         }
-        $emailLog->setSubject($subject);
+        $emailLog->setSubject($sensitiveValues->replaceInString($subject));
 
         $mailFrom = $mail->getFrom();
         if ($mailFrom) {
@@ -170,10 +174,10 @@ CSS;
 
         $html = $mail->getHtmlBody();
         if ($html) {
-            $emailLog->setBodyHtml($html);
+            $emailLog->setBodyHtml($sensitiveValues->replaceInString($html));
         }
 
-        $text = $mail->getTextBody();
+        $text = $mail->createLoggedTextBody($sensitiveValues);
         if ($text) {
             $emailLog->setBodyText($text);
         }
@@ -295,7 +299,7 @@ CSS;
                         $fileContent = file_get_contents($fileInfo['filePathNormalized']);
                     }
                 } elseif (str_starts_with($path, 'http')) {
-                    $fileContent = \OpenDxp\Tool::getHttpData($path);
+                    $fileContent = self::getRemoteStylesheet($path);
                     $fileInfo = [
                         'fileUrlNormalized' => $path,
                     ];
@@ -316,6 +320,17 @@ CSS;
         $cssToInlineStyles = new CssToInlineStyles();
 
         return $cssToInlineStyles->convert($string, $css);
+    }
+
+    private static function getRemoteStylesheet(string $url): string
+    {
+        $client = OpenDxp::getContainer()->get('opendxp.public_http_client');
+
+        try {
+            return $client->request('GET', $url, ['timeout' => 5])->getContent();
+        } catch (ExceptionInterface) {
+            return '';
+        }
     }
 
     /**

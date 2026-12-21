@@ -109,7 +109,7 @@ class Processor
         }
 
         foreach ($formats as $format) {
-            $thumbDir = $asset->getRealPath().'/'.$asset->getId().'/video-thumb__'.$asset->getId().'__'.$config->getName();
+            $thumbDir = self::getThumbnailDirectory($asset, $config);
             $filename = preg_replace("/\." . preg_quote(pathinfo($asset->getFilename(), PATHINFO_EXTENSION), '/') . '/', '', $asset->getFilename()) . '.' . $format;
             $storagePath = $thumbDir . '/' . $filename;
             $tmpPath = File::getLocalTempFilePath($format);
@@ -245,6 +245,14 @@ class Processor
                 Logger::info('finished video ' . $converter->getFormat() . ' to ' . $converter->getDestinationFile());
 
                 if ($success) {
+                    // The video can move while it converts, so the file goes to the folder it is in now.
+                    $currentAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]) ?? $asset;
+                    $storageFile = sprintf(
+                        '%s/%s',
+                        self::getThumbnailDirectory($currentAsset, $instance->getConfig()),
+                        basename($converter->getStorageFile())
+                    );
+
                     $source = fopen($converter->getDestinationFile(), 'rb');
                     if (false === $source) {
                         $conversionStatus = 'error';
@@ -253,7 +261,7 @@ class Processor
                         continue;
                     }
 
-                    Storage::get('thumbnail')->writeStream($converter->getStorageFile(), $source);
+                    Storage::get('thumbnail')->writeStream($storageFile, $source);
 
                     fclose($source);
 
@@ -262,7 +270,7 @@ class Processor
                     if ($converter->getFormat() === 'mpd') {
                         $streamFilesPath = str_replace('.mpd', '-stream*.mp4', $converter->getDestinationFile());
                         $streams = glob($streamFilesPath);
-                        $parentPath = dirname($converter->getStorageFile());
+                        $parentPath = dirname($storageFile);
 
                         foreach ($streams as $steam) {
                             $storagePath = $parentPath.'/'.basename($steam);
@@ -276,9 +284,9 @@ class Processor
                     }
 
                     $formats[$converter->getFormat()] = preg_replace(
-                        '/'.preg_quote($asset->getRealPath(), '/').'/',
+                        '/'.preg_quote($currentAsset->getRealPath(), '/').'/',
                         '',
-                        $converter->getStorageFile(),
+                        $storageFile,
                         1
                     );
                 } else {
@@ -293,23 +301,29 @@ class Processor
 
         $lock->release();
 
-        if ($asset) {
-            $customSetting = $asset->getCustomSetting('thumbnails');
-            $customSetting = is_array($customSetting) ? $customSetting : [];
+        // Another process can save the asset during conversion.
+        $storedAsset = Model\Asset::getById($instance->getAssetId(), ['force' => true]);
+        $configName = $instance->getConfig()->getName();
+        $customSetting = $storedAsset?->getCustomSetting('thumbnails');
+        $jobProcessId = $customSetting[$configName]['processId'] ?? null;
 
-            if (array_key_exists($instance->getConfig()->getName(), $customSetting)
-                && array_key_exists('formats', $customSetting[$instance->getConfig()->getName()])
-                && is_array($customSetting[$instance->getConfig()->getName()]['formats'])) {
-                $formats = [...$customSetting[$instance->getConfig()->getName()]['formats'], ...$formats];
+        // A new upload or a newer job replaces the state of this job.
+        if ($storedAsset instanceof Model\Asset\Video && $jobProcessId === $instance->getProcessId()) {
+            $storedFormats = $customSetting[$configName]['formats'] ?? null;
+            if (is_array($storedFormats)) {
+                $formats = [...$storedFormats, ...$formats];
             }
 
-            $customSetting[$instance->getConfig()->getName()] = [
+            $customSetting[$configName] = [
                 'status' => $conversionStatus,
                 'formats' => $formats,
             ];
 
+            $storedAsset->setCustomSetting('thumbnails', $customSetting);
+            self::saveWithoutVersion($storedAsset);
+
+            // With a sync transport the caller reads the thumbnails from its own instance.
             $asset->setCustomSetting('thumbnails', $customSetting);
-            self::saveWithoutVersion($asset);
         }
 
         @unlink($workerSourceFile);
@@ -322,6 +336,11 @@ class Processor
         TmpStore::add($this->getJobStoreId(), $this, 'video-job');
 
         return true;
+    }
+
+    private static function getThumbnailDirectory(Model\Asset $asset, Config $config): string
+    {
+        return $asset->getRealPath().'/'.$asset->getId().'/video-thumb__'.$asset->getId().'__'.$config->getName();
     }
 
     private static function saveWithoutVersion(Model\Asset $asset): void

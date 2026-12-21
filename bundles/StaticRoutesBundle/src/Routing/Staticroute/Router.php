@@ -236,6 +236,7 @@ final class Router implements RouterInterface, RequestMatcherInterface, Versatil
         }
 
         $routeParams['_controller'] = $controllerParams['controller'];
+        $routeParams['_check_controller_is_allowed'] = true;
 
         // map common language properties (e.g. language) to _locale if not set
         if (!isset($routeParams['_locale'])) {
@@ -283,13 +284,13 @@ final class Router implements RouterInterface, RequestMatcherInterface, Versatil
     protected function getSupportedNames(): array
     {
         if (null === $this->supportedNames) {
-            $this->supportedNames = [];
+            $supportedNames = [];
 
             foreach ($this->getStaticRoutes() as $route) {
-                $this->supportedNames[] = $route->getName();
+                $supportedNames[] = $route->getName();
             }
 
-            $this->supportedNames = array_unique($this->supportedNames);
+            $this->supportedNames = array_unique($supportedNames);
         }
 
         return $this->supportedNames;

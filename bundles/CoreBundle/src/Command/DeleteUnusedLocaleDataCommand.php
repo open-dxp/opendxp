@@ -21,6 +21,7 @@ use OpenDxp\Console\AbstractCommand;
 use OpenDxp\Console\Traits\DryRun;
 use OpenDxp\Db;
 use OpenDxp\Helper\ArrayHelper;
+use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Tool;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -61,6 +62,7 @@ class DeleteUnusedLocaleDataCommand extends AbstractCommand
         }
 
         $validLanguages = Tool::getValidLanguages();
+        $classDao = (new ClassDefinition())->getDao();
 
         $tables = $db->fetchAllAssociative("SHOW TABLES LIKE 'object\_localized\_data\_%'");
 
@@ -92,9 +94,8 @@ class DeleteUnusedLocaleDataCommand extends AbstractCommand
             }
 
             //drop unused localized view e.g. object_localized_classId_*
-            $existingViews = $db->fetchAllAssociative("SHOW TABLES LIKE 'object\_localized\_{$classId}\_%'");
-            foreach ($existingViews as $existingView) {
-                $localizedView = current($existingView);
+            $existingViews = $classDao->getLocalizedTables('object_localized_', $classId);
+            foreach ($existingViews as $localizedView) {
                 $existingLanguage = str_replace('object_localized_'.$classId.'_', '', $localizedView);
 
                 if (!ArrayHelper::inArrayCaseInsensitive($existingLanguage, $validLanguages)) {
@@ -111,9 +112,8 @@ class DeleteUnusedLocaleDataCommand extends AbstractCommand
             }
 
             //drop unused localized table e.g. object_localized_query_classId_*
-            $existingTables = $db->fetchAllAssociative("SHOW TABLES LIKE 'object\_localized\_query\_{$classId}\_%'");
-            foreach ($existingTables as $existingTable) {
-                $localizedTable = current($existingTable);
+            $existingTables = $classDao->getLocalizedTables('object_localized_query_', $classId);
+            foreach ($existingTables as $localizedTable) {
                 $existingLanguage = str_replace('object_localized_query_'.$classId.'_', '', $localizedTable);
 
                 if (!ArrayHelper::inArrayCaseInsensitive($existingLanguage, $validLanguages)) {

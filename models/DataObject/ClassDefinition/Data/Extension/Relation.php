@@ -77,6 +77,10 @@ trait Relation
             if ($classes = $this->getClasses()) {
                 $classMap = $factory->getClassMap();
                 foreach ($classes as $item) {
+                    if (!preg_match('/^[a-zA-Z]\w+\z/', $item['classes'])) {
+                        continue;
+                    }
+
                     /**
                      * Don´t use the factory method getClassNameFor here, because it will actually load the requested class and this could
                      * lead to problems during classes-rebuild command.

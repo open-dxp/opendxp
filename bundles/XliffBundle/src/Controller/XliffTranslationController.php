@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\XliffBundle\Controller;
 
 use Exception;
+use OpenDxp\Bundle\XliffBundle\AttributeSet\AttributeSet;
 use OpenDxp\Bundle\XliffBundle\ExportService\Exporter\ExporterInterface;
 use OpenDxp\Bundle\XliffBundle\ExportService\ExportServiceInterface;
 use OpenDxp\Bundle\XliffBundle\ImportDataExtractor\ImportDataExtractorInterface;
@@ -25,11 +26,14 @@ use OpenDxp\Bundle\XliffBundle\TranslationItemCollection\TranslationItemCollecti
 use OpenDxp\Controller\Traits\JsonHelperTrait;
 use OpenDxp\Controller\UserAwareController;
 use OpenDxp\Logger;
+use OpenDxp\Model\DataObject;
+use OpenDxp\Model\Document;
 use OpenDxp\Model\Element;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/translation')]
@@ -45,7 +49,7 @@ class XliffTranslationController extends UserAwareController
     {
         $this->checkPermission('xliff_import_export');
 
-        $id = $request->request->getString('id');
+        $id = $this->validateFileId($request->request->getString('id'));
         $data = $this->decodeJson($request->request->getString('data'));
         $source = $request->request->getString('source');
         $target = $request->request->getString('target');
@@ -54,6 +58,10 @@ class XliffTranslationController extends UserAwareController
 
         foreach ($data as $el) {
             $element = Element\Service::getElementById($el['type'], (int) $el['id']);
+            if (!$element instanceof Element\ElementInterface || !$element->isAllowed('view', $this->getOpenDxpUser())) {
+                continue;
+            }
+
             $translationItems->addOpenDxpElement($element);
         }
 
@@ -69,7 +77,7 @@ class XliffTranslationController extends UserAwareController
     {
         $this->checkPermission('xliff_import_export');
 
-        $id = $request->query->getString('id');
+        $id = $this->validateFileId($request->query->getString('id'));
         $exportFile = $exportService->getTranslationExporter()->getExportFilePath($id);
 
         $response = new BinaryFileResponse($exportFile);
@@ -126,13 +134,13 @@ class XliffTranslationController extends UserAwareController
     {
         $this->checkPermission('xliff_import_export');
 
-        $id = $request->request->getString('id');
+        $id = $this->validateFileId($request->request->getString('id'));
         $step = $request->request->getInt('step');
 
         try {
             $attributeSet = $importDataExtractor->extractElement($id, $step);
             if ($attributeSet) {
-                $importerService->import($attributeSet);
+                $this->importElement($importerService, $attributeSet);
             } else {
                 Logger::warning(sprintf('Could not resolve element %s', $id));
             }
@@ -148,5 +156,42 @@ class XliffTranslationController extends UserAwareController
         return $this->jsonResponse([
             'success' => true,
         ]);
+    }
+
+    private function importElement(ImporterServiceInterface $importerService, AttributeSet $attributeSet): void
+    {
+        $element = $attributeSet->getTranslationItem()->getElement();
+        $user = $this->getOpenDxpUser();
+        $published = method_exists($element, 'isPublished') && $element->isPublished();
+
+        if (!$element->isAllowed('save', $user)) {
+            Logger::warning(sprintf('Skipped %s %d, the user may not save it', Element\Service::getElementType($element), $element->getId()));
+
+            return;
+        }
+
+        if (!$published || $element->isAllowed('publish', $user)) {
+            $importerService->import($attributeSet);
+
+            return;
+        }
+
+        if ($element instanceof Document\PageSnippet || $element instanceof DataObject\Concrete) {
+            $importerService->import($attributeSet, false);
+            $element->saveVersion();
+
+            return;
+        }
+
+        Logger::warning(sprintf('Skipped %s %d, the user may not publish it and it has no versions', Element\Service::getElementType($element), $element->getId()));
+    }
+
+    private function validateFileId(string $id): string
+    {
+        if (!preg_match('/^[a-z0-9]+$/', $id)) {
+            throw new BadRequestHttpException('Invalid file id');
+        }
+
+        return $id;
     }
 }

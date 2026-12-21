@@ -25,8 +25,9 @@ use OpenDxp\Localization\LocaleServiceInterface;
 use OpenDxp\Model\Exception\ConfigWriteException;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\GenericEvent;
+use Symfony\Contracts\Service\ResetInterface;
 
-class SystemSettingsConfig
+class SystemSettingsConfig implements ResetInterface
 {
     private const string CONFIG_ID = 'system_settings';
 
@@ -56,6 +57,18 @@ class SystemSettingsConfig
         }
 
         return self::$locationAwareConfigRepository;
+    }
+
+    public function reset(): void
+    {
+        self::$locationAwareConfigRepository = null;
+        Config::setSystemConfiguration(null);
+
+        if (RuntimeCache::isRegistered('opendxp_system_settings_config')) {
+            RuntimeCache::getInstance()->offsetUnset('opendxp_system_settings_config');
+        }
+
+        Tool::forgetLanguages();
     }
 
     public static function get(): array

@@ -19,6 +19,7 @@ use OpenDxp\Controller\Traits\JsonHelperTrait;
 use OpenDxp\Controller\UserAwareController;
 use OpenDxp\Db;
 use OpenDxp\Model\Site;
+use OpenDxp\Tool\Serialize;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -107,7 +108,7 @@ class MiscController extends UserAwareController
 
         foreach ($data as $key => &$value) {
             if ($key === 'parametersGet') {
-                $value = unserialize($value);
+                $value = Serialize::unserialize($value, ['allowed_classes' => false]);
             }
         }
 

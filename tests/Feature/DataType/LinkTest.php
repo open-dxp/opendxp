@@ -21,7 +21,7 @@ use OpenDxp\Model\DataObject\Data\Link;
 use OpenDxp\Model\Element\ValidationException;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetImageFactory;
-use OpenDxp\Tests\Factory\UnittestLinkFactory;
+use OpenDxp\Tests\Factory\TestLinksFactory;
 use TypeError;
 
 function linkToAsset(Asset $asset): Link
@@ -37,7 +37,7 @@ it('keeps the url of a link, localized or not', function () {
     $link = new Link();
     $link->setDirect('https://www.opendxp.io/');
 
-    $object = UnittestLinkFactory::createOne([
+    $object = TestLinksFactory::createOne([
         'testlink' => $link,
         'ltestlink' => $link,
     ]);
@@ -53,7 +53,7 @@ describe('a link to a deleted asset', function () {
     beforeEach(function () {
         $asset = AssetImageFactory::createOne();
         $this->link = linkToAsset($asset);
-        $object = UnittestLinkFactory::createOne(['testlink' => $this->link]);
+        $object = TestLinksFactory::createOne(['testlink' => $this->link]);
         $this->definition = $object->getClass()->getFieldDefinition('testlink');
 
         $asset->delete();
@@ -84,7 +84,7 @@ describe('a link to a deleted asset', function () {
 });
 
 it('refuses a plain url where a link belongs', function () {
-    $object = UnittestLinkFactory::new()
+    $object = TestLinksFactory::new()
         ->unsaved()
         ->create();
 
@@ -92,4 +92,38 @@ it('refuses a plain url where a link belongs', function () {
         ->toThrow(TypeError::class, 'must be of type ?OpenDxp\\Model\\DataObject\\Data\\Link, string given')
         ->and(fn () => $object->setLtestlink('https://www.opendxp.io/'))
         ->toThrow(TypeError::class, 'must be of type ?OpenDxp\\Model\\DataObject\\Data\\Link, string given');
+});
+
+it('escapes the url and the attributes of a link', function () {
+    $link = new Link();
+    $link->setDirect('https://example.com/" data-x="1');
+    $link->setTitle('Say "hello"');
+    $link->setText('Example');
+
+    $html = $link->getHtml();
+
+    expect($html)->toBe(
+        '<a href="https://example.com/&quot; data-x=&quot;1" title="Say &quot;hello&quot;">Example</a>',
+    );
+});
+
+it('drops an event handler from the free attributes of a link', function () {
+    $link = new Link();
+    $link->setDirect('https://example.com/');
+    $link->setAttributes('data-id="1" onclick="track()" download @click=\'open\' ONMOUSEOVER=x');
+    $link->setText('Example');
+
+    $html = $link->getHtml();
+
+    expect($html)->toBe('<a href="https://example.com/" data-id="1" download @click="open">Example</a>');
+});
+
+it('renders no link for a url that runs a script', function () {
+    $link = new Link();
+    $link->setDirect('javascript:alert(1)');
+    $link->setText('Click');
+
+    $html = $link->getHtml();
+
+    expect($html)->toBe('');
 });

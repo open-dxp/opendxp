@@ -135,7 +135,7 @@ class ImageGallery extends Data implements ResourcePersistenceAwareInterface, Qu
 
         $images = $data[$this->getName() . '__images'];
         $hotspots = $data[$this->getName() . '__hotspots'];
-        $hotspots = Serialize::unserialize($hotspots);
+        $hotspots = Serialize::unserialize($hotspots, ['allowed_classes' => false]);
 
         if (!$images) {
             return $this->createEmptyImageGallery($params);

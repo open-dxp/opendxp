@@ -138,7 +138,11 @@ allows you to dynamically modify the target path depending on the object it will
 Additional contextual information (like fieldname, fieldcollection index number, etc... ) could be utilized to
 support the decision.
 
-The contextual info provided is the same as described [here](../05_Objects/01_Object_Classes/01_Data_Types/10_Calculated_Value_Type.md):
+The admin dispatches the event when an asset is uploaded into a field, and passes the field as the argument `context`.
+For a field of a data object, it holds `objectId`, `fieldname` and `containerType`, which is `object`,
+`fieldcollection`, `objectbrick` or `localizedfield`. Inside a field collection or an object brick, `containerKey` is
+its type. A field collection also passes the `index` of its item. An image editable of a document passes an empty
+context.
 
 Example Code: For the demo instance, this sample code would place an image which is dragged onto the image_1 field of object 6 (in-enim-justo_2)
 into the /news/in-enim-justo_2/image_1 asset folder.
@@ -146,8 +150,8 @@ into the /news/in-enim-justo_2/image_1 asset folder.
 ```php
         \OpenDxp::getEventDispatcher()->addListener(AssetEvents::RESOLVE_UPLOAD_TARGET,
             function(\OpenDxp\Event\Model\Asset\ResolveUploadTargetEvent $event) {
-                $context = $event->getContext();
-                if ($context["containerType"] == "object") {
+                $context = $event->getArgument('context');
+                if (($context["containerType"] ?? null) === "object") {
                     $objectId = $context["objectId"];
                     $newsObject = News::getById($objectId);
                     if ($newsObject) {

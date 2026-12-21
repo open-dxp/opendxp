@@ -1,0 +1,3203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.39.0">
+  <file src="bundles/CoreBundle/src/EventListener/Frontend/EditmodeListener.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+    </TaintedSSRF>
+    <TaintedUrlComponent>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+    </TaintedUrlComponent>
+  </file>
+  <file src="bundles/CoreBundle/src/EventListener/Frontend/HardlinkCanonicalListener.php">
+    <TaintedHeader>
+      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
+      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
+      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
+    </TaintedHeader>
+  </file>
+  <file src="bundles/CoreBundle/src/EventListener/Frontend/RoutingListener.php">
+    <TaintedRedirect>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="bundles/CustomReportsBundle/src/Tool/Adapter/Sql.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+    </TaintedSql>
+  </file>
+  <file src="bundles/GlossaryBundle/src/Model/Glossary/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM glossary ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM glossary ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM glossary ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM glossary' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="bundles/InstallBundle/src/Installer.php">
+    <TaintedCallable>
+      <code><![CDATA[$kernel]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="bundles/SeoBundle/src/Controller/SiteDeclarationController.php">
+    <TaintedHtml>
+      <code><![CDATA[strtr($content, $values)]]></code>
+      <code><![CDATA[strtr($content, $values)]]></code>
+    </TaintedHtml>
+  </file>
+  <file src="bundles/SeoBundle/src/Model/Redirect/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM redirects' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM redirects' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM redirects' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM redirects' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM redirects ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM redirects ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM redirects ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM redirects ' . $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="bundles/SeoBundle/src/Redirect/RedirectHandler.php">
+    <TaintedRedirect>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="bundles/SimpleBackendSearchBundle/src/Controller/DataObjectController.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="bundles/SimpleBackendSearchBundle/src/Model/Search/Backend/Data/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM search_backend_data' .  $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM search_backend_data' .  $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM search_backend_data' .  $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM search_backend_data' .  $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM search_backend_data' . $this->getCondition() . $this->getGroupBy()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM search_backend_data' . $this->getCondition() . $this->getGroupBy()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM search_backend_data' . $this->getCondition() . $this->getGroupBy()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM search_backend_data' . $this->getCondition() . $this->getGroupBy()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM search_backend_data '  . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM search_backend_data '  . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM search_backend_data '  . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM search_backend_data '  . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="bundles/UuidBundle/src/Model/Tool/UUID/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . UUID\Dao::TABLE_NAME .' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT uuid FROM ' . UUID\Dao::TABLE_NAME .' '. $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="bundles/WordExportBundle/src/Controller/TranslationController.php">
+    <TaintedCallable>
+      <code><![CDATA['get' . ucfirst($definition->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($definition->getName())]]></code>
+    </TaintedCallable>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($exportFile)]]></code>
+      <code><![CDATA[fopen($exportFile, 'a+')]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="bundles/XliffBundle/src/ExportDataExtractorService/DataExtractor/DataObjectDataExtractor.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="bundles/XliffBundle/src/ExportService/Exporter/Xliff12Exporter.php">
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($exportFilePath)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="bundles/XliffBundle/src/ImportDataExtractor/Xliff12DataExtractor.php">
+    <TaintedSSRF>
+      <code><![CDATA[$this->getImportFilePath($importId)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="bundles/XliffBundle/src/ImporterService/Importer/DataObjectImporter.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $blockName]]></code>
+      <code><![CDATA['get' . $fieldCollectionField]]></code>
+      <code><![CDATA['get' . $fieldCollectionField]]></code>
+      <code><![CDATA['get' . $fieldCollectionName]]></code>
+      <code><![CDATA['get' . $fieldCollectionName]]></code>
+      <code><![CDATA['set' . $blockName]]></code>
+      <code><![CDATA['set' . $blockName]]></code>
+      <code><![CDATA['set' . $blockName]]></code>
+      <code><![CDATA['set' . $blockName]]></code>
+      <code><![CDATA['set' . ucfirst($attribute->getName())]]></code>
+      <code><![CDATA['set' . ucfirst($attribute->getName())]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="lib/Config/LocationAwareConfigRepository.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
+      <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
+    </TaintedFile>
+  </file>
+  <file src="lib/DataObject/ClassBuilder/PHPObjectBrickContainerClassDumper.php">
+    <TaintedInclude>
+      <code><![CDATA[$file]]></code>
+    </TaintedInclude>
+  </file>
+  <file src="lib/Document/Adapter/Ghostscript.php">
+    <TaintedShell>
+      <code><![CDATA[$this->buildPageCountCommand()]]></code>
+      <code><![CDATA[$this->buildPageCountCommand()]]></code>
+      <code><![CDATA[$this->buildPageCountCommand()]]></code>
+    </TaintedShell>
+  </file>
+  <file src="lib/Document/Adapter/LibreOffice.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($tmpName)]]></code>
+      <code><![CDATA[file_get_contents($tmpName)]]></code>
+      <code><![CDATA[unlink($tmpName)]]></code>
+      <code><![CDATA[unlink($tmpName)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($tmpName)]]></code>
+      <code><![CDATA[file_get_contents($tmpName)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="lib/File.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($filePath)]]></code>
+      <code><![CDATA[unlink($filePath)]]></code>
+      <code><![CDATA[unlink($filePath)]]></code>
+    </TaintedFile>
+  </file>
+  <file src="lib/Helper/LongRunningHelper.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($tmpFilePath)]]></code>
+      <code><![CDATA[unlink($tmpFilePath)]]></code>
+      <code><![CDATA[unlink($tmpFilePath)]]></code>
+    </TaintedFile>
+  </file>
+  <file src="lib/Helper/TemporaryFileHelperTrait.php">
+    <TaintedFile>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="lib/Image/Adapter/GD.php">
+    <TaintedCallable>
+      <code><![CDATA[$functionName]]></code>
+      <code><![CDATA[$functionName]]></code>
+      <code><![CDATA[$functionName]]></code>
+    </TaintedCallable>
+    <TaintedFile>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[getimagesize($this->path)]]></code>
+      <code><![CDATA[getimagesize($this->path)]]></code>
+      <code><![CDATA[getimagesize($this->path)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="lib/Image/Adapter/Imagick.php">
+    <TaintedFile>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="lib/Image/HtmlToImage.php">
+    <TaintedFile>
+      <code><![CDATA[rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)]]></code>
+      <code><![CDATA[rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)]]></code>
+    </TaintedFile>
+  </file>
+  <file src="lib/Image/Optimizer.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
+      <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
+      <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
+      <code><![CDATA[unlink($tmpFile['path'])]]></code>
+      <code><![CDATA[unlink($tmpFile['path'])]]></code>
+      <code><![CDATA[unlink($tmpFile['path'])]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="lib/Loader/ImplementationLoader/AbstractClassNameLoader.php">
+    <TaintedCallable>
+      <code><![CDATA[$className]]></code>
+      <code><![CDATA[$className]]></code>
+      <code><![CDATA[$className]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="lib/Localization/LocaleService.php">
+    <TaintedInclude>
+      <code><![CDATA[$dataPath . $locale . '/country.php']]></code>
+      <code><![CDATA[$dataPath . $locale . '/country.php']]></code>
+    </TaintedInclude>
+  </file>
+  <file src="lib/Model/AbstractModel.php">
+    <TaintedCallable>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="lib/Model/Dao/AbstractDao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="lib/Tool/Serialize.php">
+    <TaintedUnserialize>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+      <code><![CDATA[unserialize($data, $options)]]></code>
+    </TaintedUnserialize>
+  </file>
+  <file src="lib/Video/Adapter/Ffmpeg.php">
+    <TaintedFile>
+      <code><![CDATA[copy(
+                    $this->getConversionLogFile(),
+                    str_replace('.log', '.error.log', $this->getConversionLogFile())
+                )]]></code>
+      <code><![CDATA[copy(
+                    $this->getConversionLogFile(),
+                    str_replace('.log', '.error.log', $this->getConversionLogFile())
+                )]]></code>
+      <code><![CDATA[file_get_contents($this->getConversionLogFile())]]></code>
+      <code><![CDATA[fopen($this->getConversionLogFile(), 'ab')]]></code>
+      <code><![CDATA[unlink($this->getConversionLogFile())]]></code>
+      <code><![CDATA[unlink($this->getDestinationFile())]]></code>
+      <code><![CDATA[unlink($this->getDestinationFile())]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[copy(
+                    $this->getConversionLogFile(),
+                    str_replace('.log', '.error.log', $this->getConversionLogFile())
+                )]]></code>
+      <code><![CDATA[file_get_contents($this->getConversionLogFile())]]></code>
+      <code><![CDATA[fopen($this->getConversionLogFile(), 'ab')]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset.php">
+    <TaintedFile>
+      <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
+      <code><![CDATA[getimagesize($localFile)]]></code>
+      <code><![CDATA[getimagesize($localFile)]]></code>
+      <code><![CDATA[getimagesize($localFile)]]></code>
+      <code><![CDATA[getimagesize($localFile)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Document/ImageThumbnail.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Folder.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
+      <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
+      <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Image.php">
+    <TaintedFile>
+      <code><![CDATA[exif_read_data($path)]]></code>
+      <code><![CDATA[exif_read_data($path)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[exif_read_data($path)]]></code>
+      <code><![CDATA[exif_read_data($path)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[getimagesize($path)]]></code>
+      <code><![CDATA[getimagesize($path)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Image/Thumbnail.php">
+    <TaintedCallable>
+      <code><![CDATA[$callback]]></code>
+      <code><![CDATA[$pictureCallback]]></code>
+      <code><![CDATA[$sourceCallback]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Asset/Image/Thumbnail/Processor.php">
+    <TaintedCallable>
+      <code><![CDATA[[$image, $transformation['method']]]]></code>
+      <code><![CDATA[[$image, $transformation['method']]]]></code>
+    </TaintedCallable>
+    <TaintedFile>
+      <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
+      <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
+      <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/MetaData/EmbeddedMetaDataTrait.php">
+    <TaintedFile>
+      <code><![CDATA[exif_read_data($filePath)]]></code>
+      <code><![CDATA[exif_read_data($filePath)]]></code>
+      <code><![CDATA[fopen($filePath, 'rb')]]></code>
+      <code><![CDATA[fopen($filePath, 'rb')]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[exif_read_data($filePath)]]></code>
+      <code><![CDATA[exif_read_data($filePath)]]></code>
+      <code><![CDATA[fopen($filePath, 'rb')]]></code>
+      <code><![CDATA[fopen($filePath, 'rb')]]></code>
+      <code><![CDATA[getimagesize($filePath, $info)]]></code>
+      <code><![CDATA[getimagesize($filePath, $info)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Service.php">
+    <TaintedHeader>
+      <code><![CDATA[$headers]]></code>
+      <code><![CDATA[$headers]]></code>
+    </TaintedHeader>
+  </file>
+  <file src="models/Asset/Video/ImageThumbnail.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/Asset/Video/Thumbnail/Processor.php">
+    <TaintedCallable>
+      <code><![CDATA[[$converter, $transformation['method']]]]></code>
+      <code><![CDATA[[$converter, $transformation['method']]]]></code>
+      <code><![CDATA[[$converter, $transformation['method']]]]></code>
+    </TaintedCallable>
+    <TaintedFile>
+      <code><![CDATA[$streamFilesPath]]></code>
+      <code><![CDATA[$streamFilesPath]]></code>
+      <code><![CDATA[fopen($converter->getDestinationFile(), 'rb')]]></code>
+      <code><![CDATA[fopen($converter->getDestinationFile(), 'rb')]]></code>
+      <code><![CDATA[unlink($converter->getDestinationFile())]]></code>
+      <code><![CDATA[unlink($converter->getDestinationFile())]]></code>
+      <code><![CDATA[unlink($workerSourceFile)]]></code>
+      <code><![CDATA[unlink($workerSourceFile)]]></code>
+      <code><![CDATA[unlink($workerSourceFile)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[fopen($converter->getDestinationFile(), 'rb')]]></code>
+      <code><![CDATA[fopen($converter->getDestinationFile(), 'rb')]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/DataObject/AbstractObject.php">
+    <TaintedCallable>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition.php">
+    <TaintedFile>
+      <code><![CDATA[$directory . '/*']]></code>
+      <code><![CDATA[$directory . '/*']]></code>
+      <code><![CDATA[$directory . '/*']]></code>
+      <code><![CDATA[rmdir($directory)]]></code>
+      <code><![CDATA[rmdir($directory)]]></code>
+      <code><![CDATA[rmdir($directory)]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpListingClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpListingClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpListingClassFile())]]></code>
+    </TaintedFile>
+    <TaintedInclude>
+      <code><![CDATA[$definitionFile]]></code>
+      <code><![CDATA[$definitionFile]]></code>
+      <code><![CDATA[$definitionFile]]></code>
+      <code><![CDATA[$definitionFile]]></code>
+      <code><![CDATA[$definitionFile]]></code>
+      <code><![CDATA[$definitionFile]]></code>
+    </TaintedInclude>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this->model->getName()
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this->model->getName()
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this->model->getName()
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
+            $objectTable,
+            $this->model->getName()
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTable,
+            self::getForeignKeyName($objectDatastoreTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTable,
+            self::getForeignKeyName($objectDatastoreTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTable,
+            self::getForeignKeyName($objectDatastoreTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this->model->getId(),
+            $this->model->getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this->model->getId(),
+            $this->model->getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this->model->getId(),
+            $this->model->getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this->model->getId(),
+            $this->model->getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
+			  `oo_classId` varchar(50) default '%s',
+			  `oo_className` varchar(255) default '%s',
+			  PRIMARY KEY  (`oo_id`),
+			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+			) DEFAULT CHARSET=utf8mb4;",
+            $objectTable,
+            $this->model->getId(),
+            $this->model->getName(),
+            self::getForeignKeyName($objectTable, 'oo_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `id` BIGINT(20) NOT NULL PRIMARY KEY  AUTO_INCREMENT,
+              `src_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `dest_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `type` enum('object', 'asset','document') NOT NULL,
+              `fieldname` varchar(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              `ownertype` enum('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` varchar(70) NOT NULL DEFAULT '',
+              `position` varchar(70) NOT NULL DEFAULT '0',
+              INDEX `forward_lookup` (`src_id`, `ownertype`, `ownername`, `position`),
+              INDEX `reverse_lookup` (`dest_id`, `type`),
+              INDEX `fieldname` (`fieldname`),
+			  CONSTRAINT `%s` FOREIGN KEY (`src_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTableRelation,
+            self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `id` BIGINT(20) NOT NULL PRIMARY KEY  AUTO_INCREMENT,
+              `src_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `dest_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `type` enum('object', 'asset','document') NOT NULL,
+              `fieldname` varchar(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              `ownertype` enum('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` varchar(70) NOT NULL DEFAULT '',
+              `position` varchar(70) NOT NULL DEFAULT '0',
+              INDEX `forward_lookup` (`src_id`, `ownertype`, `ownername`, `position`),
+              INDEX `reverse_lookup` (`dest_id`, `type`),
+              INDEX `fieldname` (`fieldname`),
+			  CONSTRAINT `%s` FOREIGN KEY (`src_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTableRelation,
+            self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `id` BIGINT(20) NOT NULL PRIMARY KEY  AUTO_INCREMENT,
+              `src_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `dest_id` int(11) UNSIGNED NOT NULL DEFAULT '0',
+              `type` enum('object', 'asset','document') NOT NULL,
+              `fieldname` varchar(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              `ownertype` enum('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` varchar(70) NOT NULL DEFAULT '',
+              `position` varchar(70) NOT NULL DEFAULT '0',
+              INDEX `forward_lookup` (`src_id`, `ownertype`, `ownername`, `position`),
+              INDEX `reverse_lookup` (`dest_id`, `type`),
+              INDEX `fieldname` (`fieldname`),
+			  CONSTRAINT `%s` FOREIGN KEY (`src_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;",
+            $objectDatastoreTableRelation,
+            self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
+        )]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
+      <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
+      <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectDatastoreTableRelation)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectMetadataTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $objectTable)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_classificationstore_groups_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS object_localized_data_%s', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP VIEW IF EXISTS `object_%s`', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP VIEW IF EXISTS `object_%s`', $this->model->getId())]]></code>
+      <code><![CDATA[sprintf('DROP VIEW IF EXISTS `object_%s`', $this->model->getId())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/AdvancedManyToManyObjectRelation.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/AdvancedManyToManyRelation.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA['SELECT '
+                    . $identifier . ' id, '
+                    . $typeCol . ' type' . $className
+                    . ' ,concat(' . $db->quoteIdentifier($pathCol) . ',' . $db->quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)']]></code>
+      <code><![CDATA['SELECT '
+                    . $identifier . ' id, '
+                    . $typeCol . ' type' . $className
+                    . ' ,concat(' . $db->quoteIdentifier($pathCol) . ',' . $db->quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)']]></code>
+      <code><![CDATA['SELECT ' . $identifier . ' FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)']]></code>
+      <code><![CDATA['SELECT ' . $identifier . ' FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)']]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_metadata_%s WHERE id = ? AND ownertype = "localizedfield" AND ownername LIKE ? AND fieldname = ?', $object->getClassId())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Block.php">
+    <TaintedCallable>
+      <code><![CDATA[$blockGetter]]></code>
+      <code><![CDATA[$blockGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Classificationstore.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA['get' . ucfirst($this->getName())]]></code>
+      <code><![CDATA['set' . $this->getName()]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Consent.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/ExternalImage.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[$data->getUrl()]]></code>
+      <code><![CDATA[$data->getUrl()]]></code>
+      <code><![CDATA[$data->getUrl()]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Fieldcollections.php">
+    <TaintedCallable>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA['get' . $fd->getName()]]></code>
+      <code><![CDATA['get' . $fd->getName()]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Localizedfields.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
+      <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
+      <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
+      <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
+      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Objectbricks.php">
+    <TaintedCallable>
+      <code><![CDATA[$classname]]></code>
+      <code><![CDATA[$classname]]></code>
+      <code><![CDATA[$classname]]></code>
+      <code><![CDATA[$containerClass]]></code>
+      <code><![CDATA[$containerClass]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$valueGetter]]></code>
+      <code><![CDATA[$valueGetter]]></code>
+      <code><![CDATA[$valueGetter]]></code>
+      <code><![CDATA[$valueGetter]]></code>
+      <code><![CDATA[$valueGetter]]></code>
+      <code><![CDATA[$valueSetter]]></code>
+      <code><![CDATA['get' . $fd->getName()]]></code>
+      <code><![CDATA['get' . $fd->getName()]]></code>
+      <code><![CDATA['get' . ucfirst($this->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($this->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($this->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($this->getName())]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/Password.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Data/UrlSlug.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE %s', Model\DataObject\Data\UrlSlug::TABLE_NAME, implode(' AND ', $conditionParts))]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Helper/ClassResolver.php">
+    <TaintedCallable>
+      <code><![CDATA[$class]]></code>
+      <code><![CDATA[$class]]></code>
+      <code><![CDATA[$class]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Helper/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+                'ALTER TABLE %s ADD COLUMN %s %s%s %s;',
+                $this->db->quoteIdentifier($table),
+                $this->db->quoteIdentifier($colName),
+                $type,
+                $default,
+                $null
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'ALTER TABLE %s CHANGE COLUMN %s %s %s%s %s;',
+                $this->db->quoteIdentifier($table),
+                $this->db->quoteIdentifier($existingColName),
+                $this->db->quoteIdentifier($colName),
+                $type,
+                $default,
+                $null
+            )]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Layout.php">
+    <TaintedCallable>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM classes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM classes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM classes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM classes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM classes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM classes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM classes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM classes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/ClassDefinition/Service.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $tableName)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $tableName)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
+      <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
+    </TaintedCallable>
+    <TaintedTimingComparison>
+      <code><![CDATA[$newData != $oldData]]></code>
+    </TaintedTimingComparison>
+  </file>
+  <file src="models/DataObject/Classificationstore/CollectionConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionConfig\Dao::TABLE_NAME_COLLECTIONS . ' '. $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/CollectionGroupRelation/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . ' '. $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `collectionId` BIGINT(20) NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `keyId` BIGINT(20) NOT NULL,
+            `value` LONGTEXT NULL,
+	        `value2` LONGTEXT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            `language` VARCHAR(10) NOT NULL,
+            `type` VARCHAR(50) NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`, `keyId`, `language`),
+            INDEX `keyId` (`keyId`),
+            INDEX `language` (`language`),
+            INDEX `groupKeys` (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`id`, `fieldname`, `groupId`) REFERENCES `%s` (`id`, `fieldname`, `groupId`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $dataTable,
+            self::getForeignKeyName($dataTable, 'id'),
+            self::getForeignKeyName($dataTable, 'id__fieldname__groupId'),
+            $groupsTable
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `collectionId` BIGINT(20) NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `keyId` BIGINT(20) NOT NULL,
+            `value` LONGTEXT NULL,
+	        `value2` LONGTEXT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            `language` VARCHAR(10) NOT NULL,
+            `type` VARCHAR(50) NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`, `keyId`, `language`),
+            INDEX `keyId` (`keyId`),
+            INDEX `language` (`language`),
+            INDEX `groupKeys` (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`id`, `fieldname`, `groupId`) REFERENCES `%s` (`id`, `fieldname`, `groupId`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $dataTable,
+            self::getForeignKeyName($dataTable, 'id'),
+            self::getForeignKeyName($dataTable, 'id__fieldname__groupId'),
+            $groupsTable
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `collectionId` BIGINT(20) NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `keyId` BIGINT(20) NOT NULL,
+            `value` LONGTEXT NULL,
+	        `value2` LONGTEXT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            `language` VARCHAR(10) NOT NULL,
+            `type` VARCHAR(50) NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`, `keyId`, `language`),
+            INDEX `keyId` (`keyId`),
+            INDEX `language` (`language`),
+            INDEX `groupKeys` (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`id`, `fieldname`, `groupId`) REFERENCES `%s` (`id`, `fieldname`, `groupId`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $dataTable,
+            self::getForeignKeyName($dataTable, 'id'),
+            self::getForeignKeyName($dataTable, 'id__fieldname__groupId'),
+            $groupsTable
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`groupId`) REFERENCES `classificationstore_groups` (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $groupsTable,
+            self::getForeignKeyName($groupsTable, 'id'),
+            self::getForeignKeyName($groupsTable, 'groupId')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`groupId`) REFERENCES `classificationstore_groups` (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $groupsTable,
+            self::getForeignKeyName($groupsTable, 'id'),
+            self::getForeignKeyName($groupsTable, 'groupId')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT(11) UNSIGNED NOT NULL,
+            `groupId` INT(11) UNSIGNED NOT NULL,
+            `fieldname` VARCHAR(70) NOT NULL,
+            PRIMARY KEY (`id`, `fieldname`, `groupId`),
+            CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES `objects` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `%s` FOREIGN KEY (`groupId`) REFERENCES `classificationstore_groups` (`id`) ON DELETE CASCADE
+        ) DEFAULT CHARSET=utf8mb4;',
+            $groupsTable,
+            self::getForeignKeyName($groupsTable, 'id'),
+            self::getForeignKeyName($groupsTable, 'groupId')
+        )]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $dataTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE id = ? AND fieldname = ?', $groupsTableName)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $dataTable)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)]]></code>
+      <code><![CDATA[sprintf('SELECT `id` FROM `%s` WHERE `id` = ? AND `fieldname` = ? LIMIT 1', $groupsTable)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/GroupConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\GroupConfig\Dao::TABLE_NAME_GROUPS . ' '. $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/KeyConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\KeyConfig\Dao::TABLE_NAME_KEYS . ' '. $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/KeyGroupRelation/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT *' . $this->getFrom() . $this->getWhere() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT *' . $this->getFrom() . $this->getWhere() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT *' . $this->getFrom() . $this->getWhere() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT *' . $this->getFrom() . $this->getWhere() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*)' . $this->getFrom() . $this->getWhere()]]></code>
+      <code><![CDATA['SELECT COUNT(*)' . $this->getFrom() . $this->getWhere()]]></code>
+      <code><![CDATA['SELECT COUNT(*)' . $this->getFrom() . $this->getWhere()]]></code>
+      <code><![CDATA['SELECT COUNT(*)' . $this->getFrom() . $this->getWhere()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Classificationstore/StoreConfig/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM ' . DataObject\Classificationstore\StoreConfig\Dao::TABLE_NAME_STORES . ' '. $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Concrete.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s', $table, implode(' AND ', $conditionParts))]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Concrete/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this->model->getClassId()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this->model->getClassId()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this->model->getClassId()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM object_relations_%s WHERE fieldname = ? AND src_id = ? AND ownertype = "object" ORDER BY `index` ASC',
+                $this->model->getClassId()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, o.published as published, concat(o.path ,o.key) as `path` , r.index
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type,  a.type as subtype, "null" as published, concat(a.path,a.filename) as `path`, r.index
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, d.published as published, concat(d.path,d.key) as `path`, r.index
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "object"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src
+            )]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM object_store_%s WHERE oo_id = ? FOR UPDATE', $this->model->getClassId())]]></code>
+    </TaintedSql>
+    <TaintedTimingComparison>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+    </TaintedTimingComparison>
+  </file>
+  <file src="models/DataObject/Concrete/Dao/InheritanceHelper.php">
+    <TaintedSql>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    'SELECT src_id as id, fieldname, position, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY position, fieldname HAVING `position` = ? OR ISNULL(`position`)',
+                    $this->relationtable, $relationCondition
+                )]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Data/AbstractMetadata/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+              `id` int(11) UNSIGNED NOT NULL default '0',
+              `dest_id` int(11) NOT NULL default '0',
+	          `type` VARCHAR(50) NOT NULL DEFAULT '',
+              `fieldname` varchar(71) NOT NULL,
+              `column` varchar(190) NOT NULL,
+              `data` text,
+              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
+              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
+              `position` VARCHAR(70) NOT NULL DEFAULT '0',
+              `index` int(11) unsigned NOT NULL DEFAULT '0',
+              PRIMARY KEY (`auto_id`),
+              UNIQUE KEY `metadata_un` (
+                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
+              ),
+              INDEX `dest_id` (`dest_id`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `column` (`column`),
+              INDEX `ownertype` (`ownertype`),
+              INDEX `ownername` (`ownername`),
+              INDEX `position` (`position`),
+              INDEX `index` (`index`),
+              CONSTRAINT `%s` FOREIGN KEY (`id`)
+              REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Data/ElementMetadata/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT * FROM %1$s WHERE %1$s.id = ? AND dest_id = ? AND fieldname = ? AND ownertype = ? AND ownername = ? and position = ? and `index` = ? %2$s',
+                $tablename, $typeQuery
+            )]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Data/Link.php">
+    <TaintedCallable>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+    <TaintedUrlScheme>
+      <code><![CDATA[htmlspecialchars($href)]]></code>
+      <code><![CDATA[htmlspecialchars($href)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="models/DataObject/Data/ObjectMetadata/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Data/UrlSlug.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection.php">
+    <TaintedCallable>
+      <code><![CDATA[$fieldGetter]]></code>
+      <code><![CDATA[$fieldGetter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "fieldcollection" AND ownername = ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE (ownertype = "localizedfield" AND ownername LIKE ? AND src_id = ?)', $object->getClassId())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Data/AbstractData.php">
+    <TaintedCallable>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Data/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Definition.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+    </TaintedFile>
+    <TaintedInclude>
+      <code><![CDATA[$fieldFile]]></code>
+      <code><![CDATA[$fieldFile]]></code>
+      <code><![CDATA[$fieldFile]]></code>
+    </TaintedInclude>
+  </file>
+  <file src="models/DataObject/Fieldcollection/Definition/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+		  `index` int(11) default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`index`,`fieldname`(190)),
+          INDEX `index` (`index`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+		  `index` int(11) default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`index`,`fieldname`(190)),
+          INDEX `index` (`index`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+		  `index` int(11) default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`index`,`fieldname`(190)),
+          INDEX `index` (`index`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $table,
+            self::getForeignKeyName($table, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/Localizedfield.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Localizedfield/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$viewQuery]]></code>
+      <code><![CDATA[$viewQuery]]></code>
+      <code><![CDATA[$viewQuery]]></code>
+      <code><![CDATA[$viewQuery]]></code>
+      <code><![CDATA[sprintf(
+                    "CREATE TABLE IF NOT EXISTS `%s` (
+                      `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+                      `language` varchar(10) NOT NULL DEFAULT '',
+                      PRIMARY KEY (`ooo_id`,`language`),
+                      INDEX `language` (`language`),
+                      CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+                    ) DEFAULT CHARSET=utf8mb4;",
+                    $queryTable,
+                    self::getForeignKeyName($queryTable, 'ooo_id')
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    "CREATE TABLE IF NOT EXISTS `%s` (
+                      `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+                      `language` varchar(10) NOT NULL DEFAULT '',
+                      PRIMARY KEY (`ooo_id`,`language`),
+                      INDEX `language` (`language`),
+                      CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+                    ) DEFAULT CHARSET=utf8mb4;",
+                    $queryTable,
+                    self::getForeignKeyName($queryTable, 'ooo_id')
+                )]]></code>
+      <code><![CDATA[sprintf(
+                    "CREATE TABLE IF NOT EXISTS `%s` (
+                      `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+                      `language` varchar(10) NOT NULL DEFAULT '',
+                      PRIMARY KEY (`ooo_id`,`language`),
+                      INDEX `language` (`language`),
+                      CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+                    ) DEFAULT CHARSET=utf8mb4;",
+                    $queryTable,
+                    self::getForeignKeyName($queryTable, 'ooo_id')
+                )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `index` INT(11) NOT NULL DEFAULT '0',
+              `fieldname` VARCHAR(190) NOT NULL DEFAULT '',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`, `language`, `index`, `fieldname`),
+              INDEX `index` (`index`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `index` INT(11) NOT NULL DEFAULT '0',
+              `fieldname` VARCHAR(190) NOT NULL DEFAULT '',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`, `language`, `index`, `fieldname`),
+              INDEX `index` (`index`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `index` INT(11) NOT NULL DEFAULT '0',
+              `fieldname` VARCHAR(190) NOT NULL DEFAULT '',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`, `language`, `index`, `fieldname`),
+              INDEX `index` (`index`),
+              INDEX `fieldname` (`fieldname`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`,`language`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`,`language`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf(
+                "CREATE TABLE IF NOT EXISTS `%s` (
+              `ooo_id` int(11) UNSIGNED NOT NULL default '0',
+              `language` varchar(10) NOT NULL DEFAULT '',
+              PRIMARY KEY (`ooo_id`,`language`),
+              INDEX `language` (`language`),
+              CONSTRAINT `%s` FOREIGN KEY (`ooo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
+            ) DEFAULT CHARSET=utf8mb4;",
+                $table,
+                self::getForeignKeyName($table, 'ooo_id')
+            )]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $object->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $object->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $object->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $object->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $this->model->getObject()->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $this->model->getObject()->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $this->model->getObject()->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM object_relations_%s WHERE %s', $this->model->getObject()->getClassId(), $sql)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language = ? FOR UPDATE', $queryTable)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ? AND `index` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?) AND `fieldname` = ?', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE ooo_id = ? AND language IN (?)', $this->getTableName())]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $defaultTable)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $tablename)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $tablename)]]></code>
+      <code><![CDATA[sprintf('SHOW COLUMNS FROM `%s`', $tablename)]]></code>
+    </TaintedSql>
+    <TaintedTimingComparison>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+    </TaintedTimingComparison>
+  </file>
+  <file src="models/DataObject/Objectbrick.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$fieldGetter]]></code>
+      <code><![CDATA[$fieldGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Objectbrick/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickClass]]></code>
+      <code><![CDATA[$brickClass]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Objectbrick/Data/AbstractData.php">
+    <TaintedCallable>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/DataObject/Objectbrick/Data/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
+    </TaintedCallable>
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this->model->getType()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this->model->getType()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this->model->getType()
+            )]]></code>
+      <code><![CDATA[sprintf(
+                'SELECT r.%1$s as dest_id, r.%1$s as id, r.type, o.className as subtype, concat(o.path ,o.key) as `path`, r.index, o.published
+            FROM objects o, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND o.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="object"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, a.type as subtype, concat(a.path,a.filename) as `path`, r.index, "null" as published
+            FROM assets a, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND a.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="asset"
+
+            UNION SELECT r.%1$s as dest_id, r.%1$s as id, r.type, d.type as subtype, concat(d.path,d.key) as `path`, r.index, d.published as published
+            FROM documents d, object_relations_%2$s r
+            WHERE r.fieldname= ?
+            AND r.ownertype = "objectbrick"
+            AND r.%3$s = ?
+            AND d.id = r.%1$s
+            AND (position = "%4$s" OR position IS NULL OR position = "")
+            AND r.type="document"
+
+            ORDER BY `index` ASC',
+                $dest, $classId, $src, $this->model->getType()
+            )]]></code>
+    </TaintedSql>
+    <TaintedTimingComparison>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertData]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+      <code><![CDATA[$oldDataValue != $insertDataValue]]></code>
+    </TaintedTimingComparison>
+  </file>
+  <file src="models/DataObject/Objectbrick/Definition.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getDefinitionFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->getPhpClassFile())]]></code>
+    </TaintedFile>
+    <TaintedInclude>
+      <code><![CDATA[$fieldFile]]></code>
+      <code><![CDATA[$fieldFile]]></code>
+      <code><![CDATA[$fieldFile]]></code>
+      <code><![CDATA[$serializedFilename]]></code>
+      <code><![CDATA[$serializedFilename]]></code>
+      <code><![CDATA[$serializedFilename]]></code>
+    </TaintedInclude>
+  </file>
+  <file src="models/DataObject/Objectbrick/Definition/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableQuery,
+            self::getForeignKeyName($tableQuery, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableQuery,
+            self::getForeignKeyName($tableQuery, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableQuery,
+            self::getForeignKeyName($tableQuery, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableStore,
+            self::getForeignKeyName($tableStore, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableStore,
+            self::getForeignKeyName($tableStore, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+		  `id` int(11) UNSIGNED NOT NULL default '0',
+          `fieldname` varchar(190) default '',
+          PRIMARY KEY (`id`,`fieldname`),
+          INDEX `id` (`id`),
+          INDEX `fieldname` (`fieldname`),
+          CONSTRAINT `%s` FOREIGN KEY (`id`) REFERENCES objects (`id`) ON DELETE CASCADE
+		) DEFAULT CHARSET=utf8mb4;",
+            $tableStore,
+            self::getForeignKeyName($tableStore, 'id')
+        )]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+      <code><![CDATA[sprintf('DROP TABLE IF EXISTS `%s`', $table)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/QuantityValue/Unit/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM ' . DataObject\QuantityValue\Unit\Dao::TABLE_NAME .
+            $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM '.DataObject\QuantityValue\Unit\Dao::TABLE_NAME.' ' . $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/DataObject/SelectOptions/Config/Dao.php">
+    <TaintedFile>
+      <code><![CDATA[unlink($this->model->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->model->getPhpClassFile())]]></code>
+      <code><![CDATA[unlink($this->model->getPhpClassFile())]]></code>
+    </TaintedFile>
+  </file>
+  <file src="models/DataObject/Service.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$listName]]></code>
+      <code><![CDATA[$listName]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA['get' . ucfirst($key)]]></code>
+      <code><![CDATA['get' . ucfirst($key)]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Document/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Document/Editable.php">
+    <TaintedHtml>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+    </TaintedHtml>
+    <TaintedTextWithQuotes>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+    </TaintedTextWithQuotes>
+  </file>
+  <file src="models/Document/Editable/Link.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[$href]]></code>
+      <code><![CDATA[$href]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="models/Document/Editable/Pdf.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[$pdfPath]]></code>
+      <code><![CDATA[$pdfPath]]></code>
+      <code><![CDATA[$pdfPath]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="models/Document/Link.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="models/Element/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$highestWorkspaceQuery]]></code>
+      <code><![CDATA[$highestWorkspaceQuery]]></code>
+      <code><![CDATA[$highestWorkspaceQuery]]></code>
+      <code><![CDATA[$roleWorkspaceSql]]></code>
+      <code><![CDATA[$roleWorkspaceSql]]></code>
+      <code><![CDATA[$roleWorkspaceSql]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Data/MarkerHotspotItem.php">
+    <TaintedCallable>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Element/Note/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM notes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM notes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM notes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM notes ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM notes' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Recyclebin/Item/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM recyclebin ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM recyclebin ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM recyclebin ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM recyclebin ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM recyclebin' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM recyclebin' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM recyclebin' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM recyclebin' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Service.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf('SELECT id FROM %ss WHERE published = 1 AND id IN (?)', $elementType)]]></code>
+      <code><![CDATA[sprintf('SELECT id FROM %ss WHERE published = 1 AND id IN (?)', $elementType)]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/Tag/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM tags ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM tags ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM tags ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM tags ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getGroupBy() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM tags' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Element/WorkflowState/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM element_workflow_state ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM element_workflow_state ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM element_workflow_state ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM element_workflow_state ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT cid, ctype, workflow FROM element_workflow_state' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT cid, ctype, workflow FROM element_workflow_state' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT cid, ctype, workflow FROM element_workflow_state' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT cid, ctype, workflow FROM element_workflow_state' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Notification/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Schedule/Task/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM schedule_tasks ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM schedule_tasks ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM schedule_tasks ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM schedule_tasks ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM schedule_tasks' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM schedule_tasks' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM schedule_tasks' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM schedule_tasks' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Site/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM sites ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM sites ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM sites ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM sites ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM sites' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM sites' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM sites' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM sites' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Tool/Email/Blocklist/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM email_blocklist ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_blocklist ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_blocklist ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_blocklist ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT address FROM email_blocklist' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT address FROM email_blocklist' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT address FROM email_blocklist' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT address FROM email_blocklist' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Tool/Email/Log/Dao.php">
+    <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+    </TaintedCallable>
+  </file>
+  <file src="models/Tool/Email/Log/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM email_log ' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM email_log ' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM email_log ' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM email_log ' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_log ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_log ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_log ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM email_log ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM email_log' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM email_log' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM email_log' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM email_log' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Translation/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            "CREATE TABLE IF NOT EXISTS `%s` (
+                          `key` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+                          `type` varchar(10) DEFAULT NULL,
+                          `language` varchar(10) NOT NULL DEFAULT '',
+                          `text` text DEFAULT NULL,
+                          `creationDate` int(11) unsigned DEFAULT NULL,
+                          `modificationDate` int(11) unsigned DEFAULT NULL,
+                          `userOwner` int(11) unsigned DEFAULT NULL,
+                          `userModification` int(11) unsigned DEFAULT NULL,
+                          PRIMARY KEY (`key`,`language`),
+                          KEY `language` (`language`)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+            $table
+        )]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s GROUP BY `language`', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s GROUP BY `language`', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s GROUP BY `language`', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s GROUP BY `language`', $this->getDatabaseTableName())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Translation/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )]]></code>
+      <code><![CDATA[sprintf(
+            'SELECT `key` FROM %s as tbl1 WHERE
+               (SELECT count(*) FROM %s WHERE `key` = tbl1.`key` AND (`text` IS NULL OR `text` = ""))
+               = (SELECT count(*) FROM %s WHERE `key` = tbl1.`key`) GROUP BY `key`',
+            $table, $table, $table
+        )]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE `key` IN (?)', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE `key` IN (?)', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE `key` IN (?)', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE `key` IN (?)', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT COUNT(*) FROM %s', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT COUNT(*) FROM %s', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT COUNT(*) FROM %s', $this->getDatabaseTableName())]]></code>
+      <code><![CDATA[sprintf('SELECT COUNT(*) FROM %s', $this->getDatabaseTableName())]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/User.php">
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+    </TaintedFile>
+    <TaintedSSRF>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="models/User/Listing/AbstractListing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/User/Permission/Definition/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT * FROM users_permission_definitions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM users_permission_definitions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM users_permission_definitions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT * FROM users_permission_definitions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users_permission_definitions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users_permission_definitions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users_permission_definitions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users_permission_definitions ' . $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/Version/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA['SELECT COUNT(*) FROM versions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM versions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM versions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM versions ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id FROM versions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM versions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM versions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+      <code><![CDATA['SELECT id FROM versions' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
+    </TaintedSql>
+  </file>
+  <file src="models/WebsiteSetting/Listing/Dao.php">
+    <TaintedSql>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA[$sql]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM website_settings ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM website_settings ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM website_settings ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) as amount FROM website_settings ' . $this->getCondition()]]></code>
+    </TaintedSql>
+  </file>
+</files>

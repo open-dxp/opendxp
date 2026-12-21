@@ -74,6 +74,25 @@ final class ThumbnailConfigFactory extends AbstractSavingFactory
         );
     }
 
+    public function withBackgroundImage(string $path): static
+    {
+        return $this->transforming(
+            'setBackgroundImage',
+            [
+                'path' => $path,
+                'mode' => null,
+            ],
+        );
+    }
+
+    public function withMask(string $path): static
+    {
+        return $this->transforming(
+            'applyMask',
+            ['path' => $path],
+        );
+    }
+
     protected function defaults(): array
     {
         return [

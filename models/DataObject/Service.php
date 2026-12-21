@@ -19,6 +19,7 @@ namespace OpenDxp\Model\DataObject;
 use DeepCopy\Filter\SetNullFilter;
 use DeepCopy\Matcher\PropertyNameMatcher;
 use Exception;
+use InvalidArgumentException;
 use OpenDxp;
 use OpenDxp\Bundle\AdminBundle\DataObject\GridColumnConfig\ConfigElementInterface;
 use OpenDxp\Bundle\AdminBundle\DataObject\GridColumnConfig\Operator\AbstractOperator;
@@ -101,9 +102,9 @@ class Service extends Model\Element\Service
             $list = new $listName();
             $conditionParts = [];
             foreach ($fields as $field) {
-                $conditionParts[] = $field . ' = ?';
+                $conditionParts[] = sprintf('%s = ?', $list->quoteIdentifier($field));
             }
-            $list->setCondition(implode(' AND ', $conditionParts), array_fill(0, count($conditionParts), $userId));
+            $list->setCondition(implode(' OR ', $conditionParts), array_fill(0, count($conditionParts), $userId));
             $objects = $list->load();
             $userObjects[] = $objects;
         }
@@ -257,7 +258,17 @@ class Service extends Model\Element\Service
         $new->setPath($target->getRealPath());
         $new->setKey($target->getKey());
         $new->setParentId($target->getParentId());
-        $new->setScheduledTasks($source->getScheduledTasks());
+        $new->setPublished($target->isPublished());
+        $new->setIndex($target->getIndex());
+        $new->setType($target->getType());
+        $new->setChildrenSortBy($target->getChildrenSortBy());
+        $new->setChildrenSortOrder($target->getChildrenSortOrder());
+        $new->setCreationDate((int) $target->getCreationDate());
+        $new->setUserOwner((int) $target->getUserOwner());
+        $new->setLocked($target->getLocked());
+        // The save compares the relations against these rows, and the clone holds those of the source.
+        $new->__setRawRelationData($target->__getRawRelationData());
+        $new->setScheduledTasks($target->getScheduledTasks());
         $new->setProperties(self::cloneProperties($source->getProperties()));
         $new->setUserModification($this->_user ? $this->_user->getId() : 0);
 
@@ -607,30 +618,31 @@ class Service extends Model\Element\Service
 
         if (!$object instanceof Concrete) {
             $object = '\\' . ltrim($object, '\\');
+            if (!is_a($object, Concrete::class, true)) {
+                throw new InvalidArgumentException(sprintf('Class "%s" is not a data object class', $object));
+            }
             $object = new $object();
         }
         $class = $object->getClass();
 
-        if ($class) {
-            if (is_string($definition)) {
-                $definition = $class->getFieldDefinition($definition);
+        if (is_string($definition)) {
+            $definition = $class->getFieldDefinition($definition);
+        }
+
+        if ($definition instanceof ClassDefinition\Data\Select || $definition instanceof ClassDefinition\Data\Multiselect) {
+            $optionsProvider = DataObject\ClassDefinition\Helper\OptionsProviderResolver::resolveProvider(
+                $definition->getOptionsProviderClass(),
+                DataObject\ClassDefinition\Helper\OptionsProviderResolver::MODE_MULTISELECT
+            );
+
+            if (!$definition->useConfiguredOptions() && $optionsProvider instanceof SelectOptionsProviderInterface) {
+                $_options = $optionsProvider->getOptions(['fieldname' => $definition->getName()], $definition);
+            } else {
+                $_options = $definition->getOptions();
             }
 
-            if ($definition instanceof ClassDefinition\Data\Select || $definition instanceof ClassDefinition\Data\Multiselect) {
-                $optionsProvider = DataObject\ClassDefinition\Helper\OptionsProviderResolver::resolveProvider(
-                    $definition->getOptionsProviderClass(),
-                    DataObject\ClassDefinition\Helper\OptionsProviderResolver::MODE_MULTISELECT
-                );
-
-                if (!$definition->useConfiguredOptions() && $optionsProvider instanceof SelectOptionsProviderInterface) {
-                    $_options = $optionsProvider->getOptions(['fieldname' => $definition->getName()], $definition);
-                } else {
-                    $_options = $definition->getOptions();
-                }
-
-                foreach ($_options as $option) {
-                    $options[$option['value']] = $option['key'];
-                }
+            foreach ($_options as $option) {
+                $options[$option['value']] = $option['key'];
             }
         }
 
