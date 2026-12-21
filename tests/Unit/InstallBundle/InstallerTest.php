@@ -16,49 +16,53 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Unit\InstallBundle;
 
-use OpenDxp\Bundle\AdminBundle\OpenDxpAdminBundle;
-use OpenDxp\Bundle\CoreBundle\Command\Bundle\InstallCommand as BundleInstallCommand;
-use OpenDxp\Bundle\CoreBundle\OpenDxpCoreBundle;
-use OpenDxp\Bundle\InstallBundle\Command\InstallCommand;
+use OpenDxp\Bundle\GlossaryBundle\OpenDxpGlossaryBundle;
 use OpenDxp\Bundle\InstallBundle\Installer;
-use OpenDxp\Composer\PackageInfo;
 use OpenDxp\Extension\Bundle\OpenDxpBundleLocator;
+use OpenDxp\Tests\Application\Composer\MockPackageInfo;
+use OpenDxp\Tests\Fixtures\Bundle\Composer\Acme\ExampleBundle as AcmeExampleBundle;
 use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
-final class OpenDxpUuidBundle
-{
-}
+beforeEach(function () {
+    $packageInfo = new MockPackageInfo([
+        [
+            'name' => 'acme/bundles',
+            'type' => 'opendxp-bundle',
+            'extra' => [
+                'opendxp' => [
+                    'bundles' => [
+                        OpenDxpGlossaryBundle::class,
+                        AcmeExampleBundle::class,
+                    ],
+                ],
+            ],
+        ],
+    ]);
 
-function installerFinding(array $bundles): Installer
-{
-    $locator = new class(new PackageInfo()) extends OpenDxpBundleLocator {
-        public array $bundles = [];
+    $this->installer = new Installer(
+        new NullLogger(),
+        new EventDispatcher(),
+        new OpenDxpBundleLocator($packageInfo)
+    );
+});
 
-        public function findBundles(): array
-        {
-            return $this->bundles;
-        }
-    };
-    $locator->bundles = $bundles;
-
-    return new Installer(new NullLogger(), new EventDispatcher(), $locator);
-}
-
-it('keys extension bundles by their short class name and leaves out core bundles', function () {
-    $installer = installerFinding([OpenDxpAdminBundle::class, OpenDxpCoreBundle::class]);
-
-    expect($installer->dispatchBundleSetupEvent()->getExtensionBundles())->toBe([
-        'OpenDxpCoreBundle' => OpenDxpCoreBundle::class,
+it('offers the declared composer bundles that are not installable', function () {
+    expect($this->installer->dispatchBundleSetupEvent()->getComposerBundles())->toBe([
+        'ExampleBundle' => AcmeExampleBundle::class,
     ]);
 });
 
-it('keys an extension bundle by its class when its short name is taken', function () {
-    $installer = installerFinding([InstallCommand::class, BundleInstallCommand::class, OpenDxpUuidBundle::class]);
+it('installs only the bundles it knows', function () {
+    $availableBundles = $this->installer->dispatchBundleSetupEvent()->getAvailableBundles();
 
-    expect($installer->dispatchBundleSetupEvent()->getExtensionBundles())->toBe([
-        'InstallCommand' => InstallCommand::class,
-        BundleInstallCommand::class => BundleInstallCommand::class,
-        OpenDxpUuidBundle::class => OpenDxpUuidBundle::class,
-    ]);
+    $this->installer->setBundlesToInstall(
+        [
+            'ExampleBundle',
+            'UnknownBundle',
+        ],
+        $availableBundles
+    );
+
+    expect($this->installer->getBundlesToInstall())->toBe([AcmeExampleBundle::class]);
 });
