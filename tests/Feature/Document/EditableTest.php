@@ -107,6 +107,69 @@ it('keeps the value of an editable', function (Editable $editable) {
     ],
 ]);
 
+it('keeps the options of a table', function () {
+    $table = (new Editable\Table())->setDataFromEditmode([
+        'data' => [['Size', 'Price'], ['S', '19.90']],
+        'tableOptions' => ['caption' => 'Prices'],
+        'rowOptions' => [['header' => true], []],
+        'columnOptions' => [['header' => true]],
+    ]);
+
+    $reloaded = savedAndLoaded($table);
+
+    expect($reloaded->getData())->toBe([['Size', 'Price'], ['S', '19.90']])
+        ->and($reloaded->getTableOptions())->toBe(['caption' => 'Prices'])
+        ->and($reloaded->isHeaderRow(0))->toBeTrue()
+        ->and($reloaded->isHeaderRow(1))->toBeFalse()
+        ->and($reloaded->isHeaderColumn(0))->toBeTrue()
+        ->and($reloaded->isHeaderColumn(1))->toBeFalse();
+});
+
+it('stores and edits a table without options as a plain list of rows', function (mixed $editmodeData) {
+    $table = (new Editable\Table())->setDataFromEditmode($editmodeData);
+
+    expect($table->getDataForResource())->toBe([['a', 'b']])
+        ->and($table->getDataEditmode())->toBe([['a', 'b']]);
+})->with([
+    'rows only' => [[['a', 'b']]],
+    'options that are not set' => [[
+        'data' => [['a', 'b']],
+        'tableOptions' => ['caption' => '', 'striped' => false],
+        'rowOptions' => [['header' => false]],
+        'columnOptions' => [[], ['header' => false]],
+    ]],
+]);
+
+it('stores and edits the options of a table next to its rows', function () {
+    $table = (new Editable\Table())->setDataFromEditmode([
+        'data' => [['a'], ['b']],
+        'rowOptions' => [1 => ['highlighted' => true, 'variant' => 'success']],
+    ]);
+
+    $data = [
+        'data' => [['a'], ['b']],
+        'rowOptions' => [1 => ['highlighted' => true, 'variant' => 'success']],
+    ];
+
+    expect($table->getDataForResource())->toBe($data)
+        ->and($table->getDataEditmode())->toBe($data);
+});
+
+it('drops table options that are no text or checked checkbox with a valid key', function () {
+    $table = (new Editable\Table())->setDataFromEditmode([
+        'data' => [['a']],
+        'tableOptions' => ['caption' => 'Text', 'bad key' => true, 'list' => ['x'], 'number' => 1, 0 => true],
+        'rowOptions' => [['header' => true, 'variant' => null], 5 => ['header' => true], 'x' => ['header' => true]],
+        'columnOptions' => [-1 => ['header' => true], 1 => ['header' => true]],
+    ]);
+
+    expect($table->getTableOptions())->toBe(['caption' => 'Text'])
+        ->and($table->getRowOptions(0))->toBe(['header' => true])
+        ->and($table->getRowOptions(5))->toBe([])
+        ->and($table->getColumnOptions(-1))->toBe([])
+        ->and($table->getColumnOptions(1))->toBe([]);
+});
+
 it('keeps the url of an embed', function () {
     $embed = (new Editable\Embed())->setDataFromEditmode(['url' => 'https://someurl1']);
 
