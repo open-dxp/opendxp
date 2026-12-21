@@ -19,6 +19,7 @@ namespace OpenDxp\Tests\Feature\Document;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\DocumentLinkFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
+use OpenDxp\Test\Factory\TestArticleFactory;
 
 beforeEach(fn () => $this->target = DocumentPageFactory::createOne());
 
@@ -41,4 +42,14 @@ it('drops a target that is the link itself', function () {
     $link->save();
 
     expect(Elements::refresh($link)->getInternal())->toBeNull();
+});
+
+it('returns an empty href for an object whose class has no link generator', function () {
+    $article = TestArticleFactory::createOne();
+    $link = DocumentLinkFactory::createOne([
+        'internalType' => 'object',
+        'internal'     => $article->getId(),
+    ]);
+
+    expect(Elements::refresh($link)->getHref())->toBe('');
 });

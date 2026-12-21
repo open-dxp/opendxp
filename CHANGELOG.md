@@ -3,6 +3,7 @@
 ## 1.5.10
 - [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before
 - [BUGFIX] Deleting a class or running `opendxp:locale:delete-unused-tables` no longer drops tables of another class. Deleting the class `ACC` dropped tables of the class `ACC_de` before
+- [BUGFIX] Links to data objects of a class without link generator no longer fail
 - [BUGFIX] Relation filters (`getBy<Field>`, `filterBy<Field>`) on classes without inheritance look up the relation table without a `UNION`, so MySQL uses a semi-join instead of checking every object of the class. A lookup on 1.2 million objects took up to 40 seconds before
 - [BUGFIX] Renaming a class renames it in the object bricks that name it, also when only the case changes. The bricks kept the old name before and could no longer be saved
 - [BUGFIX] Select options that a select field in a block or an encrypted field uses can no longer be deleted. Deleting them broke the object editor of the class before
