@@ -29,7 +29,6 @@ use OpenDxp\Config\BundleConfigLocator;
 use OpenDxp\Config\LocationAwareConfigRepository;
 use OpenDxp\Event\SystemEvents;
 use OpenDxp\HttpKernel\BundleCollection\BundleCollection;
-use OpenDxp\Logger;
 use Override;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
 use Symfony\Bundle\DebugBundle\DebugBundle;
