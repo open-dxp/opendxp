@@ -28,8 +28,6 @@
   </file>
   <file src="bundles/CustomReportsBundle/src/Tool/Adapter/Sql.php">
     <TaintedSql>
-      <code><![CDATA[$baseQuery['count']]]></code>
-      <code><![CDATA[$sql]]></code>
       <code><![CDATA[$sql]]></code>
       <code><![CDATA[$sql]]></code>
     </TaintedSql>
@@ -314,6 +312,8 @@
   </file>
   <file src="lib/Model/AbstractModel.php">
     <TaintedCallable>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
@@ -1308,8 +1308,6 @@
     <TaintedCallable>
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
-      <code><![CDATA[$brickContainerGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$getter]]></code>
@@ -2183,6 +2181,7 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$setter]]></code>
       <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
     </TaintedCallable>
     <TaintedSql>
       <code><![CDATA[sprintf(
@@ -2221,6 +2220,7 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$setter]]></code>
       <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
     </TaintedCallable>
     <TaintedSql>
       <code><![CDATA[$query]]></code>
@@ -2231,6 +2231,7 @@
   </file>
   <file src="models/DataObject/Data/UrlSlug.php">
     <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>

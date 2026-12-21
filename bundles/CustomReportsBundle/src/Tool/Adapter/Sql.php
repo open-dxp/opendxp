@@ -18,6 +18,7 @@ namespace OpenDxp\Bundle\CustomReportsBundle\Tool\Adapter;
 
 use OpenDxp\Bundle\CustomReportsBundle\Exception\InvalidQueryException;
 use OpenDxp\Db;
+use PDO;
 use stdClass;
 
 /**
@@ -27,19 +28,17 @@ class Sql extends AbstractAdapter
 {
     public function getData(?array $filters, ?string $sort, ?string $dir, ?int $offset, ?int $limit, ?array $fields = null, ?array $drillDownFilters = null): array
     {
-        $db = Db::get();
-
         $baseQuery = $this->getBaseQuery($filters ?? [], $fields ?? [], false, $drillDownFilters ?? []);
         $data = [];
         $total = 0;
 
         if ($baseQuery) {
-            $total = $db->fetchOne($baseQuery['count']);
+            $total = $this->loadRows($baseQuery['count'])[0]['total'] ?? 0;
 
             $order = '';
             if ($sort && $dir) {
                 $dir = ((strtoupper($dir) === 'ASC') ? 'ASC' : 'DESC');
-                $order = ' ORDER BY ' . $db->quoteIdentifier($sort) . ' ' .$dir;
+                $order = ' ORDER BY ' . Db::get()->quoteIdentifier($sort) . ' ' .$dir;
             }
 
             $sql = $baseQuery['data'] . $order;
@@ -47,7 +46,7 @@ class Sql extends AbstractAdapter
                 $sql .= " LIMIT $offset,$limit";
             }
 
-            $data = $db->fetchAllAssociative($sql);
+            $data = $this->loadRows($sql);
         }
 
         return ['data' => $data, 'total' => $total];
@@ -60,12 +59,15 @@ class Sql extends AbstractAdapter
             $sql = $this->buildQueryString($configuration);
         }
 
+        $fileAccess = $configuration ? $this->findFileAccess($configuration) : null;
+        if ($fileAccess !== null) {
+            throw new InvalidQueryException("Only 'SELECT' statements are allowed! You've used '" . $fileAccess . "'");
+        }
+
         if (!preg_match('/(ALTER|CREATE|DROP|RENAME|TRUNCATE|UPDATE|DELETE)\b/i', $sql, $matches)) {
-            $sql .= ' LIMIT 0,1';
-            $db = Db::get();
-            $res = $db->fetchAssociative($sql);
-            if ($res) {
-                return array_keys($res);
+            $rows = $this->loadRows(sprintf('SELECT * FROM (%s) AS somerandxyz LIMIT 0,1', $sql));
+            if ($rows) {
+                return array_keys($rows[0]);
             }
 
             return [];
@@ -181,10 +183,13 @@ class Sql extends AbstractAdapter
             }
         }
 
-        if (!preg_match('/(ALTER|CREATE|DROP|RENAME|TRUNCATE|UPDATE|DELETE)\b/i', $sql, $matches)) {
+        if (
+            $this->findFileAccess($this->config) === null &&
+            !preg_match('/(ALTER|CREATE|DROP|RENAME|TRUNCATE|UPDATE|DELETE)\b/i', $sql, $matches)
+        ) {
             $condition = implode(' AND ', $condition);
 
-            $total = sprintf('SELECT COUNT(*) FROM (%s) AS somerandxyz WHERE %s', $sql, $condition);
+            $total = sprintf('SELECT COUNT(*) AS total FROM (%s) AS somerandxyz WHERE %s', $sql, $condition);
 
             if ($fields && !$extractAllFields) {
                 $data = sprintf(
@@ -213,7 +218,7 @@ class Sql extends AbstractAdapter
         $data = [];
         if ($baseQuery) {
             $sql = $baseQuery['data'] . ' GROUP BY ' . $db->quoteIdentifier($field);
-            $data = $db->fetchAllAssociative($sql);
+            $data = $this->loadRows($sql);
         }
 
         $filteredData = [];
@@ -226,5 +231,53 @@ class Sql extends AbstractAdapter
         return [
             'data' => [['name' => 'empty', 'value' => null], ...$filteredData],
         ];
+    }
+
+    /**
+     * Runs the query as a native prepared statement. MySQL prepares a single statement only.
+     *
+     * pdo_mysql reads the emulation from the connection, not from the options of a statement.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function loadRows(string $sql): array
+    {
+        $db = Db::get();
+        $connection = $db->getNativeConnection();
+
+        if (!$connection instanceof PDO) {
+            return $db->fetchAllAssociative($sql);
+        }
+
+        $emulatesPrepares = $connection->getAttribute(PDO::ATTR_EMULATE_PREPARES);
+        $connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+
+        try {
+            return $db->fetchAllAssociative($sql);
+        } finally {
+            $connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, $emulatesPrepares);
+        }
+    }
+
+    /**
+     * Returns the first keyword that reads or writes a file on the database server.
+     *
+     * A digit may precede the keyword, because MySQL reads it right after the version number of `/*!50000`.
+     * A letter, `_` or `$` around it makes it part of a longer name such as `layoutFile`.
+     */
+    private function findFileAccess(stdClass $config): ?string
+    {
+        foreach (['sql', 'from', 'where', 'groupby'] as $part) {
+            $value = $config->$part ?? null;
+
+            if (
+                is_string($value) &&
+                preg_match('/(?<![a-z_$])(?:OUTFILE|DUMPFILE|LOAD_FILE)(?![a-z0-9_$])/i', $value, $matches)
+            ) {
+                return strtoupper($matches[0]);
+            }
+        }
+
+        return null;
     }
 }

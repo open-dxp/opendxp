@@ -12,7 +12,7 @@ or chart reports (or both) with further filtering and export functionality.
 
 The data source for the reports is always a source adapter which is responsible for retrieving and preparing the report
 data. Currently two adapters ship with OpenDXP: 
-- SQL: Retrieve Data based on a SQL statement
+- SQL: Retrieve Data based on a single SELECT statement
 ![Custom Reports Configuration](../img/custom-reports-config.png)
 - Google Analytics: Retrieve Data from Google Analytics only available if
   - Only available if the corresponding `OpenDxpGoogleMarketingBundle` is enabled.
