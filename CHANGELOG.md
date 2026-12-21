@@ -12,6 +12,7 @@
 - [BUGFIX] Thumbnails of SVGs and other vector graphics without a resolution have the size of their configuration. They kept the size of the graphic before, and a cover crop of a small graphic ended as a 1x1 image
 - [BUGFIX] Versions and drafts store new passwords encrypted
 - [ENHANCEMENT] `Mail::addSensitiveValues()` hides tokens and codes in the email log. See [OpenDXP Mail](doc/19_Development_Tools_and_Details/25_Email_Framework/01_OpenDxp_Mail.md)
+- [SECURITY] [OPENDXP-SA-2026-083] The Xliff export skips elements the user may not view. The Xliff import skips elements the user may not save, and imports into a new version of a published element the user may not publish
 
 ## 1.5.9
 - [BUGFIX] Object editor, version comparison and grid export no longer expose password hashes
