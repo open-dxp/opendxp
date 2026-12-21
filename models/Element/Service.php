@@ -19,6 +19,7 @@ namespace OpenDxp\Model\Element;
 use __PHP_Incomplete_Class;
 use DatePeriod;
 use DeepCopy\DeepCopy;
+use DeepCopy\Filter\ChainableFilter;
 use DeepCopy\Filter\Doctrine\DoctrineCollectionFilter;
 use DeepCopy\Filter\SetNullFilter;
 use DeepCopy\Matcher\PropertyNameMatcher;
@@ -47,9 +48,12 @@ use OpenDxp\Model\Dependency;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Element;
 use OpenDxp\Model\Element\DeepCopy\CarbonPeriodFilter;
+use OpenDxp\Model\Element\DeepCopy\FieldValueMatcher;
 use OpenDxp\Model\Element\DeepCopy\MarshalMatcher;
 use OpenDxp\Model\Element\DeepCopy\OpenDxpClassDefinitionMatcher;
 use OpenDxp\Model\Element\DeepCopy\OpenDxpClassDefinitionReplaceFilter;
+use OpenDxp\Model\Element\DeepCopy\PasswordDecryptFilter;
+use OpenDxp\Model\Element\DeepCopy\PasswordEncryptFilter;
 use OpenDxp\Model\Element\DeepCopy\UnmarshalMatcher;
 use OpenDxp\Model\Tool\TmpStore;
 use OpenDxp\Tool\Serialize;
@@ -1432,6 +1436,7 @@ class Service extends Model\AbstractModel
                 $sourceType = Service::getElementType($element);
                 $sourceId = $element->getId();
 
+                $copier->addFilter(new ChainableFilter(new PasswordEncryptFilter()), new FieldValueMatcher());
                 $copier->addTypeFilter(
                     new \DeepCopy\TypeFilter\ReplaceFilter(
                         function ($currentValue) {
@@ -1447,6 +1452,7 @@ class Service extends Model\AbstractModel
                     new MarshalMatcher($sourceType, $sourceId)
                 );
             } elseif (($context['conversion'] ?? false) === 'unmarshal') {
+                $copier->addFilter(new ChainableFilter(new PasswordDecryptFilter()), new FieldValueMatcher());
                 $copier->addTypeFilter(
                     new \DeepCopy\TypeFilter\ReplaceFilter(
                         function ($currentValue) {
