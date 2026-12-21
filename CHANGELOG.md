@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+- [NEW FEATURE] [HIGHLIGHT] [OPT-IN] The table editable has options for the whole table, its rows and its columns, such as a caption, header rows and header columns, see [Table Editable](doc/03_Documents/01_Editables/34_Table.md#table-row-and-column-options)
+  > Editors give a table a caption and mark header rows and header columns. Projects add options of their own, such as a table style or highlighted rows.
+  1. Update `open-dxp/admin-bundle` to 1.6 or later.
+  2. Add `tableOptions`, `rowOptions` or `columnOptions` to the configuration of the table editable, for example `"rowOptions": true`.
+
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
 - [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before

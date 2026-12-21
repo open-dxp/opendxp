@@ -41,6 +41,91 @@ it('renders the stored value of an editable as text', function (Editable $editab
     ],
 ]);
 
+it('renders the options of a table', function (array $config, array $editmodeData, string $html) {
+    $table = (new Editable\Table())->setDataFromEditmode($editmodeData);
+    $table->setConfig($config);
+
+    expect($table->frontend())->toBe($html);
+})->with([
+    'leading header rows in the head' => [
+        ['rowOptions' => true],
+        ['data' => [['H1'], ['H2'], ['A']], 'rowOptions' => [['header' => true], ['header' => true]]],
+        '<table border="0" cellpadding="0" cellspacing="0"><thead><tr><th scope="col">H1</th></tr><tr><th scope="col">H2</th></tr></thead>'
+        . '<tbody><tr><td>A</td></tr></tbody></table>',
+    ],
+    'a header row between other rows' => [
+        ['rowOptions' => true],
+        ['data' => [['A'], ['H']], 'rowOptions' => [1 => ['header' => true]]],
+        '<table border="0" cellpadding="0" cellspacing="0"><tr><td>A</td></tr><tr><th scope="col">H</th></tr></table>',
+    ],
+    'header rows turned off' => [
+        ['rowOptions' => false],
+        ['data' => [['H']], 'rowOptions' => [['header' => true]]],
+        '<table border="0" cellpadding="0" cellspacing="0"><tr><td>H</td></tr></table>',
+    ],
+    'caption and classes' => [
+        [
+            'tableOptions' => ['caption' => true, 'striped' => ['class' => 'table-striped']],
+            'rowOptions' => ['highlighted' => ['class' => 'is-<b>']],
+        ],
+        [
+            'data' => [['<b>Key</b>', 'Value']],
+            'tableOptions' => ['caption' => '<b>Caption</b>', 'striped' => true],
+            'rowOptions' => [['highlighted' => true]],
+        ],
+        '<table border="0" cellpadding="0" cellspacing="0" class="table-striped"><caption>&lt;b&gt;Caption&lt;/b&gt;</caption>'
+        . '<tr class="is-&lt;b&gt;"><td>&lt;b&gt;Key&lt;/b&gt;</td><td>Value</td></tr></table>',
+    ],
+    'header column and column classes' => [
+        ['rowOptions' => true, 'columnOptions' => ['header' => true, 'numeric' => ['class' => 'is-numeric']]],
+        [
+            'data' => [['Size', 'Price'], ['S', '19.90']],
+            'rowOptions' => [['header' => true]],
+            'columnOptions' => [['header' => true], ['numeric' => true]],
+        ],
+        '<table border="0" cellpadding="0" cellspacing="0"><thead><tr><th scope="col">Size</th><th scope="col" class="is-numeric">Price</th></tr></thead>'
+        . '<tbody><tr><th scope="row">S</th><td class="is-numeric">19.90</td></tr></tbody></table>',
+    ],
+    'column options without config' => [
+        [],
+        ['data' => [['A']], 'columnOptions' => [['header' => true]]],
+        '<table border="0" cellpadding="0" cellspacing="0"><tr><td>A</td></tr></table>',
+    ],
+    'options without config' => [
+        [],
+        ['data' => [['A']], 'tableOptions' => ['caption' => 'Caption'], 'rowOptions' => [['header' => true]]],
+        '<table border="0" cellpadding="0" cellspacing="0"><tr><td>A</td></tr></table>',
+    ],
+]);
+
+it('offers no table options unless they are configured', function (array $config) {
+    $definition = (new Editable\Table())->setConfig($config)->getEditmodeDefinition();
+
+    expect($definition['config'])->toMatchArray(['tableOptions' => [], 'rowOptions' => [], 'columnOptions' => []]);
+})->with([
+    'not set' => [[]],
+    'turned off' => [['tableOptions' => false, 'rowOptions' => false, 'columnOptions' => false]],
+    'empty' => [['tableOptions' => [], 'rowOptions' => [], 'columnOptions' => []]],
+]);
+
+it('offers the built-in table options when they are turned on', function () {
+    $definition = (new Editable\Table())
+        ->setConfig(['tableOptions' => true, 'rowOptions' => true, 'columnOptions' => true])
+        ->getEditmodeDefinition();
+
+    expect($definition['config'])->toMatchArray([
+        'tableOptions' => ['caption' => ['type' => 'input', 'label' => 'table_caption']],
+        'rowOptions' => ['header' => ['type' => 'checkbox', 'label' => 'table_header_row']],
+        'columnOptions' => ['header' => ['type' => 'checkbox', 'label' => 'table_column_header']],
+    ]);
+});
+
+it('offers the built-in header column when column options name it', function () {
+    $definition = (new Editable\Table())->setConfig(['columnOptions' => ['header' => true]])->getEditmodeDefinition();
+
+    expect($definition['config']['columnOptions'])->toBe(['header' => ['type' => 'checkbox', 'label' => 'table_column_header']]);
+});
+
 it('renders the stored value as it is when escaping is turned off', function (Editable $editable) {
     $editable->setConfig(['htmlspecialchars' => false]);
 
