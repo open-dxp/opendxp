@@ -355,7 +355,7 @@ class Multiselect extends Data implements
             foreach ((array)$this->options as $option) {
                 if ($map[$option['value']] ?? false) {
                     $value = $option['key'];
-                    $html .= '<li>' . $value . '</li>';
+                    $html .= '<li>' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '</li>';
                 }
             }
 

@@ -583,7 +583,7 @@ class UrlSlug extends Data implements CustomResourcePersistingInterface, LazyLoa
 
             foreach ($data as $e) {
                 if ($e instanceof Model\DataObject\Data\UrlSlug) {
-                    $line = $e->getSlug();
+                    $line = htmlspecialchars((string) $e->getSlug(), ENT_QUOTES, 'UTF-8');
                     if ($e->getSiteId()) {
                         $line .= ' : ' . $e->getSiteId();
                     }
@@ -601,6 +601,14 @@ class UrlSlug extends Data implements CustomResourcePersistingInterface, LazyLoa
     public function getVersionPreview(mixed $data, ?Model\DataObject\Concrete $object = null, array $params = []): string
     {
         return $this->getPreviewData($data, $object, $params) ?? '';
+    }
+
+    public function getDiffVersionPreview(mixed $data, ?Model\DataObject\Concrete $object = null, array $params = []): array
+    {
+        return [
+            'html' => $this->getVersionPreview($data, $object, $params),
+            'type' => 'html',
+        ];
     }
 
     /**

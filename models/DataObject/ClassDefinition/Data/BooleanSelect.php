@@ -153,10 +153,10 @@ class BooleanSelect extends Data implements
     public function getVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): string
     {
         if ($data === true) {
-            return $this->getYesLabel();
+            return htmlspecialchars($this->getYesLabel(), ENT_QUOTES, 'UTF-8');
         }
         if ($data === false) {
-            return $this->getNoLabel();
+            return htmlspecialchars($this->getNoLabel(), ENT_QUOTES, 'UTF-8');
         }
 
         return '';

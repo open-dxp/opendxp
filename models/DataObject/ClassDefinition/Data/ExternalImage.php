@@ -21,6 +21,7 @@ use OpenDxp\Model\DataObject;
 use OpenDxp\Model\DataObject\ClassDefinition\Data;
 use OpenDxp\Model\DataObject\Concrete;
 use OpenDxp\Normalizer\NormalizerInterface;
+use OpenDxp\Security\SecurityHelper;
 use Override;
 
 class ExternalImage extends Data implements ResourcePersistenceAwareInterface, QueryResourcePersistenceAwareInterface, TypeDeclarationSupportInterface, EqualComparisonInterface, VarExporterInterface, NormalizerInterface
@@ -143,7 +144,10 @@ class ExternalImage extends Data implements ResourcePersistenceAwareInterface, Q
     public function getVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): string
     {
         if ($data instanceof Model\DataObject\Data\ExternalImage && $data->getUrl()) {
-            return '<img style="max-width:200px;max-height:200px" src="' . $data->getUrl()  . '" /><br><a href="' . $data->getUrl() . '">' . $data->getUrl() . '</>';
+            $url = htmlspecialchars($data->getUrl(), ENT_QUOTES, 'UTF-8');
+            $link = SecurityHelper::isScriptUrl($data->getUrl()) ? $url : '<a href="' . $url . '">' . $url . '</a>';
+
+            return '<img style="max-width:200px;max-height:200px" src="' . $url . '" /><br>' . $link;
         }
 
         return '';

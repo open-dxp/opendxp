@@ -207,10 +207,18 @@ class QuantityValueRange extends Data implements ResourcePersistenceAwareInterfa
     public function getVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): string
     {
         if ($data instanceof DataObject\Data\QuantityValueRange) {
-            return $data->__toString();
+            return htmlspecialchars((string) $data, ENT_QUOTES, 'UTF-8');
         }
 
         return '';
+    }
+
+    public function getDiffVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): array
+    {
+        return [
+            'html' => $this->getVersionPreview($data, $object, $params),
+            'type' => 'html',
+        ];
     }
 
     /**
