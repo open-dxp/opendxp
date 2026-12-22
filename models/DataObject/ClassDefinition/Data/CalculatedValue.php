@@ -174,6 +174,14 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
         return $this->elementType === 'html' ? $value : htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     }
 
+    public function getDiffVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): array
+    {
+        return [
+            'html' => $this->getVersionPreview($data, $object, $params),
+            'type' => 'html',
+        ];
+    }
+
     #[Override]
     public function checkValidity(mixed $data, bool $omitMandatoryCheck = false, array $params = []): void
     {

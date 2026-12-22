@@ -603,6 +603,14 @@ class UrlSlug extends Data implements CustomResourcePersistingInterface, LazyLoa
         return $this->getPreviewData($data, $object, $params) ?? '';
     }
 
+    public function getDiffVersionPreview(mixed $data, ?Model\DataObject\Concrete $object = null, array $params = []): array
+    {
+        return [
+            'html' => $this->getVersionPreview($data, $object, $params),
+            'type' => 'html',
+        ];
+    }
+
     /**
      * @param null|Model\DataObject\Data\UrlSlug[] $data
      */

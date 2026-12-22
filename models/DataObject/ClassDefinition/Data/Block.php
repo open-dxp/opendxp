@@ -435,7 +435,7 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
 
                 foreach ($this->getFieldDefinitions() as $fieldDefinition) {
                     $title = empty($fieldDefinition->title) ? $fieldDefinition->getName() : $fieldDefinition->title;
-                    $html .= '<tr><td>&nbsp;</td><td>'.$title.'</td><td>';
+                    $html .= '<tr><td>&nbsp;</td><td>' . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8') . '</td><td>';
 
                     $blockElement = $item[$fieldDefinition->getName()] ?? null;
                     if ($blockElement instanceof DataObject\Data\BlockElement) {

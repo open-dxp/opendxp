@@ -549,7 +549,7 @@ class Fieldcollections extends Data implements CustomResourcePersistingInterface
                 if ($collectionDef = DataObject\Fieldcollection\Definition::getByKey($item->getType())) {
                     foreach ($collectionDef->getFieldDefinitions() as $fd) {
                         $title = empty($fd->title) ? $fd->getName() : $fd->title;
-                        $html .= '<tr><td>&nbsp;</td><td>' . $title . '</td><td>';
+                        $html .= '<tr><td>&nbsp;</td><td>' . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8') . '</td><td>';
                         $html .= $fd->getVersionPreview($item->getObjectVar($fd->getName()), $object, $params);
                         $html .= '</td></tr>';
                     }

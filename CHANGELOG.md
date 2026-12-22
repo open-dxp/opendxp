@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.6.0
-- [BUGFIX] Hardening: Version previews and the object merger escape the values of data object fields
+- [BUGFIX] Hardening: Version previews, the quick search and the object merger escape field values, option labels and field titles of data objects instead of printing them as markup. WYSIWYG texts and calculated values of the type `html` keep their markup
+- [BUGFIX] Hardening: `StructuredTable::getHtmlTable()` escapes its labels and cells instead of returning them as markup
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
