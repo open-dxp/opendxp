@@ -326,7 +326,7 @@ class AdvancedManyToManyObjectRelation extends ManyToManyObjectRelation implemen
                         if (!$value) {
                             continue;
                         }
-                        $subItems[] = $key . ': ' . $value;
+                        $subItems[] = htmlspecialchars($key . ': ' . $value, ENT_QUOTES, 'UTF-8');
                     }
 
                     if (count($subItems)) {

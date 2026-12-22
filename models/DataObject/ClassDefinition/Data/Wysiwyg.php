@@ -229,7 +229,10 @@ class Wysiwyg extends Data implements ResourcePersistenceAwareInterface, QueryRe
     public function getDiffVersionPreview(?string $data, ?DataObject\Concrete $object = null, array $params = []): array|string
     {
         if ($data) {
-            return ['html' => $data, 'type' => 'html'];
+            return [
+                'html' => $this->getVersionPreview($data, $object, $params),
+                'type' => 'html',
+            ];
         }
 
         return '';

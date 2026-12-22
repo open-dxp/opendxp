@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenDxp\Tests\Feature\DataType;
+
+use OpenDxp\Model\DataObject\ClassDefinition\Data;
+use OpenDxp\Model\DataObject\Data\ElementMetadata;
+use OpenDxp\Model\DataObject\Data\ExternalImage;
+use OpenDxp\Model\DataObject\Data\ObjectMetadata;
+use OpenDxp\Model\DataObject\Data\QuantityValueRange;
+use OpenDxp\Model\DataObject\Data\StructuredTable;
+use OpenDxp\Model\DataObject\Data\UrlSlug;
+use OpenDxp\Test\Factory\QuantityValueUnitFactory;
+use OpenDxp\Test\Factory\TestArticleFactory;
+
+it('escapes markup in version previews', function (
+    Data $field,
+    ExternalImage|QuantityValueRange|StructuredTable|array|string $value,
+) {
+    $preview = $field->getVersionPreview($value);
+
+    expect($preview)
+        ->toContain('&quot;&gt;&lt;b&gt;bold&lt;/b&gt;')
+        ->not->toContain('<b>');
+})->with([
+    'an external image' => [
+        fn () => new Data\ExternalImage(),
+        fn (): ExternalImage => new ExternalImage('https://example.com/"><b>bold</b>'),
+    ],
+    'a cell of a structured table' => [
+        fn () => (new Data\StructuredTable())
+            ->setCols([
+                [
+                    'key' => 'price',
+                    'label' => 'Price',
+                    'type' => 'text',
+                ],
+            ])
+            ->setRows([
+                [
+                    'key' => 'bike',
+                    'label' => 'Bike',
+                ],
+            ]),
+        fn (): StructuredTable => new StructuredTable(['bike' => ['price' => '"><b>bold</b>']]),
+    ],
+    'a URL slug' => [
+        fn () => new Data\UrlSlug(),
+        fn (): array => [new UrlSlug('/"><b>bold</b>')],
+    ],
+    'metadata of an object relation' => [
+        fn () => new Data\AdvancedManyToManyObjectRelation(),
+        function (): array {
+            $metadata = new ObjectMetadata(
+                'articles',
+                ['note'],
+                TestArticleFactory::createOne(),
+            );
+            $metadata->setNote('"><b>bold</b>');
+
+            return [$metadata];
+        },
+    ],
+    'metadata of an element relation' => [
+        fn () => new Data\AdvancedManyToManyRelation(),
+        function (): array {
+            $metadata = new ElementMetadata(
+                'elements',
+                ['note'],
+                TestArticleFactory::createOne(),
+            );
+            $metadata->setNote('"><b>bold</b>');
+
+            return [$metadata];
+        },
+    ],
+    'a calculated value' => [
+        fn () => new Data\CalculatedValue(),
+        fn (): string => '"><b>bold</b>',
+    ],
+    'the unit of a quantity range' => [
+        fn () => new Data\QuantityValueRange(),
+        fn (): QuantityValueRange => new QuantityValueRange(
+            1,
+            2,
+            QuantityValueUnitFactory::createOne(['abbreviation' => '"><b>bold</b>']),
+        ),
+    ],
+]);
+
+it('keeps the markup of a calculated HTML value in version previews', function () {
+    $field = new Data\CalculatedValue();
+    $field->setElementType('html');
+
+    $preview = $field->getVersionPreview('<b>bold</b>');
+
+    expect($preview)->toBe('<b>bold</b>');
+});
+
+it('links no script URL in the version preview of an external image', function () {
+    $field = new Data\ExternalImage();
+
+    $preview = $field->getVersionPreview(new ExternalImage('javascript:alert(1)'));
+
+    expect($preview)
+        ->toEndWith('<br>javascript:alert(1)')
+        ->not->toContain('<a');
+});
+
+it('escapes markup of a textarea in the object merger', function () {
+    $field = new Data\Textarea();
+
+    $preview = $field->getDiffVersionPreview("<b>bold</b>\nnext line");
+
+    expect($preview['html'])->toBe('&lt;b&gt;bold&lt;/b&gt;<br>next line');
+});
+
+it('removes event handlers of a WYSIWYG text in the object merger', function () {
+    $field = new Data\Wysiwyg();
+
+    $preview = $field->getDiffVersionPreview('<p onclick="alert(1)">text</p>');
+
+    expect($preview['html'])->toBe('<p>text</p>');
+});
+
+it('escapes the options of a multiselect in the object merger', function () {
+    $field = new Data\Multiselect();
+    $field->setOptions([
+        [
+            'key' => '<b>bold</b>',
+            'value' => 'bold',
+        ],
+    ]);
+
+    $preview = $field->getDiffVersionPreview(['bold']);
+
+    expect($preview['html'])->toBe('<ul><li>&lt;b&gt;bold&lt;/b&gt;</li></ul>');
+});

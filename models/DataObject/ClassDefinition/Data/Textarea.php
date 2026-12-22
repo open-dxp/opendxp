@@ -132,6 +132,7 @@ class Textarea extends Data implements ResourcePersistenceAwareInterface, QueryR
     {
         if ($data) {
             $value = [];
+            $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
             $data = str_replace("\r\n", '<br>', $data);
             $data = str_replace("\n", '<br>', $data);
             $data = str_replace("\r", '<br>', $data);

@@ -169,7 +169,9 @@ class CalculatedValue extends Data implements QueryResourcePersistenceAwareInter
     #[Override]
     public function getVersionPreview(mixed $data, ?DataObject\Concrete $object = null, array $params = []): string
     {
-        return (string)$this->getDataForEditmode($data, $object, $params);
+        $value = (string) $this->getDataForEditmode($data, $object, $params);
+
+        return $this->elementType === 'html' ? $value : htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     }
 
     #[Override]

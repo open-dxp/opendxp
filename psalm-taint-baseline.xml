@@ -1271,10 +1271,11 @@
   </file>
   <file src="models/DataObject/ClassDefinition/Data/ExternalImage.php">
     <TaintedUrlScheme>
-      <code><![CDATA[$data->getUrl()]]></code>
-      <code><![CDATA[$data->getUrl()]]></code>
-      <code><![CDATA[$data->getUrl()]]></code>
-      <code><![CDATA[$data->getUrl()]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/Fieldcollections.php">
