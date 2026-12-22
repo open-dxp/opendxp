@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0
+- [NEW FEATURE] The installer offers the bundles listed in `extra.opendxp.bundles` of installed `opendxp-bundle` packages, see [Advanced Installation Topics](doc/01_Getting_Started/02_Advanced_Installation_Topics/README.md#installing-bundles)
+- [NEW FEATURE] `--with-installable-bundles` and `--with-composer-bundles` install all bundles of their list
+- [NEW FEATURE] Subscribers of `BundleSetupEvent` can read, recommend, hide and look up composer bundles
+- [ENHANCEMENT] The installer preselects the bundles that `config/bundles.php` registers
+- [BUGFIX] The installer reads `OPENDXP_INSTALL_INSTALL_BUNDLES`
+- [BUGFIX] The installer warns about unknown bundles in `--install-bundles`
+- [BUGFIX] `opendxp:bundle:install` warns about a bundle without an installer
+
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
 - [BUGFIX] Deleting a class removes the class from its object bricks. The bricks kept the deleted class before

@@ -33,6 +33,9 @@ positive effect on the bundle lookup performance.
 
 > Whenever you can, you should explicitly set the bundle class name through the extra config.
 
+The [installer](../../../01_Getting_Started/02_Advanced_Installation_Topics/README.md#installing-bundles) offers only the
+bundles listed in `opendxp.bundles`. Each of them is a class that implements `OpenDxp\Extension\Bundle\OpenDxpBundleInterface`.
+
 An example of a `composer.json` defining a OpenDxp bundle:
 
 ```json

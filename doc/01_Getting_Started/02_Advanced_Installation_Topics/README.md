@@ -37,35 +37,63 @@ $ OPENDXP_INSTALL_MYSQL_USERNAME=username OPENDXP_INSTALL_MYSQL_PASSWORD=passwor
 
 #### Overview of Bundle Lists
 
-When installing, you will [interact with](#modifying-required-bundles-and-bundle-recommendations) two lists of
-bundles: **Recommended Bundles** and **Required Bundles**.
+When installing, you will [interact with](#modifying-required-bundles-and-bundle-recommendations) three lists of
+bundles:
 
-- **Recommended Bundles**:
-    - Displayed to users during interactive mode.
-    - These are the bundles users can specify when using the `--install-bundles=commaSeparatedBundleList` option.
+- **Installable Bundles**: the bundles of [Default Installable Bundles](#default-installable-bundles) and the bundles a
+  subscriber adds with `addInstallableBundle()`.
+- **Composer Bundles**: the bundles listed in `extra.opendxp.bundles` of installed composer packages of type
+  `opendxp-bundle`, unless they are installable or required bundles. The installer finds
+  them on its own, so a bundle you add with `composer require` before the installation is offered as well. A package
+  without this entry is not offered.
+- **Required Bundles**: the bundles a subscriber adds with `addRequiredBundle()`. The installer installs them whenever
+  it installs bundles: with any of the [bundle options](#automating-bundle-installation) and when the user selects
+  bundles in interactive mode.
 
-- **Required Bundles**:
-    - These bundles will automatically be installed in interactive mode, if the user choses to install bundles.
-    - They are installed whenever the `--install-bundles` option is set.
+`--install-bundles=commaSeparatedBundleList` accepts the installable and the composer bundles, each by its key or by
+its fully qualified class name. A composer bundle is keyed by its short class name, for example `OpenDxpNewsBundle`. If
+several composer bundles share a short name, or an installable or required bundle uses it as its key, the fully
+qualified class name is the key. The fully qualified class name works in either case.
 
-#### Default Recommended Bundles
+In interactive mode, the installer asks for the installable bundles and the composer bundles separately. It preselects
+the bundles that `config/bundles.php` already registers and the bundles a
+[subscriber recommends](#modifying-required-bundles-and-bundle-recommendations). Without either, no bundle is
+preselected. When bundles are preselected, the question whether to install bundles of that list defaults to yes.
 
-By default, here's what's included in the Recommended Bundles list:
+A bundle without an installer is added to `config/bundles.php`, and the installer output shows a warning for it.
 
+#### Default Installable Bundles
+
+These bundles are installable by default. None of them is recommended:
+
+- OpenDxpAdminBundle (the Admin UI)
 - [OpenDxpApplicationLoggerBundle](../../18_Tools_and_Features/17_Application_Logger.md)
 - [OpenDxpCustomReportsBundle](../../18_Tools_and_Features/29_Custom_Reports.md)
 - [OpenDxpGlossaryBundle](../../18_Tools_and_Features/21_Glossary.md)
 - OpenDxpSeoBundle (for SEO-related topics: [Site Declarations](../../18_Tools_and_Features/38_Site_Declarations.md), [Sitemaps](../../18_Tools_and_Features/39_Sitemaps.md) and [Redirects](../../02_MVC/04_Routing_and_URLs/04_Redirects.md))
 - OpenDxpSimpleBackendSearchBundle (for default search functionality in Backend UI interface)
 - [OpenDxpStaticRoutesBundle](../../02_MVC/04_Routing_and_URLs/02_Custom_Routes.md)
+- OpenDxpTinymceBundle (the WYSIWYG editor)
 - [OpenDxpUuidBundle](../../19_Development_Tools_and_Details/19_UUID_Support.md)
 - OpenDxpWordExportBundle (for import/export functionality for translations in Word format)
 - OpenDxpXliffBundle (for import/export functionality for translations in Xliff format)
+- OpenDxpGenericExecutionEngineBundle
 
 #### Automating Bundle Installation
 
-To install specific bundles automatically, use the `--install-bundles[=bundleList]` flag. This flag installs and
-activates all required bundles and any specified bundles, provided they are part of the recommended bundles list.
+Three options select the bundles. Combine them as you like. The installer adds the required bundles to the selection.
+
+In interactive mode, a `--with-*` option skips only the question for its own list, so the installer still asks for the
+other list. `--install-bundles` skips both questions. With `--no-interaction`, the installer asks no question at all.
+
+| Option                       | Env var                                    | Installs                                |
+|------------------------------|--------------------------------------------|-----------------------------------------|
+| `--with-installable-bundles` | `OPENDXP_INSTALL_WITH_INSTALLABLE_BUNDLES` | all installable bundles                 |
+| `--with-composer-bundles`    | `OPENDXP_INSTALL_WITH_COMPOSER_BUNDLES`    | all composer bundles                    |
+| `--install-bundles[=list]`   | `OPENDXP_INSTALL_INSTALL_BUNDLES`          | the bundles of the comma separated list |
+
+The env vars of the `--with-*` options accept boolean values such as `1`, `true`, `0` or `false`. The installer warns
+about a bundle in `--install-bundles` that it does not know and leaves it out.
 
 **Note**: The bundles will be automatically added to `config/bundles.php`.
 
@@ -73,17 +101,26 @@ activates all required bundles and any specified bundles, provided they are part
 ./vendor/bin/opendxp-install --admin-username=admin --admin-password=admin \
 --mysql-username=username --mysql-password=password --mysql-database=opendxp \
 --mysql-host-socket=127.0.0.1 --mysql-port=3306 \
---install-bundles=OpenDxpApplicationLoggerBundle,OpenDxpCustomReportsBundle \
+--with-installable-bundles \
+--install-bundles=OpenDxpNewsBundle \
 --no-interaction
 ```
+
+#### Bundles of Your Own Package
+
+The installer offers the bundles of your package once it is a
+[composer bundle](../../20_Extending_OpenDxp/13_Bundle_Developers_Guide/05_OpenDxp_Bundles/README.md#composer-bundles)
+that lists its bundles in `extra.opendxp.bundles`.
 
 #### Modifying Required Bundles and Bundle Recommendations
 The `BundleSetupEvent` is triggered under two circumstances:
 
-1. To preset the installable (recommended) and automatically installed (required) bundles for the `--install-bundles` option.
-2. To modify a list of recommended bundles in interactive mode. Required bundles are not installed if the user declines to install bundles.
+1. To preset the installable, composer and automatically installed (required) bundles for the bundle options.
+2. To preset the bundles and recommendations of the questions in interactive mode. Required bundles are not installed
+   if the user declines to install bundles.
 
-By subscribing or listening to the `BundleSetupEvent`, you can add or remove bundles from the required or recommended lists.
+By subscribing or listening to the `BundleSetupEvent`, you can add installable and required bundles, recommend bundles,
+and remove installable and composer bundles.
 
 For practical examples, refer to the [OpenDXP Skeleton](https://github.com/open-dxp/skeleton). It shows how the [Admin UI Classic Bundle](https://github.com/open-dxp/admin-bundle) is integrated.
 
@@ -118,6 +155,13 @@ class BundleSetupSubscriber implements EventSubscriberInterface
     }
 }
 ```
+
+`$event->getComposerBundles()` returns the composer bundles the installer found. To recommend one of them without
+moving it to the installable bundles, use `$event->addRecommendedBundle('OpenDxpNewsBundle')`. To hide one of them,
+remove it with `$event->removeInstallableBundle('OpenDxpNewsBundle')`. Both take the key or the fully qualified class
+name. `$event->findBundleKey('OpenDxp\Bundle\NewsBundle\OpenDxpNewsBundle')` returns the key of an available bundle
+for its key or its fully qualified class name, or `null`. `$event->clearBundlesAndRecommendations()` clears the
+installable and the composer bundles, so the installer asks no bundle question at all.
 
 Make sure to register your listener/subscriber under `config/installer.yaml` as described in [Preconfiguring the Installer](#preconfiguring-the-installer).
 

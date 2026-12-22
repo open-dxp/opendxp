@@ -130,18 +130,6 @@ parameters:
 			message: '#^File is missing a declare\(strict_types\=1\) declaration\.$#'
 			identifier: ergebnis.declareStrictTypes
 			count: 1
-			path: bundles/InstallBundle/src/BundleConfig/BundleWriter.php
-
-		-
-			message: '#^File is missing a declare\(strict_types\=1\) declaration\.$#'
-			identifier: ergebnis.declareStrictTypes
-			count: 1
-			path: bundles/InstallBundle/src/Event/BundleSetupEvent.php
-
-		-
-			message: '#^File is missing a declare\(strict_types\=1\) declaration\.$#'
-			identifier: ergebnis.declareStrictTypes
-			count: 1
 			path: bundles/InstallBundle/src/Event/InstallEvents.php
 
 		-
