@@ -384,7 +384,8 @@ class Video extends Data implements
 
         if ($oldData['data'] instanceof Asset\Video) {
             $oldData['data'] = $oldData['data']->getId();
-            $oldData['poster'] = $oldValue->getPoster();
+            $poster = $oldValue->getPoster();
+            $oldData['poster'] = $poster instanceof Asset ? $poster->getId() : $poster;
             $oldData['title'] = $oldValue->getTitle();
             $oldData['description'] = $oldValue->getDescription();
         }
@@ -393,13 +394,14 @@ class Video extends Data implements
 
         if ($newData['data'] instanceof Asset\Video) {
             $newData['data'] = $newData['data']->getId();
-            $newData['poster'] = $newValue->getPoster();
+            $poster = $newValue->getPoster();
+            $newData['poster'] = $poster instanceof Asset ? $poster->getId() : $poster;
             $newData['title'] = $newValue->getTitle();
             $newData['description'] = $newValue->getDescription();
         }
 
         foreach ($oldData as $key => $oValue) {
-            if (!isset($newData[$key]) || $oValue !== $newData[$key]) {
+            if (!array_key_exists($key, $newData) || $oValue !== $newData[$key]) {
                 return false;
             }
         }
