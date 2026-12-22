@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.39.0">
+<files psalm-version="7.47.0">
   <file src="bundles/CoreBundle/src/EventListener/Frontend/EditmodeListener.php">
     <TaintedFile>
       <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
@@ -15,6 +15,8 @@
   </file>
   <file src="bundles/CoreBundle/src/EventListener/Frontend/HardlinkCanonicalListener.php">
     <TaintedHeader>
+      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
+      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
@@ -113,7 +115,6 @@
   <file src="bundles/WordExportBundle/src/Controller/TranslationController.php">
     <TaintedCallable>
       <code><![CDATA['get' . ucfirst($definition->getName())]]></code>
-      <code><![CDATA['get' . ucfirst($definition->getName())]]></code>
     </TaintedCallable>
     <TaintedSSRF>
       <code><![CDATA[file_get_contents($exportFile)]]></code>
@@ -168,10 +169,12 @@
     <TaintedFile>
       <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
       <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
+      <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
     </TaintedFile>
   </file>
   <file src="lib/DataObject/ClassBuilder/PHPObjectBrickContainerClassDumper.php">
     <TaintedInclude>
+      <code><![CDATA[$file]]></code>
       <code><![CDATA[$file]]></code>
     </TaintedInclude>
   </file>
@@ -199,10 +202,12 @@
       <code><![CDATA[unlink($filePath)]]></code>
       <code><![CDATA[unlink($filePath)]]></code>
       <code><![CDATA[unlink($filePath)]]></code>
+      <code><![CDATA[unlink($filePath)]]></code>
     </TaintedFile>
   </file>
   <file src="lib/Helper/LongRunningHelper.php">
     <TaintedFile>
+      <code><![CDATA[unlink($tmpFilePath)]]></code>
       <code><![CDATA[unlink($tmpFilePath)]]></code>
       <code><![CDATA[unlink($tmpFilePath)]]></code>
       <code><![CDATA[unlink($tmpFilePath)]]></code>
@@ -216,11 +221,13 @@
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
     </TaintedFile>
     <TaintedSSRF>
       <code><![CDATA[fopen($stream, 'rb')]]></code>
       <code><![CDATA[fopen($stream, 'rb')]]></code>
       <code><![CDATA[fopen($stream, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tmpFilePath, 'wb', false, File::getContext())]]></code>
@@ -233,15 +240,19 @@
       <code><![CDATA[$functionName]]></code>
     </TaintedCallable>
     <TaintedFile>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path)]]></code>
       <code><![CDATA[$functionName($this->resource, $path)]]></code>
       <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
@@ -250,6 +261,8 @@
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
       <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[file_get_contents($this->path)]]></code>
+      <code><![CDATA[getimagesize($this->path)]]></code>
       <code><![CDATA[getimagesize($this->path)]]></code>
       <code><![CDATA[getimagesize($this->path)]]></code>
       <code><![CDATA[getimagesize($this->path)]]></code>
@@ -260,6 +273,8 @@
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
@@ -268,6 +283,8 @@
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'r')]]></code>
+      <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
       <code><![CDATA[fopen($this->imagePath, 'rb')]]></code>
@@ -277,6 +294,7 @@
     <TaintedFile>
       <code><![CDATA[rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)]]></code>
       <code><![CDATA[rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)]]></code>
+      <code><![CDATA[rename(OPENDXP_SYSTEM_TEMP_DIRECTORY . '/' . $file, $outputFile)]]></code>
     </TaintedFile>
   </file>
   <file src="lib/Image/Optimizer.php">
@@ -284,14 +302,18 @@
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
       <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
       <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
+      <code><![CDATA[file_put_contents($workingPath, $storage->read($path))]]></code>
+      <code><![CDATA[unlink($tmpFile['path'])]]></code>
       <code><![CDATA[unlink($tmpFile['path'])]]></code>
       <code><![CDATA[unlink($tmpFile['path'])]]></code>
       <code><![CDATA[unlink($tmpFile['path'])]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
       <code><![CDATA[file_get_contents($optimizedImages[0]['path'])]]></code>
@@ -374,8 +396,11 @@
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
+      <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
@@ -396,12 +421,6 @@
   </file>
   <file src="lib/Model/Dao/AbstractDao.php">
     <TaintedSql>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
@@ -501,8 +520,10 @@
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
@@ -513,11 +534,14 @@
       <code><![CDATA[file_get_contents($localFile)]]></code>
       <code><![CDATA[file_get_contents($localFile)]]></code>
       <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
+      <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
       <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
       <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
       <code><![CDATA[imagejpeg($collage, $localFile, 60)]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents($localFile)]]></code>
       <code><![CDATA[file_get_contents($localFile)]]></code>
       <code><![CDATA[file_get_contents($localFile)]]></code>
       <code><![CDATA[file_get_contents($localFile)]]></code>
@@ -530,10 +554,12 @@
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
     </TaintedFile>
     <TaintedSSRF>
       <code><![CDATA[exif_read_data($path)]]></code>
       <code><![CDATA[exif_read_data($path)]]></code>
+      <code><![CDATA[file_get_contents($tmpFile)]]></code>
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
       <code><![CDATA[file_get_contents($tmpFile)]]></code>
@@ -559,10 +585,12 @@
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
     </TaintedFile>
     <TaintedSSRF>
       <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
       <code><![CDATA[exif_read_data($fileSystemPath)]]></code>
+      <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
       <code><![CDATA[fopen($tmpFsPath, 'rb')]]></code>
@@ -595,8 +623,10 @@
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
       <code><![CDATA[file_get_contents($tempFile)]]></code>
@@ -618,6 +648,7 @@
       <code><![CDATA[unlink($workerSourceFile)]]></code>
       <code><![CDATA[unlink($workerSourceFile)]]></code>
       <code><![CDATA[unlink($workerSourceFile)]]></code>
+      <code><![CDATA[unlink($workerSourceFile)]]></code>
     </TaintedFile>
     <TaintedSSRF>
       <code><![CDATA[fopen($converter->getDestinationFile(), 'rb')]]></code>
@@ -627,7 +658,8 @@
   <file src="models/DataObject/AbstractObject.php">
     <TaintedCallable>
       <code><![CDATA['get'.ucfirst($fieldName)]]></code>
-      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
     </TaintedCallable>
@@ -641,6 +673,11 @@
       <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
       <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
     </TaintedSql>
+  </file>
+  <file src="models/DataObject/AbstractObject/Dao.php">
+    <TaintedTimingComparison>
+      <code><![CDATA[$data[$column] != $existingData[$column]]]></code>
+    </TaintedTimingComparison>
   </file>
   <file src="models/DataObject/ClassDefinition.php">
     <TaintedFile>
@@ -687,11 +724,6 @@
             $this->model->getName()
         )]]></code>
       <code><![CDATA[sprintf(
-            "ALTER TABLE `%s` ALTER COLUMN `oo_className` SET DEFAULT '%s';",
-            $objectTable,
-            $this->model->getName()
-        )]]></code>
-      <code><![CDATA[sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
 			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
 			  PRIMARY KEY  (`oo_id`),
@@ -717,32 +749,6 @@
 			) DEFAULT CHARSET=utf8mb4;",
             $objectDatastoreTable,
             self::getForeignKeyName($objectDatastoreTable, 'oo_id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
-			  `oo_classId` varchar(50) default '%s',
-			  `oo_className` varchar(255) default '%s',
-			  PRIMARY KEY  (`oo_id`),
-			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
-			) DEFAULT CHARSET=utf8mb4;",
-            $objectTable,
-            $this->model->getId(),
-            $this->model->getName(),
-            self::getForeignKeyName($objectTable, 'oo_id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-			  `oo_id` int(11) UNSIGNED NOT NULL default '0',
-			  `oo_classId` varchar(50) default '%s',
-			  `oo_className` varchar(255) default '%s',
-			  PRIMARY KEY  (`oo_id`),
-			  CONSTRAINT `%s` FOREIGN KEY (`oo_id`) REFERENCES objects (`id`) ON DELETE CASCADE
-			) DEFAULT CHARSET=utf8mb4;",
-            $objectTable,
-            $this->model->getId(),
-            $this->model->getName(),
-            self::getForeignKeyName($objectTable, 'oo_id')
         )]]></code>
       <code><![CDATA[sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
@@ -840,18 +846,6 @@
             $objectDatastoreTableRelation,
             self::getForeignKeyName($objectDatastoreTableRelation, 'src_id')
         )]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_brick\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_collection\_%%\_%s'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_%s\_%%'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
-      <code><![CDATA[sprintf("SHOW TABLES LIKE 'object\_localized\_query\_%s\_%%'", $this->model->getId())]]></code>
       <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
       <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
       <code><![CDATA[sprintf('CREATE OR REPLACE VIEW `%s` AS SELECT * FROM `%s` JOIN `objects` ON `objects`.`id` = `%s`.`oo_id`;', $objectView, $objectTable, $objectTable)]]></code>
@@ -926,6 +920,10 @@
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
@@ -1012,11 +1010,14 @@
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
@@ -1241,11 +1242,6 @@
       <code><![CDATA[$blockGetter]]></code>
       <code><![CDATA[$blockGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$getter]]></code>
@@ -1278,6 +1274,7 @@
       <code><![CDATA[$data->getUrl()]]></code>
       <code><![CDATA[$data->getUrl()]]></code>
       <code><![CDATA[$data->getUrl()]]></code>
+      <code><![CDATA[$data->getUrl()]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/DataObject/ClassDefinition/Data/Fieldcollections.php">
@@ -1290,17 +1287,8 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$setter]]></code>
       <code><![CDATA[$setter]]></code>
-      <code><![CDATA[$setter]]></code>
-      <code><![CDATA['get' . $fd->getName()]]></code>
       <code><![CDATA['get' . $fd->getName()]]></code>
     </TaintedCallable>
   </file>
@@ -1308,16 +1296,17 @@
     <TaintedCallable>
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
+      <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
       <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
-      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
-      <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
+      <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
       <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
       <code><![CDATA['get' . ucfirst($fd->getName())]]></code>
     </TaintedCallable>
@@ -1352,16 +1341,11 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$setter]]></code>
-      <code><![CDATA[$setter]]></code>
-      <code><![CDATA[$valueGetter]]></code>
-      <code><![CDATA[$valueGetter]]></code>
       <code><![CDATA[$valueGetter]]></code>
       <code><![CDATA[$valueGetter]]></code>
       <code><![CDATA[$valueGetter]]></code>
       <code><![CDATA[$valueSetter]]></code>
-      <code><![CDATA['get' . $fd->getName()]]></code>
       <code><![CDATA['get' . $fd->getName()]]></code>
       <code><![CDATA['get' . ucfirst($this->getName())]]></code>
       <code><![CDATA['get' . ucfirst($this->getName())]]></code>
@@ -1381,6 +1365,7 @@
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
     </TaintedCallable>
     <TaintedSql>
       <code><![CDATA[sprintf('DELETE FROM %s WHERE %s', Model\DataObject\Data\UrlSlug::TABLE_NAME, implode(' AND ', $conditionParts))]]></code>
@@ -1388,6 +1373,7 @@
   </file>
   <file src="models/DataObject/ClassDefinition/Helper/ClassResolver.php">
     <TaintedCallable>
+      <code><![CDATA[$class]]></code>
       <code><![CDATA[$class]]></code>
       <code><![CDATA[$class]]></code>
       <code><![CDATA[$class]]></code>
@@ -1442,6 +1428,10 @@
     <TaintedCallable>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
+      <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
       <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
       <code><![CDATA['get' . ucfirst($this->getFieldname())]]></code>
     </TaintedCallable>
@@ -1466,6 +1456,7 @@
   </file>
   <file src="models/DataObject/Classificationstore/CollectionGroupRelation/Listing/Dao.php">
     <TaintedSql>
+      <code><![CDATA[$sql]]></code>
       <code><![CDATA[$sql]]></code>
       <code><![CDATA[$sql]]></code>
       <code><![CDATA['SELECT * FROM ' . DataObject\Classificationstore\CollectionGroupRelation\Dao::TABLE_NAME_RELATIONS . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
@@ -1666,9 +1657,7 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
@@ -1683,6 +1672,12 @@
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
+      <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
     </TaintedCallable>
@@ -2211,6 +2206,7 @@
     <TaintedUrlScheme>
       <code><![CDATA[htmlspecialchars($href)]]></code>
       <code><![CDATA[htmlspecialchars($href)]]></code>
+      <code><![CDATA[htmlspecialchars($href)]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/DataObject/Data/ObjectMetadata/Dao.php">
@@ -2242,7 +2238,6 @@
   <file src="models/DataObject/Fieldcollection.php">
     <TaintedCallable>
       <code><![CDATA[$fieldGetter]]></code>
-      <code><![CDATA[$fieldGetter]]></code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/Fieldcollection/Dao.php">
@@ -2265,11 +2260,12 @@
     <TaintedCallable>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
-      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
     </TaintedCallable>
   </file>
   <file src="models/DataObject/Fieldcollection/Data/Dao.php">
     <TaintedCallable>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
@@ -2341,6 +2337,8 @@
     <TaintedCallable>
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
     </TaintedCallable>
@@ -2504,8 +2502,11 @@
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$fieldGetter]]></code>
-      <code><![CDATA[$fieldGetter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
@@ -2518,6 +2519,8 @@
       <code><![CDATA[$setter]]></code>
       <code><![CDATA[$setter]]></code>
       <code><![CDATA[$setter]]></code>
+      <code><![CDATA[$setter]]></code>
+      <code><![CDATA['get'.ucfirst($fieldName)]]></code>
       <code><![CDATA['get'.ucfirst($fieldName)]]></code>
       <code><![CDATA['get'.ucfirst($fieldName)]]></code>
       <code><![CDATA['get'.ucfirst($fieldName)]]></code>
@@ -2539,6 +2542,8 @@
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
+      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
@@ -2548,6 +2553,10 @@
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA[$containerGetter]]></code>
+      <code><![CDATA['set'.ucfirst($fieldName)]]></code>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
     </TaintedCallable>
@@ -2556,8 +2565,7 @@
     <TaintedCallable>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
+      <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
     </TaintedCallable>
@@ -2819,11 +2827,11 @@
   <file src="models/DataObject/Service.php">
     <TaintedCallable>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$listName]]></code>
       <code><![CDATA[$listName]]></code>
       <code><![CDATA[$setter]]></code>
-      <code><![CDATA[$setter]]></code>
+      <code><![CDATA['get' . ucfirst($key)]]></code>
+      <code><![CDATA['get' . ucfirst($key)]]></code>
       <code><![CDATA['get' . ucfirst($key)]]></code>
       <code><![CDATA['get' . ucfirst($key)]]></code>
     </TaintedCallable>
@@ -2848,8 +2856,12 @@
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
     </TaintedHtml>
     <TaintedTextWithQuotes>
+      <code><![CDATA[echo $value . "\n";]]></code>
+      <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
@@ -2865,6 +2877,7 @@
     <TaintedUrlScheme>
       <code><![CDATA[$href]]></code>
       <code><![CDATA[$href]]></code>
+      <code><![CDATA[$href]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Document/Editable/Pdf.php">
@@ -2872,10 +2885,12 @@
       <code><![CDATA[$pdfPath]]></code>
       <code><![CDATA[$pdfPath]]></code>
       <code><![CDATA[$pdfPath]]></code>
+      <code><![CDATA[$pdfPath]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Document/Link.php">
     <TaintedUrlScheme>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
       <code><![CDATA[htmlspecialchars($link)]]></code>
       <code><![CDATA[htmlspecialchars($link)]]></code>
       <code><![CDATA[htmlspecialchars($link)]]></code>
@@ -3141,8 +3156,10 @@
       <code><![CDATA[file_get_contents($targetFile)]]></code>
       <code><![CDATA[file_get_contents($targetFile)]]></code>
       <code><![CDATA[file_get_contents($targetFile)]]></code>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents($targetFile)]]></code>
       <code><![CDATA[file_get_contents($targetFile)]]></code>
       <code><![CDATA[file_get_contents($targetFile)]]></code>
       <code><![CDATA[file_get_contents($targetFile)]]></code>
@@ -3152,6 +3169,8 @@
     <TaintedSql>
       <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
       <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
+      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
