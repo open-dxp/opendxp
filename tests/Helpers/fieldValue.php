@@ -67,3 +67,12 @@ function video(Asset $data): DataObject\Data\Video
 
     return $video;
 }
+
+function bareVideo(Asset $data): DataObject\Data\Video
+{
+    $video = new DataObject\Data\Video();
+    $video->setType('asset');
+    $video->setData($data);
+
+    return $video;
+}

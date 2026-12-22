@@ -282,6 +282,14 @@ it('keeps the value a field was saved with', function (string $field, Closure $v
             ],
         ]),
     ],
+    'an asset video without poster, title and description' => [
+        'video',
+        fn () => bareVideo(AssetVideoFactory::createOne()),
+    ],
+    'an asset video with poster, title and description' => [
+        'video',
+        fn () => video(AssetVideoFactory::createOne()),
+    ],
 ]);
 
 it('drops the empty place of a gallery and keeps the images around it', function () {
