@@ -9,6 +9,7 @@
 - [BUGFIX] An `Error` in a listener while saving or deleting an element closes its transaction. The transaction stayed open before
 - [BUGFIX] Notifications and job runs throw the original error when their transaction fails. A failed rollback replaced it before
 - [BUGFIX] Sanity checks after deleting an element no longer overwrite changes saved in the meantime
+- [BUGFIX] Saving an element no longer fails once after a dropped database connection
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
