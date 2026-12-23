@@ -20,18 +20,14 @@ use Doctrine\DBAL\Exception;
 use OpenDxp\Db;
 use OpenDxp\Maintenance\TaskInterface;
 use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\LockInterface;
 
 /**
  * @internal
  */
 class FullTextIndexOptimizeTask implements TaskInterface
 {
-    private readonly LockInterface $lock;
-
-    public function __construct(LockFactory $lockFactory)
+    public function __construct(private readonly LockFactory $lockFactory)
     {
-        $this->lock = $lockFactory->createLock(self::class, 86400 * 7, false);
     }
 
     /**
@@ -39,7 +35,7 @@ class FullTextIndexOptimizeTask implements TaskInterface
      */
     public function execute(): void
     {
-        if ($this->lock->acquire(false)) {
+        if ($this->lockFactory->createLock(self::class, 86400 * 7, false)->acquire(false)) {
             Db::get()->fetchAllAssociative('OPTIMIZE TABLE search_backend_data');
             Db::get()->fetchAllAssociative('OPTIMIZE TABLE email_log');
         }

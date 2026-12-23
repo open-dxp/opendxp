@@ -17,6 +17,7 @@
 - [BUGFIX] A protected redirect wins over a domain redirect that is not protected
 - [BUGFIX] Importing an older CSV export keeps the values of an existing redirect in the columns the file lacks
 - [NEW FEATURE] `opendxp:user:reset-2fa` resets the two-factor authentication of a user. See [Two Factor Authentication](doc/18_Tools_and_Features/40_Two_Factor_Authentication.md)
+- [BUGFIX] The maintenance tasks for low quality image previews and full-text index optimization run once in 48 hours and once a week. A messenger consumer ran them on every maintenance run before
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

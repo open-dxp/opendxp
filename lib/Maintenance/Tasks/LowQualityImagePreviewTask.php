@@ -23,21 +23,18 @@ use OpenDxp\DateFormat;
 use OpenDxp\Maintenance\TaskInterface;
 use OpenDxp\Model\Asset;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\LockInterface;
 
 /**
  * @internal
  */
 class LowQualityImagePreviewTask implements TaskInterface
 {
-    private readonly LockInterface $lock;
-
     public function __construct(
         private readonly LoggerInterface $logger,
-        LockFactory $lockFactory
+        private readonly LockFactory $lockFactory
     ) {
-        $this->lock = $lockFactory->createLock(self::class, 86400 * 2);
     }
 
     public function execute(): void
@@ -46,7 +43,8 @@ class LowQualityImagePreviewTask implements TaskInterface
         if (!$isLowQualityPreviewEnabled) {
             return;
         }
-        if ((int)date(DateFormat::COMPONENT_HOUR) <= 4 && $this->lock->acquire()) {
+        $lock = $this->lockFactory->createLock(self::class, 86400 * 2, false);
+        if ((int)Clock::get()->now()->format(DateFormat::COMPONENT_HOUR) <= 4 && $lock->acquire()) {
             // execution should be only sometime between 0:00 and 4:59 -> less load expected
             $this->logger->debug('Execute low quality image preview generation');
 
@@ -78,7 +76,7 @@ class LowQualityImagePreviewTask implements TaskInterface
                 OpenDxp::deleteTemporaryFiles();
             }
         } else {
-            $this->logger->debug('Skip low quality image preview execution, was done within the last 24 hours');
+            $this->logger->debug('Skip low quality image preview execution, was done within the last 48 hours');
         }
     }
 }
