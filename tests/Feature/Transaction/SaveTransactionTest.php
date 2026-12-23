@@ -20,9 +20,11 @@ use OpenDxp\Db;
 use OpenDxp\Event\AssetEvents;
 use OpenDxp\Event\DataObjectEvents;
 use OpenDxp\Event\DocumentEvents;
+use OpenDxp\Event\NotificationEvents;
 use OpenDxp\Event\VersionEvents;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Tag;
+use OpenDxp\Model\Notification\Service\NotificationService;
 use OpenDxp\Model\User;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AbstractElementFactory;
@@ -31,6 +33,7 @@ use OpenDxp\Test\Factory\AssetImageFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Factory\TagFactory;
 use OpenDxp\Test\Factory\UserFactory;
+use OpenDxp\TestFoundation\Container;
 use OpenDxp\Tests\Factory\TestPlainObjectFactory;
 use OpenDxp\Tests\Value\TransactionOutcome;
 
@@ -134,6 +137,25 @@ it('throws a deadlock while saving a user or tag in an outer transaction', funct
     'a user' => [fn (): User => UserFactory::createOne(), 'users'],
     'a tag' => [fn (): Tag => TagFactory::createOne(), 'tags'],
 ]);
+
+it('throws a deadlock while sending a notification in an outer transaction', function () {
+    $user = UserFactory::createOne();
+
+    $outcome = runIntoDeadlock(static function () use ($user): TransactionOutcome {
+        Db::get()->setNestTransactionsWithSavepoints(true);
+        OpenDxp::getEventDispatcher()->addListener(NotificationEvents::PRE_SAVE, writeIntoDeadlock(...));
+        Db::get()->beginTransaction();
+        $send = static fn () => Container::get(NotificationService::class)
+            ->sendToUser($user->getId(), $user->getId(), 'Title', 'Message');
+
+        return new TransactionOutcome(
+            exception: findException($send),
+            level: Db::get()->getTransactionNestingLevel(),
+        );
+    });
+
+    expect($outcome)->toEqual(new TransactionOutcome(exception: DeadlockException::class, level: 1));
+});
 
 it('retries saving a data object after a lock wait timeout in an outer transaction', function () {
     $object = TestPlainObjectFactory::createOne();

@@ -31,6 +31,7 @@ use OpenDxp\Bundle\GenericExecutionEngineBundle\Storage\JobRunArtifactStorage;
 use OpenDxp\Bundle\GenericExecutionEngineBundle\Utils\Constants\TableConstants;
 use OpenDxp\Bundle\GenericExecutionEngineBundle\Utils\Enums\ErrorHandlingMode;
 use OpenDxp\Bundle\GenericExecutionEngineBundle\Utils\Enums\SelectionProcessingMode;
+use OpenDxp\Db\Helper;
 use OpenDxp\Model\Element\ElementDescriptor;
 use OpenDxp\Model\Exception\NotFoundException;
 use Psr\Log\LoggerInterface;
@@ -142,7 +143,7 @@ final class JobExecutionAgent implements JobExecutionAgentInterface
      */
     public function continueJobRun(int $jobRunId): void
     {
-        $nextStep = $this->db->transactional(function () use ($jobRunId): ?JobRun {
+        $nextStep = Helper::transactional($this->db, function () use ($jobRunId): ?JobRun {
             $row = $this->db->fetchAssociative(
                 sprintf(
                     'SELECT state, pendingOperations FROM %s WHERE id = ? FOR UPDATE',

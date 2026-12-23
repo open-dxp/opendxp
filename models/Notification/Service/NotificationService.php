@@ -21,6 +21,7 @@ use Carbon\Carbon;
 use Doctrine\DBAL\Exception;
 use OpenDxp\DateFormat;
 use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Notification;
 use OpenDxp\Model\Notification\Listing;
@@ -70,7 +71,7 @@ class NotificationService
         $notification->setMessage($message);
         $notification->setLinkedElement($element);
 
-        Db::getConnection()->transactional($notification->save(...));
+        Helper::transactional(Db::getConnection(), $notification->save(...));
     }
 
     /**
@@ -148,7 +149,7 @@ class NotificationService
 
         if ($recipientId && $recipientId === $notification->getRecipient()?->getId()) {
             $notification->setRead(true);
-            Db::getConnection()->transactional($notification->save(...));
+            Helper::transactional(Db::getConnection(), $notification->save(...));
         }
 
         return $notification;
@@ -195,7 +196,7 @@ class NotificationService
             $limit = (int) $limit;
         }
 
-        return Db::getConnection()->transactional(static fn (): array => [
+        return Helper::transactional(Db::getConnection(), static fn (): array => [
             'total' => $listing->count(),
             'data' => $listing->getItems($offset, $limit),
         ]);
@@ -218,7 +219,7 @@ class NotificationService
         $listing->setOrder('DESC');
         $listing->setLimit(1);
 
-        return Db::getConnection()->transactional(static fn (): array => [
+        return Helper::transactional(Db::getConnection(), static fn (): array => [
             'total' => $listing->count(),
             'data' => $listing->getData(),
         ]);
@@ -275,7 +276,7 @@ class NotificationService
         $notification = $this->find($id);
 
         if ($recipientId && $recipientId === $notification->getRecipient()?->getId()) {
-            Db::getConnection()->transactional($notification->delete(...));
+            Helper::transactional(Db::getConnection(), $notification->delete(...));
         }
     }
 
@@ -287,7 +288,7 @@ class NotificationService
         $listing = new Listing();
         $listing->setCondition('recipient = ?', [$user]);
 
-        Db::getConnection()->transactional(static function () use ($listing): void {
+        Helper::transactional(Db::getConnection(), static function () use ($listing): void {
             foreach ($listing->getData() as $notification) {
                 $notification->delete();
             }

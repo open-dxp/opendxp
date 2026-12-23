@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Db;
 
+use Closure;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Result;
@@ -180,5 +181,34 @@ class Helper
         }
 
         return $level === 0 || (!$isSavepointLost && !$db->isRollbackOnly());
+    }
+
+    /**
+     * Runs the function in a transaction like Connection::transactional(). On failure it restores the transaction level
+     * and rethrows the original exception, even when the rollback fails.
+     *
+     * @template T
+     *
+     * @param Closure(Connection): T $func
+     *
+     * @return T
+     *
+     * @internal
+     */
+    public static function transactional(Connection $db, Closure $func): mixed
+    {
+        $level = $db->getTransactionNestingLevel();
+
+        try {
+            $db->beginTransaction();
+            $result = $func($db);
+            $db->commit();
+        } catch (Throwable $e) {
+            self::restoreTransactionLevel($db, $level);
+
+            throw $e;
+        }
+
+        return $result;
     }
 }
