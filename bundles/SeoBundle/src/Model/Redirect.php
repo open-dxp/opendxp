@@ -90,6 +90,11 @@ final class Redirect extends AbstractModel
     protected bool $passThroughPath = false;
 
     /**
+     * A domain redirect also applies to every subdomain of its host.
+     */
+    protected bool $includeSubdomains = false;
+
+    /**
      * Only users with the permission redirects_protected see and change a protected redirect. It comes before every
      * redirect that is not protected.
      */
@@ -312,6 +317,18 @@ final class Redirect extends AbstractModel
     public function getPassThroughPath(): bool
     {
         return $this->passThroughPath;
+    }
+
+    public function setIncludeSubdomains(bool $includeSubdomains): static
+    {
+        $this->includeSubdomains = $includeSubdomains;
+
+        return $this;
+    }
+
+    public function getIncludeSubdomains(): bool
+    {
+        return $this->includeSubdomains;
     }
 
     public function setProtected(bool $protected): static

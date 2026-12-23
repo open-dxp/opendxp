@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS `redirects` (
      `regex` tinyint(1) DEFAULT NULL,
      `passThroughParameters` tinyint(1) DEFAULT NULL,
      `passThroughPath` tinyint(1) NOT NULL DEFAULT 0,
+     `includeSubdomains` tinyint(1) NOT NULL DEFAULT 0,
      `active` tinyint(1) DEFAULT NULL,
      `protected` tinyint(1) NOT NULL DEFAULT 0,
      `validFrom` int(11) unsigned DEFAULT NULL,

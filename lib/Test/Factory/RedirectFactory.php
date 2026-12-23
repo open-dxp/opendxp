@@ -79,6 +79,11 @@ final class RedirectFactory extends AbstractSavingFactory
         return $this->with(['passThroughPath' => true]);
     }
 
+    public function includingSubdomains(): static
+    {
+        return $this->with(['includeSubdomains' => true]);
+    }
+
     public function passingThroughParameters(): static
     {
         return $this->with(['passThroughParameters' => true]);

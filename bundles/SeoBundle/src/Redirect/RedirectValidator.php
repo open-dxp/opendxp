@@ -19,17 +19,16 @@ namespace OpenDxp\Bundle\SeoBundle\Redirect;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use OpenDxp\Bundle\SeoBundle\Model\Redirect;
+use OpenDxp\Model\Site;
 
 /**
- * Checks a redirect before an editor saves it.
- *
- * An error stops the save. A warning is shown, and the redirect is saved anyway.
- *
  * @internal
  */
 final readonly class RedirectValidator
 {
     private const array PATH_TYPES = [Redirect::TYPE_PATH, Redirect::TYPE_AUTO_CREATE];
+
+    private const array SLASH_TYPES = [Redirect::TYPE_PATH, Redirect::TYPE_PATH_QUERY, Redirect::TYPE_AUTO_CREATE];
 
     public function __construct(private Connection $db)
     {
@@ -49,6 +48,15 @@ final readonly class RedirectValidator
 
         if ($redirect->isRegex() && !$redirect->hasValidRegex()) {
             $result = $result->withError('source', 'redirect_regex_invalid');
+        }
+
+        // A request path always starts with a slash, so a path source without one never applies.
+        if (
+            !$redirect->isRegex() &&
+            in_array($redirect->getType(), self::SLASH_TYPES, true) &&
+            !str_starts_with($source, '/')
+        ) {
+            $result = $result->withError('source', 'redirect_source_slash');
         }
 
         $validFrom = $redirect->getValidFrom();
@@ -91,9 +99,49 @@ final readonly class RedirectValidator
         // A relative target stays on the same host, so the domain would redirect to itself.
         if (!$redirect->getTargetSite() && preg_match('@^https?://@i', (string) $redirect->getTarget()) !== 1) {
             $result = $result->withError('target', 'redirect_domain_target_relative');
+        } elseif ($this->targetsOwnHost($redirect)) {
+            $result = $result->withError('target', 'redirect_domain_target_own_host');
+        }
+
+        if (($siteDomain = $this->coveredSiteDomain($redirect)) !== null) {
+            $result = $result->withWarning('redirect_domain_covers_site', ['%domain%' => $siteDomain]);
         }
 
         return $result;
+    }
+
+    private function targetsOwnHost(Redirect $redirect): bool
+    {
+        // A full URL as the target wins over the target site, as in the redirect handler.
+        $targetHost = parse_url((string) $redirect->getTarget(), PHP_URL_HOST)
+            ?? ($redirect->getTargetSite() ? Site::getById($redirect->getTargetSite())?->getMainDomain() : null);
+
+        return is_string($targetHost) && $this->coversHost($redirect, $targetHost);
+    }
+
+    /**
+     * Returns a domain of a site that the redirect covers. A domain redirect runs before the site and would take its
+     * requests.
+     */
+    private function coveredSiteDomain(Redirect $redirect): ?string
+    {
+        foreach ((new Site\Listing())->load() as $site) {
+            foreach ([$site->getMainDomain(), ...$site->getDomains()] as $domain) {
+                if ($this->coversHost($redirect, $domain)) {
+                    return $domain;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function coversHost(Redirect $redirect, string $host): bool
+    {
+        $host = strtolower($host);
+        $source = strtolower((string) $redirect->getSource());
+
+        return $host === $source || ($redirect->getIncludeSubdomains() && str_ends_with($host, '.' . $source));
     }
 
     private function pointsToItself(Redirect $redirect): bool

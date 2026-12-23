@@ -48,14 +48,15 @@ class RedirectsController extends UserAwareController
      */
     private const array EDITABLE_FIELDS = [
         'type', 'source', 'sourceSite', 'target', 'targetSite', 'statusCode', 'priority', 'regex',
-        'passThroughParameters', 'passThroughPath', 'active', 'validFrom', 'expiry', 'protected',
+        'passThroughParameters', 'passThroughPath', 'includeSubdomains', 'active', 'validFrom', 'expiry', 'protected',
     ];
 
     /**
      * The grid sends an empty field as null. These fields keep the value of the redirect then.
      */
     private const array FIELDS_WITHOUT_NULL = [
-        'type', 'statusCode', 'priority', 'passThroughParameters', 'passThroughPath', 'active', 'protected',
+        'type', 'statusCode', 'priority', 'passThroughParameters', 'passThroughPath', 'includeSubdomains', 'active',
+        'protected',
     ];
 
     #[Route('/list', name: 'opendxp_bundle_seo_redirects_redirects', methods: ['POST'])]
