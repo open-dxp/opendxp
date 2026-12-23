@@ -10,7 +10,7 @@
 - [BUGFIX] Notifications and job runs throw the original error when their transaction fails. A failed rollback replaced it before
 - [BUGFIX] Sanity checks after deleting an element no longer overwrite changes saved in the meantime
 - [BUGFIX] Saving an element no longer fails once after a dropped database connection
-- [NEW FEATURE] Domain redirects can include the subdomains of their host
+- [NEW FEATURE] [MIGRATION] Domain redirects can include the subdomains of their host
 - [ENHANCEMENT] The redirect grid shows refused values at their field and warnings at the source. The redirect editor explains the type, the source site and priority 99
 - [ENHANCEMENT] Adding a redirect opens the redirect editor with all its fields
 - [BUGFIX] Redirects refuse a path source without a leading slash, which never matched a request
