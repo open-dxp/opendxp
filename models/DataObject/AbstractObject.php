@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Model\DataObject;
 
+use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Exception;
@@ -24,6 +25,7 @@ use OpenDxp;
 use OpenDxp\Cache;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Event\DataObjectEvents;
 use OpenDxp\Event\Model\DataObjectEvent;
 use OpenDxp\Logger;
@@ -34,6 +36,7 @@ use OpenDxp\Model\Element\DuplicateFullPathException;
 use OpenDxp\Model\Element\ElementInterface;
 use Override;
 use ReflectionMethod;
+use Throwable;
 
 /**
  * @method AbstractObject\Dao getDao()
@@ -472,9 +475,11 @@ abstract class AbstractObject extends Model\Element\AbstractElement
     {
         $this->dispatchEvent(new DataObjectEvent($this), DataObjectEvents::PRE_DELETE);
 
-        $this->beginTransaction();
+        $levelAtEntry = Db::get()->getTransactionNestingLevel();
 
         try {
+            $this->beginTransaction();
+
             $this->doDelete();
             $this->getDao()->delete();
 
@@ -488,13 +493,8 @@ abstract class AbstractObject extends Model\Element\AbstractElement
                     $parent->setChildren(null);
                 }
             }
-        } catch (Exception $e) {
-            try {
-                $this->rollBack();
-            } catch (Exception $er) {
-                // PDO adapter throws exceptions if rollback fails
-                Logger::info((string) $er);
-            }
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
             $failureEvent = new DataObjectEvent($this);
             $failureEvent->setArgument('exception', $e);
@@ -537,15 +537,16 @@ abstract class AbstractObject extends Model\Element\AbstractElement
             // we wrap the save actions in a loop here, so that we can restart the database transactions in the case it fails
             // if a transaction fails it gets restarted $maxRetries times, then the exception is thrown out
             // this is especially useful to avoid problems with deadlocks in multi-threaded environments (forked workers, ...)
+            $levelAtEntry = Db::get()->getTransactionNestingLevel();
             $maxRetries = 5;
             for ($retries = 0; $retries < $maxRetries; $retries++) {
                 // be sure that unpublished objects in relations are saved also in frontend mode, eg. in importers, ...
                 $hideUnpublishedBackup = self::getHideUnpublished();
                 self::setHideUnpublished(false);
 
-                $this->beginTransaction();
-
                 try {
+                    $this->beginTransaction();
+
                     if (!in_array($this->getType(), self::$types)) {
                         throw new Exception('invalid object type given: [' . $this->getType() . ']');
                     }
@@ -578,13 +579,8 @@ abstract class AbstractObject extends Model\Element\AbstractElement
                     $this->commit();
 
                     break; // transaction was successfully completed, so we cancel the loop here -> no restart required
-                } catch (Exception $e) {
-                    try {
-                        $this->rollBack();
-                    } catch (Exception $er) {
-                        // PDO adapter throws exceptions if rollback fails
-                        Logger::info((string) $er);
-                    }
+                } catch (Throwable $e) {
+                    $canRestart = Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
                     // set "HideUnpublished" back to the value it was originally
                     self::setHideUnpublished($hideUnpublishedBackup);
@@ -593,7 +589,13 @@ abstract class AbstractObject extends Model\Element\AbstractElement
                         throw new Element\ValidationException('unique constraint violation', 0, $e);
                     }
 
-                    if ($e instanceof RetryableException) {
+                    // In a transaction of the caller only a lock wait timeout leaves that transaction intact. A missing
+                    // language table is created by DDL, which commits it.
+                    if (
+                        $canRestart
+                        && $e instanceof RetryableException
+                        && ($levelAtEntry === 0 || $e instanceof LockWaitTimeoutException)
+                    ) {
                         // we try to start the transaction $maxRetries times again (deadlocks, ...)
                         if ($retries < ($maxRetries - 1)) {
                             $run = $retries + 1;

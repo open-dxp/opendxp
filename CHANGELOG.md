@@ -4,6 +4,9 @@
 - [BUGFIX] Hardening: Version previews, the quick search and the object merger escape field values, option labels and field titles of data objects instead of printing them as markup. WYSIWYG texts and calculated values of the type `html` keep their markup
 - [BUGFIX] Hardening: `StructuredTable::getHtmlTable()` escapes its labels and cells instead of returning them as markup
 - [ENHANCEMENT] `Tag::setTagsForElement()` and `Tag::batchAssignTagsToElement()` dispatch the tag events for every assignment that changes. Deleting an asset dispatches the remove events of its tags after the asset is deleted
+- [BUGFIX] A deadlock while saving an element inside a transaction of the project reaches the project. So do a lock wait timeout without `use_savepoints` and a missing language table of a data object. The save repeated its write before, and the project only saw its own commit fail
+- [BUGFIX] A deadlock while saving or deleting an element in a nested transaction with `use_savepoints` throws the deadlock and restores the transaction level. Later transactions of the process ran inside the lost transaction before
+- [BUGFIX] An `Error` in a listener while saving or deleting an element closes its transaction. The transaction stayed open before
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

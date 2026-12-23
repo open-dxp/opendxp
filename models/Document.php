@@ -20,6 +20,8 @@ use Doctrine\DBAL\Exception\DeadlockException;
 use Exception;
 use OpenDxp;
 use OpenDxp\Cache\RuntimeCache;
+use OpenDxp\Db;
+use OpenDxp\Db\Helper;
 use OpenDxp\Event\DocumentEvents;
 use OpenDxp\Event\FrontendEvents;
 use OpenDxp\Event\Model\DocumentEvent;
@@ -37,6 +39,7 @@ use ReflectionClass;
 use Symfony\Cmf\Bundle\RoutingBundle\Routing\DynamicRouter;
 use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpFoundation\Request;
+use Throwable;
 
 /**
  * @method \OpenDxp\Model\Document\Dao getDao()
@@ -296,11 +299,12 @@ class Document extends Element\AbstractElement
             // we wrap the save actions in a loop here, so that we can restart the database transactions in the case it fails
             // if a transaction fails it gets restarted $maxRetries times, then the exception is thrown out
             // this is especially useful to avoid problems with deadlocks in multi-threaded environments (forked workers, ...)
+            $levelAtEntry = Db::get()->getTransactionNestingLevel();
             $maxRetries = 5;
             for ($retries = 0; $retries < $maxRetries; $retries++) {
-                $this->beginTransaction();
-
                 try {
+                    $this->beginTransaction();
+
                     $this->updateModificationInfos();
 
                     if (!$isUpdate) {
@@ -334,16 +338,10 @@ class Document extends Element\AbstractElement
                     $this->commit();
 
                     break; // transaction was successfully completed, so we cancel the loop here -> no restart required
-                } catch (Exception $e) {
-                    try {
-                        $this->rollBack();
-                    } catch (Exception $er) {
-                        // PDO adapter throws exceptions if rollback fails
-                        Logger::error((string) $er);
-                    }
+                } catch (Throwable $e) {
+                    $canRestart = Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
 
-                    // we try to start the transaction $maxRetries times again (deadlocks, ...)
-                    if ($e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
+                    if ($canRestart && $e instanceof DeadlockException && $retries < ($maxRetries - 1)) {
                         $run = $retries + 1;
                         $waitTime = random_int(1, 5) * 100000; // microseconds
                         Logger::warn('Unable to finish transaction (' . $run . ". run) because of the following reason '" . $e->getMessage() . "'. --> Retrying in " . $waitTime . ' microseconds ... (' . ($run + 1) . ' of ' . $maxRetries . ')');
@@ -671,9 +669,11 @@ class Document extends Element\AbstractElement
     {
         $this->dispatchEvent(new DocumentEvent($this), DocumentEvents::PRE_DELETE);
 
-        $this->beginTransaction();
+        $levelAtEntry = Db::get()->getTransactionNestingLevel();
 
         try {
+            $this->beginTransaction();
+
             if ($this->getId() == 1) {
                 throw new Exception('root-node cannot be deleted');
             }
@@ -691,8 +691,8 @@ class Document extends Element\AbstractElement
                     $parent->setChildren(null);
                 }
             }
-        } catch (Exception $e) {
-            $this->rollBack();
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel(Db::get(), $levelAtEntry);
             $failureEvent = new DocumentEvent($this);
             $failureEvent->setArgument('exception', $e);
             $this->dispatchEvent($failureEvent, DocumentEvents::POST_DELETE_FAILURE);

@@ -17,6 +17,7 @@ declare(strict_types=1);
 use OpenDxp\Test\Expectation\Fields;
 use OpenDxp\Test\Expectation\Redirects;
 use OpenDxp\TestFoundation\TestCase;
+use OpenDxp\TestFoundation\WithoutRollbackTestCase;
 use OpenDxp\Tests\TestCase\AuthenticationTestCase;
 use OpenDxp\Tests\TestCase\CacheTestCase;
 use OpenDxp\Tests\TestCase\GenericExecutionEngineTestCase;
@@ -73,5 +74,7 @@ pest()->extend(InstallerTestCase::class)->in('Feature/Installer');
 pest()->extend(SchemaTestCase::class)->in('Feature/Schema');
 pest()->extend(SearchTestCase::class)->in('Feature/Search');
 pest()->extend(SiteDeclarationTestCase::class)->in('Feature/SiteDeclaration');
+// The processes of Concurrency::run() only see committed data.
+pest()->extend(WithoutRollbackTestCase::class)->in('Feature/Transaction');
 pest()->extend(WorkflowTestCase::class)->in('Feature/Workflow');
 pest()->extend(AuthenticationTestCase::class)->in('Feature/Authentication');

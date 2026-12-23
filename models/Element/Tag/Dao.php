@@ -21,6 +21,7 @@ use Exception;
 use OpenDxp\Db\Helper;
 use OpenDxp\Model;
 use OpenDxp\Model\Element\Tag;
+use Throwable;
 
 /**
  * @internal
@@ -55,9 +56,11 @@ class Dao extends Model\Dao\AbstractDao
             throw new Exception(sprintf('Invalid name for Tag: %s', $this->model->getName()));
         }
 
-        $this->db->beginTransaction();
+        $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
+            $this->db->beginTransaction();
+
             $dataAttributes = $this->model->getObjectVars();
 
             $originalIdPath = null;
@@ -90,8 +93,8 @@ class Dao extends Model\Dao\AbstractDao
             $this->db->commit();
 
             return true;
-        } catch (Exception $e) {
-            $this->db->rollBack();
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel($this->db, $levelAtEntry);
 
             throw $e;
         }
@@ -104,9 +107,11 @@ class Dao extends Model\Dao\AbstractDao
      */
     public function delete(): array
     {
-        $this->db->beginTransaction();
+        $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
+            $this->db->beginTransaction();
+
             $toRemoveTagIds = $this->db->fetchFirstColumn(
                 'SELECT id FROM tags WHERE idPath LIKE ?',
                 [Helper::escapeLike($this->model->getIdPath()) . $this->model->getId() . '/%']
@@ -118,8 +123,8 @@ class Dao extends Model\Dao\AbstractDao
             $this->db->commit();
 
             return $toRemoveTagIds;
-        } catch (Exception $e) {
-            $this->db->rollBack();
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel($this->db, $levelAtEntry);
 
             throw $e;
         }
@@ -201,9 +206,11 @@ class Dao extends Model\Dao\AbstractDao
      */
     public function setTagsForElement(string $cType, int $cId, array $tags): void
     {
-        $this->db->beginTransaction();
+        $levelAtEntry = $this->db->getTransactionNestingLevel();
 
         try {
+            $this->db->beginTransaction();
+
             $this->db->delete('tags_assignment', ['ctype' => $cType, 'cid' => $cId]);
 
             foreach ($tags as $tag) {
@@ -211,8 +218,8 @@ class Dao extends Model\Dao\AbstractDao
             }
 
             $this->db->commit();
-        } catch (Exception $e) {
-            $this->db->rollBack();
+        } catch (Throwable $e) {
+            Helper::restoreTransactionLevel($this->db, $levelAtEntry);
 
             throw $e;
         }
