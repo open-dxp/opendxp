@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.49.0">
+<files psalm-version="7.50.0">
   <file src="bundles/CoreBundle/src/EventListener/Frontend/EditmodeListener.php">
     <TaintedFile>
       <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
       <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
     </TaintedFile>
     <TaintedSSRF>
+      <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
       <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
       <code><![CDATA[file_get_contents(OPENDXP_WEB_ROOT . $scriptUrl)]]></code>
     </TaintedSSRF>
@@ -15,8 +17,6 @@
   </file>
   <file src="bundles/CoreBundle/src/EventListener/Frontend/HardlinkCanonicalListener.php">
     <TaintedHeader>
-      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
-      <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
       <code><![CDATA['<' . $canonical . '>; rel="canonical"']]></code>
@@ -175,6 +175,7 @@
       <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
       <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
       <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
+      <code><![CDATA[unlink($this->getVarConfigFile($key))]]></code>
     </TaintedFile>
   </file>
   <file src="lib/DataObject/ClassBuilder/PHPObjectBrickContainerClassDumper.php">
@@ -249,12 +250,6 @@
     <TaintedFile>
       <code><![CDATA[$functionName($this->resource, $path)]]></code>
       <code><![CDATA[$functionName($this->resource, $path)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
-      <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
       <code><![CDATA[$functionName($this->resource, $path, $quality)]]></code>
@@ -341,84 +336,6 @@
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
-      <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
       <code><![CDATA[[$dao, $method]]]></code>
@@ -430,49 +347,6 @@
   </file>
   <file src="lib/Model/Dao/AbstractDao.php">
     <TaintedSql>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
-      <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
       <code><![CDATA[sprintf('SHOW COLUMNS FROM %s', $table)]]></code>
@@ -526,8 +400,6 @@
       <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
       <code><![CDATA[fopen($tempFile, 'rb', false, File::getContext())]]></code>
-      <code><![CDATA[getimagesize($localFile)]]></code>
-      <code><![CDATA[getimagesize($localFile)]]></code>
       <code><![CDATA[getimagesize($localFile)]]></code>
       <code><![CDATA[getimagesize($localFile)]]></code>
       <code><![CDATA[getimagesize($localFile)]]></code>
@@ -598,7 +470,6 @@
   </file>
   <file src="models/Asset/Image/Thumbnail/Processor.php">
     <TaintedCallable>
-      <code><![CDATA[[$image, $transformation['method']]]]></code>
       <code><![CDATA[[$image, $transformation['method']]]]></code>
       <code><![CDATA[[$image, $transformation['method']]]]></code>
       <code><![CDATA[[$image, $transformation['method']]]]></code>
@@ -703,10 +574,6 @@
       <code><![CDATA['set'.ucfirst($fieldName)]]></code>
     </TaintedCallable>
     <TaintedSql>
-      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
-      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
-      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
-      <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
       <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
       <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
       <code><![CDATA[sprintf('SELECT * FROM object_relations_%s WHERE src_id = ?', $this->getClassId())]]></code>
@@ -945,318 +812,15 @@
     <TaintedCallable>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
       <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$containerGetter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
-      <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$method]]></code>
     </TaintedCallable>
@@ -1279,6 +843,11 @@
       <code><![CDATA[$setter]]></code>
     </TaintedCallable>
     <TaintedSql>
+      <code><![CDATA['SELECT '
+                    . $identifier . ' id, '
+                    . $typeCol . ' type' . $className
+                    . ' ,concat(' . $db->quoteIdentifier($pathCol) . ',' . $db->quoteIdentifier($keyCol) . ') fullpath FROM ' . $targetType . 's'
+                    . ' WHERE ' . $identifier . ' IN (?)']]></code>
       <code><![CDATA['SELECT '
                     . $identifier . ' id, '
                     . $typeCol . ' type' . $className
@@ -1363,11 +932,11 @@
     <TaintedCallable>
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
+      <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['containerKey'])]]></code>
       <code><![CDATA['get' . ucfirst($context['fieldname'])]]></code>
@@ -1913,6 +1482,8 @@
       <code><![CDATA[$query]]></code>
       <code><![CDATA[$query]]></code>
       <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
       <code><![CDATA[sprintf(
                     'SELECT fieldname, count(*) as COUNT FROM %s WHERE %s src_id = ? AND fieldname IN(?) GROUP BY fieldname',
                     $this->relationtable, $relationCondition
@@ -1948,21 +1519,29 @@
       <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('DELETE FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s AS id%s FROM %s WHERE %s = ?', $this->idField, $fields, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s = ?', $this->db->quoteIdentifier($fieldname), $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT %s FROM %s WHERE %s IN (?)', $this->idField, $this->storetable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s = ?', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
       <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('SELECT * FROM %s WHERE %s IN (?)', $this->querytable, $this->idField)]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
+      <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
       <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
       <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
       <code><![CDATA[sprintf('UPDATE %s SET %s = ? WHERE %s IN (?)', $this->querytable, $this->db->quoteIdentifier($fieldname), $this->db->quoteIdentifier($this->idField))]]></code>
@@ -1973,186 +1552,6 @@
   </file>
   <file src="models/DataObject/Data/AbstractMetadata/Dao.php">
     <TaintedSql>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
-      <code><![CDATA[sprintf(
-            "CREATE TABLE IF NOT EXISTS `%s` (
-              `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-              `id` int(11) UNSIGNED NOT NULL default '0',
-              `dest_id` int(11) NOT NULL default '0',
-	          `type` VARCHAR(50) NOT NULL DEFAULT '',
-              `fieldname` varchar(71) NOT NULL,
-              `column` varchar(190) NOT NULL,
-              `data` text,
-              `ownertype` ENUM('object','fieldcollection','localizedfield','objectbrick') NOT NULL DEFAULT 'object',
-              `ownername` VARCHAR(70) NOT NULL DEFAULT '',
-              `position` VARCHAR(70) NOT NULL DEFAULT '0',
-              `index` int(11) unsigned NOT NULL DEFAULT '0',
-              PRIMARY KEY (`auto_id`),
-              UNIQUE KEY `metadata_un` (
-                `id`, `dest_id`, `type`, `fieldname`, `column`, `ownertype`, `ownername`, `position`, `index`
-              ),
-              INDEX `dest_id` (`dest_id`),
-              INDEX `fieldname` (`fieldname`),
-              INDEX `column` (`column`),
-              INDEX `ownertype` (`ownertype`),
-              INDEX `ownername` (`ownername`),
-              INDEX `position` (`position`),
-              INDEX `index` (`index`),
-              CONSTRAINT `%s` FOREIGN KEY (`id`)
-              REFERENCES objects (`id`) ON DELETE CASCADE
-		) DEFAULT CHARSET=utf8mb4;",
-            $table,
-            self::getForeignKeyName($table, 'id')
-        )]]></code>
       <code><![CDATA[sprintf(
             "CREATE TABLE IF NOT EXISTS `%s` (
               `auto_id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2415,7 +1814,6 @@
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
       <code><![CDATA[$brickContainerGetter]]></code>
-      <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
       <code><![CDATA[$brickGetter]]></code>
     </TaintedCallable>
@@ -2931,42 +2329,21 @@
   <file src="models/Document/Dao.php">
     <TaintedCallable>
       <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
-      <code><![CDATA[$getter]]></code>
     </TaintedCallable>
   </file>
   <file src="models/Document/Editable.php">
     <TaintedHtml>
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
     </TaintedHtml>
     <TaintedTextWithQuotes>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
-      <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
       <code><![CDATA[echo $value . "\n";]]></code>
     </TaintedTextWithQuotes>
   </file>
   <file src="models/Document/Editable/Link.php">
     <TaintedUrlScheme>
+      <code><![CDATA[$href]]></code>
       <code><![CDATA[$href]]></code>
       <code><![CDATA[$href]]></code>
       <code><![CDATA[$href]]></code>
@@ -2985,15 +2362,13 @@
       <code><![CDATA[htmlspecialchars($link)]]></code>
       <code><![CDATA[htmlspecialchars($link)]]></code>
       <code><![CDATA[htmlspecialchars($link)]]></code>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
+      <code><![CDATA[htmlspecialchars($link)]]></code>
     </TaintedUrlScheme>
   </file>
   <file src="models/Element/Dao.php">
     <TaintedSql>
       <code><![CDATA[$highestWorkspaceQuery]]></code>
-      <code><![CDATA[$highestWorkspaceQuery]]></code>
-      <code><![CDATA[$highestWorkspaceQuery]]></code>
-      <code><![CDATA[$roleWorkspaceSql]]></code>
-      <code><![CDATA[$roleWorkspaceSql]]></code>
       <code><![CDATA[$roleWorkspaceSql]]></code>
     </TaintedSql>
   </file>
@@ -3262,12 +2637,6 @@
       <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
       <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
       <code><![CDATA['SELECT COUNT(*) FROM users ' . $this->getCondition()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
-      <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
       <code><![CDATA['SELECT id,type FROM users' . $this->getCondition() . $this->getOrder() . $this->getOffsetLimit()]]></code>
