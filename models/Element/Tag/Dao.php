@@ -85,8 +85,12 @@ class Dao extends Model\Dao\AbstractDao
             //check for id-path and update it, if path has changed -> update all other tags that have idPath == idPath/id
             if ($originalIdPath && $originalIdPath != $this->model->getIdPath()) {
                 $this->db->executeStatement(
-                    'UPDATE tags SET idPath = REPLACE(idPath, ?, ?) WHERE idPath LIKE ?',
-                    [$originalIdPath, $this->model->getIdPath(), Helper::escapeLike($originalIdPath) . $this->model->getId() . '/%']
+                    'UPDATE tags SET idPath = CONCAT(?, SUBSTRING(idPath, CHAR_LENGTH(?) + 1)) WHERE idPath LIKE ?',
+                    [
+                        $this->model->getIdPath(),
+                        $originalIdPath,
+                        Helper::escapeLike($originalIdPath) . $this->model->getId() . '/%',
+                    ]
                 );
             }
 

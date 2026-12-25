@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Model\Element;
 
 use Exception;
+use InvalidArgumentException;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Event\Model\TagEvent;
 use OpenDxp\Event\TagEvents;
@@ -307,9 +308,13 @@ final class Tag extends Model\AbstractModel implements Stringable
 
     /**
      * @return $this
+     *
+     * @throws InvalidArgumentException if the parent is the tag itself or one of its descendants
      */
     public function setParentId(int $parentId): static
     {
+        $this->checkParent($parentId);
+
         $this->parentId = $parentId;
         $this->parent = null;
         $this->correctPath();
@@ -433,5 +438,25 @@ final class Tag extends Model\AbstractModel implements Stringable
     public function exists(): bool
     {
         return $this->getDao()->exists();
+    }
+
+    private function checkParent(int $parentId): void
+    {
+        if ($this->id === null || $parentId === 0) {
+            return;
+        }
+
+        $ancestor = self::getById($parentId);
+        while ($ancestor) {
+            if ($ancestor->getId() === $this->id) {
+                throw new InvalidArgumentException(sprintf(
+                    'Tag %d cannot be moved below tag %d, which is the tag itself or one of its descendants.',
+                    $this->id,
+                    $parentId,
+                ));
+            }
+
+            $ancestor = $ancestor->getParent();
+        }
     }
 }
