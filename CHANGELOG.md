@@ -20,6 +20,7 @@
 - [BUGFIX] The maintenance tasks for low quality image previews and full-text index optimization run once in 48 hours and once a week. A messenger consumer ran them on every maintenance run before
 - [BUGFIX] Moving a top-level tag keeps valid paths for its child tags. Filters with child tags missed elements before
 - [BUGFIX] Tags can no longer be moved below themselves or their child tags. The request ran into the memory or time limit before
+- [BUGFIX] Addresses on the email blocklist no longer receive emails. An email whose recipients are all blocked is not sent, and the email log shows it as blocked
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
