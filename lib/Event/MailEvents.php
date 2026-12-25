@@ -22,6 +22,9 @@ final class MailEvents
      * Arguments:
      *  - mailer | \OpenDxp\Mail\Mailer | contains the mailer object. Modify (or unset) this parameter if you want to implement a custom mail sending method
      *
+     * A listener that unsets the mailer sends the mail itself and has to respect the email blocklist, see
+     * \OpenDxp\Mail::isOnBlocklist().
+     *
      * @Event("OpenDxp\Event\Model\MailEvent")
      */
     public const string PRE_SEND = 'opendxp.mail.preSend';
