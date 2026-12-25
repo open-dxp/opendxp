@@ -31,6 +31,7 @@
 - [ENHANCEMENT] Saving data objects, for example in imports, needs up to 38% fewer database queries. New dependencies are written in one transaction, so an element with many relations no longer waits for the disk once per relation
 - [BUGFIX] Object, asset and document listings ignore `setOrder()` without `setOrderKey()`
 - [BUGFIX] Installing on MySQL always marks the core migrations as executed
+- [BUGFIX] Addresses on the email blocklist no longer receive emails. An email whose recipients are all blocked is not sent, and the email log shows it as blocked
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
