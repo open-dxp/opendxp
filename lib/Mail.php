@@ -114,7 +114,7 @@ class Mail extends Email
 
     private ?string $renderedTextBody = null;
 
-    private bool $textBodyFromHtml = false;
+    private ?string $htmlOfTextBody = null;
 
     /**
      * @return $this
@@ -721,10 +721,10 @@ class Mail extends Email
             return $text;
         }
 
-        $this->textBodyFromHtml = !$text;
+        $this->htmlOfTextBody = $text ? null : (string) $this->getBodyHtmlRendered();
 
         //if the content was manually set with $obj->text(); this content will be used
-        return $text ? $this->renderParams($text, 'body') : $this->createTextFromHtml($this->getBodyHtmlRendered());
+        return $text ? $this->renderParams($text, 'body') : $this->createTextFromHtml($this->htmlOfTextBody);
     }
 
     /**
@@ -734,13 +734,13 @@ class Mail extends Email
     {
         $text = $this->getTextBody();
 
-        if (!$text || !$this->textBodyFromHtml) {
+        if (!$text || $this->htmlOfTextBody === null) {
             return $text === null ? null : $sensitiveValues->replaceInString($text);
         }
 
         // The converter escapes characters of a value depending on where it stands, so the text is created again
         // from the html with the values already hidden. It escapes the asterisks of the mask as well.
-        $text = $this->createTextFromHtml($sensitiveValues->replaceInString((string) $this->getBodyHtmlRendered()));
+        $text = $this->createTextFromHtml($sensitiveValues->replaceInString($this->htmlOfTextBody));
 
         return str_replace('\\*\\*\\*', '***', $text);
     }
