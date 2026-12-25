@@ -31,6 +31,13 @@ and the Subject contains the prefix "Debug email:".
 
 This is done by extending Symfony Mailer, with injected service `RedirectingPlugin`, which calls beforeSendPerformed before mail is sent and sendPerformed immediately after email is sent.
 
+Addresses on the email blocklist receive no emails. OpenDXP removes them from To, Cc and Bcc and keeps the Reply-To
+address. If all recipients are on the blocklist, the email is not sent. `send()` throws no exception in this case,
+`wasBlocked()` returns `true` and the email log shows the email as blocked.
+
+A listener of the event `opendxp.mail.preSend` that removes the mailer sends the email itself. It has to check each
+recipient with `OpenDxp\Mail::isOnBlocklist()`.
+
 Emails are sent via transport and `\OpenDxp\Mailer` requires transports: `main` for sending emails and  `opendxp_newsletter` for sending newsletters(if newsletter specific settings are used and OpenDXPNewsletterBundle is enabled and installed), which needs to be configured in your config.yaml e.g.,
 ```yaml
 framework:
