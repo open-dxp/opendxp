@@ -205,6 +205,22 @@ it('hides a sensitive number in the logged parameters', function () {
     ]);
 });
 
+it('logs the text of an email that is sent without its html', function () {
+    $mail = new Mail();
+    $mail->addTo('john@doe.com');
+    $mail->html('<body>Dear {{ name }}, your code is {{ code }}</body>');
+    $mail->setParams(['name' => 'Jane', 'code' => 'ab12cd34']);
+    $mail->addSensitiveValues('ab12cd34');
+    $mail->text($mail->getBodyTextRendered());
+    $mail->html(null);
+
+    $mail->sendWithoutRendering(new Mailer(Transport::fromDsn('null://null')));
+
+    $log = Log::getById($mail->getLastLogEntry()->getId());
+    expect($mail->getTextBody())->toBe('Dear Jane, your code is ab12cd34')
+        ->and($log->getTextLog())->toBe('Dear Jane, your code is ***');
+});
+
 it('logs a number in the parameters as a number', function () {
     $mail = new Mail();
     $mail->addTo('john@doe.com');

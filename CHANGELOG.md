@@ -36,6 +36,7 @@
 - [BUGFIX] Addresses on the email blocklist no longer receive emails
 - [ENHANCEMENT] `Mail::wasBlocked()` and `Mail::isOnBlocklist()` query the email blocklist. See [OpenDXP Mail](doc/19_Development_Tools_and_Details/25_Email_Framework/01_OpenDxp_Mail.md)
 - [BUGFIX] Saving a new data object fails with a validation error if another object has its unique localized value
+- [BUGFIX] The email log keeps the text of emails sent without HTML
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
