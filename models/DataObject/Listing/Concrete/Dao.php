@@ -198,11 +198,17 @@ CONDITION;
                 $table = 'object_brick_query_' . $ob . '_' . $this->model->getClassId();
                 $name = $ob;
 
+                // With the whole primary key in the condition the database skips the join if nothing uses it.
+                $brickFields = $this->getBrickFields($ob);
+                $fieldCondition = count($brickFields) === 1
+                    ? "\nAND {$this->db->quoteIdentifier($name)}.fieldname = {$this->db->quote($brickFields[0])}"
+                    : '';
+
                 // add join
                 $queryBuilder->leftJoin($this->getTableName(), $table, $this->db->quoteIdentifier($name),
                     <<<CONDITION
 1
-AND {$this->db->quoteIdentifier($name)}.id = {$this->db->quoteIdentifier($this->getTableName())}.id
+AND {$this->db->quoteIdentifier($name)}.id = {$this->db->quoteIdentifier($this->getTableName())}.id{$fieldCondition}
 CONDITION
                 );
 
@@ -217,6 +223,7 @@ CONDITION
                         <<<CONDITION
 1
 AND {$this->db->quoteIdentifier($name)}.ooo_id = {$this->db->quoteIdentifier($this->getTableName())}.id
+AND {$this->db->quoteIdentifier($name)}.language = {$this->db->quote($langugage)}
 CONDITION
                     );
                 }
@@ -224,5 +231,21 @@ CONDITION
         }
 
         return $this;
+    }
+
+    /**
+     * @return string[] the names of the fields that allow the brick
+     */
+    private function getBrickFields(string $brickType): array
+    {
+        $fields = [];
+        $class = DataObject\ClassDefinition::getById($this->model->getClassId());
+        foreach ($class?->getFieldDefinitions(['suppressEnrichment' => true]) ?? [] as $name => $field) {
+            if ($field instanceof DataObject\ClassDefinition\Data\Objectbricks && in_array($brickType, $field->getAllowedTypes(), true)) {
+                $fields[] = $name;
+            }
+        }
+
+        return $fields;
     }
 }

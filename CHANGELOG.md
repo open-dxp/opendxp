@@ -20,6 +20,10 @@
 - [BUGFIX] The maintenance tasks for low quality image previews and full-text index optimization run once in 48 hours and once a week. A messenger consumer ran them on every maintenance run before
 - [BUGFIX] Moving a top-level tag keeps valid paths for its child tags. Filters with child tags missed elements before
 - [BUGFIX] Tags can no longer be moved below themselves or their child tags. The request ran into the memory or time limit before
+- [ENHANCEMENT] Grids, element trees and lists of data objects need far fewer database queries. Locks, the types of object bricks and field collections, and cached many-to-many relations are read at once instead of one by one
+  1. Listings that join an object brick no longer find rows left over from a field that no longer allows the brick.
+  2. The order of rows with equal sort values can differ. Add a second sort key if your project needs a fixed order.
+  3. `isLocked()` can take up to a second to see a lock that another process changed.
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

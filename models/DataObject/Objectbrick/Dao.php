@@ -40,12 +40,17 @@ class Dao extends Model\DataObject\Fieldcollection\Dao
 
         $values = [];
 
+        $definitions = [];
+        $tableNames = [];
         foreach ($fieldDef->getAllowedTypes() as $type) {
-            if (!$definition = DataObject\Objectbrick\Definition::getByKey($type)) {
-                continue;
+            if ($definition = DataObject\Objectbrick\Definition::getByKey($type)) {
+                $definitions[$type] = $definition;
+                $tableNames[$type] = $definition->getTableName($object->getClass(), false);
             }
+        }
 
-            $tableName = $definition->getTableName($object->getClass(), false);
+        foreach ($this->getTablesWithData($object, $tableNames) as $type => $tableName) {
+            $definition = $definitions[$type];
 
             try {
                 $results = $this->db->fetchAllAssociative(

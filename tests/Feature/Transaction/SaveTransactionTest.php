@@ -171,6 +171,9 @@ it('retries saving a data object after a lock wait timeout in an outer transacti
 
     expect(Db::get()->getTransactionNestingLevel())->toBe(1)
         ->and($versionSaves())->toBe(2);
+
+    // PHP frees the connection late, until then it keeps the row locked for the next test.
+    $holder->close();
 });
 
 it('throws a lock wait timeout while saving a data object in an outer transaction without savepoints', function () {
@@ -186,6 +189,9 @@ it('throws a lock wait timeout while saving a data object in an outer transactio
     expect(fn () => $object->save())->toThrow(LockWaitTimeoutException::class)
         ->and(Db::get()->getTransactionNestingLevel())->toBe(1)
         ->and($versionSaves())->toBe(1);
+
+    // PHP frees the connection late, until then it keeps the row locked for the next test.
+    $holder->close();
 });
 
 it('saves an element after a lost connection kept the rollback-only mark', function () {
