@@ -16,6 +16,8 @@ to the html with a `<style>` tag because the image paths are also normalized.
 |-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | disableLogging()                  | Disables email logging - by default it is enabled                                                                                                                                                                 |
 | addSensitiveValues(...$values) | Shows the values as `***` in the email log. Add other forms of a value as well, for example the url-encoded one. A mail resent from the email log contains `***` instead of the values |
+| isOnBlocklist(Address) | Static helper that tells whether an address is on the email blocklist |
+| wasBlocked() | Tells whether the last `send()` sent nothing because all recipients are on the email blocklist |
 | setParams(array)                  | Sets the parameters to the request object and the Twig engine                                                                                                                                                     |
 | setParam($key, $value)            | Sets a single parameter to the request object and the Twig engine                                                                                                                                                 |
 | isValidEmailAddress(emailAddress) | Static helper to validate a email address                                                                                                                                                                         |

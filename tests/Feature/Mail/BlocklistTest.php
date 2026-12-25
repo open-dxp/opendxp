@@ -6,6 +6,7 @@ namespace OpenDxp\Tests\Feature\Mail;
 
 use Closure;
 use Exception;
+use Monolog\Handler\TestHandler;
 use OpenDxp\Event\MailEvents;
 use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Mail;
@@ -55,7 +56,9 @@ it('sends a mail only to the recipients that are not blocked', function (Closure
         ->and($readLog($mail->getLastLogEntry()))
         ->not->toContain('blocked@example.org')
         ->and($mail->getLastLogEntry()->getError())
-        ->toBeNull();
+        ->toBeNull()
+        ->and($mail->wasBlocked())
+        ->toBeFalse();
 })->with([
     'a recipient' => [
         fn (Mail $mail, string $address) => $mail->addTo($address),
@@ -70,6 +73,22 @@ it('sends a mail only to the recipients that are not blocked', function (Closure
         fn (Log $log) => $log->getBcc(),
     ],
 ]);
+
+it('writes a blocked recipient to the log without the email log', function () {
+    $handler = new TestHandler();
+    Container::get('monolog.logger.opendxp')->pushHandler($handler);
+
+    try {
+        $mail = newsMail();
+        $mail->disableLogging();
+        $mail->to('jane@example.org', 'blocked@example.org');
+        $mail->send($this->mailer);
+    } finally {
+        Container::get('monolog.logger.opendxp')->popHandler();
+    }
+
+    expect(array_column(array_column($handler->getRecords(), 'context'), 'address'))->toBe(['blocked@example.org']);
+});
 
 it('sends a mail to its carbon copy when its only recipient is blocked', function () {
     $mail = newsMail();
@@ -107,7 +126,9 @@ it('sends no mail when all recipients are blocked and logs it as blocked', funct
         ->and($mail->getLastLogEntry()->getTo())
         ->toBe('"Jane" <blocked@example.org>')
         ->and($mail->getTo())
-        ->toHaveCount(1);
+        ->toHaveCount(1)
+        ->and($mail->wasBlocked())
+        ->toBeTrue();
 });
 
 it('leaves out a blocked recipient with an international domain', function () {
