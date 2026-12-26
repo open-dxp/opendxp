@@ -30,13 +30,14 @@
 - [BUGFIX] The installer reads `OPENDXP_INSTALL_INSTALL_BUNDLES`
 - [BUGFIX] The installer warns about unknown bundles in `--install-bundles`
 - [BUGFIX] `opendxp:bundle:install` warns about a bundle without an installer
-- [ENHANCEMENT] Saving data objects, for example in imports, needs up to 38% fewer database queries. New dependencies are written in one transaction, so an element with many relations no longer waits for the disk once per relation
+- [ENHANCEMENT] Saving data objects needs fewer database queries
 - [BUGFIX] Object, asset and document listings ignore `setOrder()` without `setOrderKey()`
 - [BUGFIX] Installing on MySQL always marks the core migrations as executed
 - [BUGFIX] Addresses on the email blocklist no longer receive emails
 - [ENHANCEMENT] `Mail::wasBlocked()` and `Mail::isOnBlocklist()` query the email blocklist. See [OpenDXP Mail](doc/19_Development_Tools_and_Details/25_Email_Framework/01_OpenDxp_Mail.md)
 - [BUGFIX] Saving a new data object fails with a validation error if another object has its unique localized value
 - [BUGFIX] The email log keeps the text of emails sent without HTML
+- [BUGFIX] Listings and filters find an object and its children by an object brick that moved to another field
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

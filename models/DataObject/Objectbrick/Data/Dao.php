@@ -124,12 +124,13 @@ class Dao extends Model\Dao\AbstractDao
             $data['fieldname'] = $this->model->getFieldname();
 
             $this->inheritanceHelper->resetFieldsToCheck();
-            $inheritanceEnabled = $object->getClass()->getAllowInherit();
-            $oldData = !$inheritanceEnabled ? null : $this->db->fetchAssociative(
+            $oldRows = $this->db->fetchAllAssociative(
                 sprintf('SELECT * FROM %s WHERE id = ?', $querytable),
                 [$object->getId()]
             );
+            $oldData = $oldRows[0] ?? false;
 
+            $inheritanceEnabled = $object->getClass()->getAllowInherit();
             $parentData = null;
             if ($inheritanceEnabled) {
                 // get the next suitable parent for inheritance
@@ -234,6 +235,8 @@ class Dao extends Model\Dao\AbstractDao
                 }
             }
 
+            // Deleting before the parent row is locked could cause a deadlock with a save of the parent.
+            $this->deleteRowsOfFormerFields($object, $querytable, $oldRows);
             Helper::insertOrUpdateByPrimaryKey($this->db, $querytable, $data);
 
             if ($inheritanceEnabled) {
@@ -374,5 +377,31 @@ class Dao extends Model\Dao\AbstractDao
             ),
             $params
         );
+    }
+
+    /**
+     * Deletes the rows of fields that no longer allow the brick.
+     *
+     * Listings and inheritance read the rows of an object by its ID only.
+     *
+     * @param list<array<string, mixed>> $rows
+     */
+    private function deleteRowsOfFormerFields(DataObject\Concrete $object, string $queryTable, array $rows): void
+    {
+        foreach ($rows as $row) {
+            $field = $object->getClass()->getFieldDefinition($row['fieldname'], ['suppressEnrichment' => true]);
+
+            if (
+                $field instanceof DataObject\ClassDefinition\Data\Objectbricks &&
+                in_array($this->model->getType(), $field->getAllowedTypes(), true)
+            ) {
+                continue;
+            }
+
+            $this->db->delete($queryTable, [
+                'id' => $object->getId(),
+                'fieldname' => $row['fieldname'],
+            ]);
+        }
     }
 }
