@@ -48,6 +48,7 @@ use OpenDxp\Model\Asset\MetaData\ClassDefinition\Data\Data;
 use OpenDxp\Model\Asset\MetaData\ClassDefinition\Data\DataDefinitionInterface;
 use OpenDxp\Model\Element\DuplicateFullPathException;
 use OpenDxp\Model\Element\ElementInterface;
+use OpenDxp\Model\Element\SaveBatch;
 use OpenDxp\Model\Element\Service;
 use OpenDxp\Model\Element\Traits\ScheduledTasksTrait;
 use OpenDxp\Model\Element\ValidationException;
@@ -509,6 +510,9 @@ class Asset extends Element\AbstractElement
                     $oldPath = null;
                     if ($isUpdate) {
                         $oldPath = $this->getDao()->getCurrentFullPath();
+                        if ($this->getDataChanged() || $oldPath !== $this->getRealFullPath()) {
+                            SaveBatch::assertNoFileChange();
+                        }
                     }
 
                     $this->update($parameters);
@@ -988,6 +992,7 @@ class Asset extends Element\AbstractElement
         if ($this->getId() == 1) {
             throw new Exception('root-node cannot be deleted');
         }
+        SaveBatch::assertNoFileChange();
 
         $this->dispatchEvent(new AssetEvent($this), AssetEvents::PRE_DELETE);
 

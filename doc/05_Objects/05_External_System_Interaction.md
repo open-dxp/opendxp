@@ -59,6 +59,37 @@ class AwesomeCommand extends AbstractCommand
 Thus, with very few lines of codes importer scripts can be implemented to populate data objects. Please have a look at 
 OpenDxp\Console how to integrate your custom CLI scripts to the [OpenDXP console](../19_Development_Tools_and_Details/11_Console_CLI.md).
 
+### Saving many objects at once
+Each `save()` waits until the database has written its transaction to disk. An import is much faster if it saves many
+objects in one transaction with `SaveBatch`:
+
+```php
+use OpenDxp\Model\DataObject;
+use OpenDxp\Model\Element\SaveBatch;
+
+foreach (array_chunk($rows, 100) as $chunk) {
+    SaveBatch::run(function () use ($chunk) {
+        foreach ($chunk as $row) {
+            $o = DataObject\News::getByPath('/news/' . $row['key']) ?? new DataObject\News();
+            // set the values
+            $o->save();
+        }
+    });
+
+    \OpenDxp::collectGarbage();
+}
+```
+
+- If an exception leaves the callback, no object of the batch is saved. If the callback catches the exception of a
+  `save()`, only that object is missing.
+- After a deadlock the whole batch is lost and every further `save()` in it throws. Load the objects again and repeat the
+  batch.
+- `POST_ADD` and `POST_UPDATE` events run before the batch is committed, so another system cannot read the new data yet.
+- You can add assets in a batch, but not delete or move them or give them new data, because a failed batch cannot bring
+  their files back.
+- After you add a language, save one object outside of a batch first. This creates the tables of the language, which would
+  commit a part of the batch.
+
 ## Export
 Export of data objects can be achieved programmatically similar to imports by using object listings and writing just a
 few lines of code.

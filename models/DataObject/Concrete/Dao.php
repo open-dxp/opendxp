@@ -252,12 +252,12 @@ class Dao extends Model\DataObject\AbstractObject\Dao
             // get data for query table
             $data = [];
             $this->getInheritanceHelper()->resetFieldsToCheck();
-            $oldData = $this->db->fetchAssociative(
+            $inheritanceEnabled = $this->model->getClass()->getAllowInherit();
+            $oldData = !$inheritanceEnabled ? null : $this->db->fetchAssociative(
                 sprintf('SELECT * FROM object_query_%s WHERE oo_id = ?', $this->model->getClassId()),
                 [$this->model->getId()]
             );
 
-            $inheritanceEnabled = $this->model->getClass()->getAllowInherit();
             $parentData = null;
             if ($inheritanceEnabled) {
                 // get the next suitable parent for inheritance
@@ -364,8 +364,7 @@ class Dao extends Model\DataObject\AbstractObject\Dao
             }
             $data['oo_id'] = $this->model->getId();
 
-            $tableName = 'object_query_' . $this->model->getClassId();
-            Helper::upsert($this->db, $tableName, $data, $this->getPrimaryKey($tableName));
+            Helper::insertOrUpdateByPrimaryKey($this->db, 'object_query_' . $this->model->getClassId(), $data);
         } finally {
             DataObject::setGetInheritedValues($inheritedValues);
         }

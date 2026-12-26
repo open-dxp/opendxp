@@ -21,6 +21,9 @@
 - [BUGFIX] Moving a top-level tag keeps valid paths for its child tags. Filters with child tags missed elements before
 - [BUGFIX] Tags can no longer be moved below themselves or their child tags. The request ran into the memory or time limit before
 - [ENHANCEMENT] Object bricks, field collections and many-to-many relations without metadata load with fewer database queries
+- [ENHANCEMENT] Saving data objects, for example in imports, needs up to 30% fewer database queries. New dependencies are written in one transaction, so an element with many relations no longer waits for the disk once per relation
+- [NEW FEATURE] `SaveBatch::run()` saves many data objects in one transaction, so imports no longer wait for the disk twice per object. See [External System Interaction](doc/05_Objects/05_External_System_Interaction.md)
+- [ENHANCEMENT] The queue worker of the backend search writes up to 50 elements in one transaction. Restart the workers after the update, because a worker with the old code indexes only one element of a batch.
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
