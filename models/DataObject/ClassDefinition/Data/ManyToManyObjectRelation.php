@@ -115,13 +115,20 @@ class ManyToManyObjectRelation extends AbstractRelations implements QueryResourc
             'dirty' => false,
             'data' => [],
         ];
-        foreach ($data as $relation) {
-            $o = DataObject::getById((int) $relation['dest_id']);
-            if ($o instanceof DataObject\Concrete) {
-                $objects['data'][] = $o;
-            } else {
-                $objects['dirty'] = true;
+        $ids = array_map(static fn (array $relation): int => (int) $relation['dest_id'], $data);
+        Element\Service::prefetchElementsByIds('object', $ids);
+
+        try {
+            foreach ($ids as $id) {
+                $o = DataObject::getById($id);
+                if ($o instanceof DataObject\Concrete) {
+                    $objects['data'][] = $o;
+                } else {
+                    $objects['dirty'] = true;
+                }
             }
+        } finally {
+            Element\Service::invalidatePrefetchedElementsByIds('object', $ids);
         }
 
         //must return array - otherwise this means data is not loaded

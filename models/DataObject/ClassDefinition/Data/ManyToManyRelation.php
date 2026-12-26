@@ -209,20 +209,34 @@ class ManyToManyRelation extends AbstractRelations implements QueryResourcePersi
             'dirty' => false,
             'data' => [],
         ];
+        $idsByType = [];
         foreach ($data as $element) {
-            $e = null;
-            if ($element['type'] === 'object') {
-                $e = DataObject::getById((int) $element['dest_id']);
-            } elseif ($element['type'] === 'asset') {
-                $e = Asset::getById((int) $element['dest_id']);
-            } elseif ($element['type'] === 'document') {
-                $e = Document::getById((int) $element['dest_id']);
-            }
+            $idsByType[$element['type']][] = (int) $element['dest_id'];
+        }
+        foreach ($idsByType as $type => $ids) {
+            Element\Service::prefetchElementsByIds($type, $ids);
+        }
 
-            if ($e instanceof Element\ElementInterface) {
-                $elements['data'][] = $e;
-            } else {
-                $elements['dirty'] = true;
+        try {
+            foreach ($data as $element) {
+                $e = null;
+                if ($element['type'] === 'object') {
+                    $e = DataObject::getById((int) $element['dest_id']);
+                } elseif ($element['type'] === 'asset') {
+                    $e = Asset::getById((int) $element['dest_id']);
+                } elseif ($element['type'] === 'document') {
+                    $e = Document::getById((int) $element['dest_id']);
+                }
+
+                if ($e instanceof Element\ElementInterface) {
+                    $elements['data'][] = $e;
+                } else {
+                    $elements['dirty'] = true;
+                }
+            }
+        } finally {
+            foreach ($idsByType as $type => $ids) {
+                Element\Service::invalidatePrefetchedElementsByIds($type, $ids);
             }
         }
 

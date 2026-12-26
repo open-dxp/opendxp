@@ -47,12 +47,17 @@ class Dao extends Model\Dao\AbstractDao
 
         $values = [];
 
+        $definitions = [];
+        $tableNames = [];
         foreach ($fieldDef->getAllowedTypes() as $type) {
-            if (!$definition = DataObject\Fieldcollection\Definition::getByKey($type)) {
-                continue;
+            if ($definition = DataObject\Fieldcollection\Definition::getByKey($type)) {
+                $definitions[$type] = $definition;
+                $tableNames[$type] = $definition->getTableName($object->getClass());
             }
+        }
 
-            $tableName = $definition->getTableName($object->getClass());
+        foreach ($this->getTablesWithData($object, $tableNames) as $type => $tableName) {
+            $definition = $definitions[$type];
 
             try {
                 $results = $this->db->fetchAllAssociative(
@@ -258,5 +263,36 @@ class Dao extends Model\Dao\AbstractDao
         );
 
         return ['saveFieldcollectionRelations' => true, 'saveLocalizedRelations' => true];
+    }
+
+    /**
+     * A field can allow many types while an object uses only a few of them. One query finds those, instead of one query
+     * for each allowed type.
+     *
+     * @param array<string, string> $tableNames type => table
+     *
+     * @return array<string, string>
+     */
+    protected function getTablesWithData(DataObject\Concrete $object, array $tableNames): array
+    {
+        if (count($tableNames) < 3) {
+            return $tableNames;
+        }
+
+        $selects = [];
+        $parameters = [];
+        foreach ($tableNames as $type => $tableName) {
+            $selects[] = sprintf('SELECT ? FROM %s WHERE id = ? AND fieldname = ?', $this->db->quoteIdentifier($tableName));
+            array_push($parameters, $type, $object->getId(), $this->model->getFieldname());
+        }
+
+        try {
+            $types = $this->db->fetchFirstColumn(implode(' UNION ', $selects), $parameters);
+        } catch (Exception) {
+            // load() handles the errors of a single table
+            return $tableNames;
+        }
+
+        return array_intersect_key($tableNames, array_flip($types));
     }
 }

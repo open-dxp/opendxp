@@ -212,11 +212,12 @@ CONDITION
                     $localizedTable = 'object_brick_localized_query_' . $ob . '_' . $this->model->getClassId() . '_' . $langugage;
                     $name = $ob . '_localized';
 
-                    // add join
+                    // add join, with the whole primary key the database skips it if nothing uses it
                     $queryBuilder->leftJoin($this->getTableName(), $localizedTable, $this->db->quoteIdentifier($name),
                         <<<CONDITION
 1
 AND {$this->db->quoteIdentifier($name)}.ooo_id = {$this->db->quoteIdentifier($this->getTableName())}.id
+AND {$this->db->quoteIdentifier($name)}.language = {$this->db->quote($langugage)}
 CONDITION
                     );
                 }
