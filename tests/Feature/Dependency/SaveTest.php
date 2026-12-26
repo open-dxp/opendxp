@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Dependency;
 
 use OpenDxp\Model\Element\ElementInterface;
+use OpenDxp\Model\Element\SaveBatch;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetImageFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
@@ -44,6 +45,14 @@ it('records a dependency for every related element', function () {
     $source = TestFieldTypesFactory::createOne(['multihref' => $targets]);
 
     expect(requiredIdsOf($source))->toEqualCanonicalizing(elementIds($targets));
+});
+
+it('records the dependencies of an element that is saved in a batch', function () {
+    $target = TestFieldTypesFactory::createOne();
+
+    $source = SaveBatch::run(static fn () => TestFieldTypesFactory::createOne(['multihref' => [$target]]));
+
+    expect(requiredIdsOf($source))->toBe([$target->getId()]);
 });
 
 it('drops the dependency of a removed relation', function () {

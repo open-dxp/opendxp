@@ -20,6 +20,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Exception;
 use OpenDxp;
+use OpenDxp\Db\Helper;
 use OpenDxp\Logger;
 use OpenDxp\Messenger\SanityCheckMessage;
 use OpenDxp\Model;
@@ -301,17 +302,24 @@ class Dao extends Model\Dao\AbstractDao
             $this->db->executeStatement('DELETE FROM dependencies WHERE id IN (?)', [$idsForDeletion], [ArrayParameterType::INTEGER]);
         }
 
-        foreach ($newData as $target) {
-            try {
-                $this->db->insert('dependencies', [
-                    'sourceid' => $this->model->getSourceId(),
-                    'sourcetype' => $this->model->getSourceType(),
-                    'targetid' => $target['id'],
-                    'targettype' => $target['type'],
-                ]);
-            } catch (UniqueConstraintViolationException) {
-            }
+        if (!$newData) {
+            return;
         }
+
+        // one transaction, because otherwise each insert waits for the disk
+        Helper::transactional($this->db, function () use ($newData): void {
+            foreach ($newData as $target) {
+                try {
+                    $this->db->insert('dependencies', [
+                        'sourceid' => $this->model->getSourceId(),
+                        'sourcetype' => $this->model->getSourceType(),
+                        'targetid' => $target['id'],
+                        'targettype' => $target['type'],
+                    ]);
+                } catch (UniqueConstraintViolationException) {
+                }
+            }
+        });
     }
 
     /**

@@ -228,25 +228,10 @@ class Dao extends Model\Dao\AbstractDao
                 $storeTable = $this->getTableName();
                 $queryTable = $this->getQueryTableName().'_'.$language;
 
-                try {
-                    if ((isset($params['newParent']) && $params['newParent']) || !isset($params['isUpdate']) || !$params['isUpdate'] || $this->model->isLanguageDirty(
-                        $language
-                    )) {
-                        Helper::upsert($this->db, $storeTable, $insertData, $this->getPrimaryKey($storeTable));
-                    }
-                } catch (TableNotFoundException) {
-                    // if the table doesn't exist -> create it! deferred creation for object bricks ...
-                    try {
-                        $this->db->rollBack();
-                    } catch (Exception $er) {
-                        // PDO adapter throws exceptions if rollback fails
-                        Logger::info((string) $er);
-                    }
-
-                    $this->createUpdateTable();
-
-                    // throw exception which gets caught in AbstractObject::save() -> retry saving
-                    throw new LanguageTableDoesNotExistException('missing table created, start next run ... ;-)');
+                if ((isset($params['newParent']) && $params['newParent']) || !isset($params['isUpdate']) || !$params['isUpdate'] || $this->model->isLanguageDirty(
+                    $language
+                )) {
+                    Helper::upsert($this->db, $storeTable, $insertData, $this->getPrimaryKey($storeTable));
                 }
 
                 if ($container instanceof DataObject\ClassDefinition || $container instanceof DataObject\Objectbrick\Definition) {
@@ -262,42 +247,18 @@ class Dao extends Model\Dao\AbstractDao
                         $queryTable
                     );
                     $this->inheritanceHelper->resetFieldsToCheck();
-                    $sql = 'SELECT * FROM ' . $queryTable . ' WHERE ooo_id = ? AND language = ?';
-
-                    $oldData = [];
-
-                    try {
-                        $oldData = $this->db->fetchAssociative($sql, [$object->getId(), $language]);
-                    } catch (TableNotFoundException) {
-                        // if the table doesn't exist -> create it!
-
-                        // the following is to ensure consistent data and atomic transactions, while having the flexibility
-                        // to add new languages on the fly without saving all classes having localized fields
-
-                        // first we need to roll back all modifications, because otherwise they would be implicitly committed
-                        // by the following DDL
-                        try {
-                            $this->db->rollBack();
-                        } catch (Exception $er) {
-                            // PDO adapter throws exceptions if rollback fails
-                            Logger::info((string) $er);
-                        }
-
-                        // this creates the missing table
-                        $this->createUpdateTable();
-
-                        // at this point we throw an exception so that the transaction gets repeated in DataObject::save()
-                        throw new LanguageTableDoesNotExistException('missing table created, start next run ... ;-)');
-                    }
-
                     // get fields which shouldn't be updated
                     $untouchable = [];
 
                     // @TODO: currently we do not support lazyloading in localized fields
 
                     $inheritanceEnabled = $object->getClass()->getAllowInherit();
+                    $oldData = null;
                     $parentData = null;
                     if ($inheritanceEnabled) {
+                        $sql = 'SELECT * FROM ' . $queryTable . ' WHERE ooo_id = ? AND language = ?';
+                        $oldData = $this->db->fetchAssociative($sql, [$object->getId(), $language]);
+
                         // get the next suitable parent for inheritance
                         $parentForInheritance = $object->getNextParentForInheritance();
                         if ($parentForInheritance) {
@@ -411,7 +372,7 @@ class Dao extends Model\Dao\AbstractDao
                     }
 
                     $queryTable = $this->getQueryTableName().'_'.$language;
-                    Helper::upsert($this->db, $queryTable, $data, $this->getPrimaryKey($queryTable));
+                    Helper::insertOrUpdateByPrimaryKey($this->db, $queryTable, $data);
                     if ($inheritanceEnabled) {
                         $context = $params['context'] ?? [];
                         if ($context['containerType'] === 'objectbrick') {
@@ -432,6 +393,20 @@ class Dao extends Model\Dao\AbstractDao
                     }
                     $this->inheritanceHelper->resetFieldsToCheck();
                 }
+            } catch (TableNotFoundException $e) {
+                // A new language has no table yet, so it can be added without saving all classes. Roll back first,
+                // because the following DDL would commit the changes.
+                try {
+                    $this->db->rollBack();
+                } catch (Exception $er) {
+                    // PDO adapter throws exceptions if rollback fails
+                    Logger::info((string) $er);
+                }
+
+                $this->createUpdateTable();
+
+                // gets caught in AbstractObject::save() -> retry saving
+                throw new LanguageTableDoesNotExistException('missing table created, start next run ... ;-)', 0, $e);
             } finally {
                 DataObject::setGetInheritedValues($inheritedValues);
             }

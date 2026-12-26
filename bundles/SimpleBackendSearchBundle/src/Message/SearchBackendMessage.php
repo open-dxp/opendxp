@@ -21,10 +21,22 @@ namespace OpenDxp\Bundle\SimpleBackendSearchBundle\Message;
  */
 class SearchBackendMessage
 {
+    /**
+     * Not promoted, so that messages from before an update get the default.
+     *
+     * @var list<int>
+     */
+    protected array $moreIds = [];
+
+    /**
+     * @param list<int> $moreIds further elements of the same type
+     */
     public function __construct(
         protected string $type,
-        protected int $id
+        protected int $id,
+        array $moreIds = []
     ) {
+        $this->moreIds = $moreIds;
     }
 
     public function getType(): string
@@ -35,5 +47,13 @@ class SearchBackendMessage
     public function getId(): int
     {
         return $this->id;
+    }
+
+    /**
+     * @return non-empty-list<int>
+     */
+    public function getIds(): array
+    {
+        return [$this->id, ...$this->moreIds];
     }
 }

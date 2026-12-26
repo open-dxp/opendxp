@@ -25,10 +25,16 @@ function createDeadlockRows(): void
     Db::get()->executeStatement(
         'CREATE TABLE IF NOT EXISTS deadlock_rows (id INT PRIMARY KEY, counter INT) ENGINE=InnoDB',
     );
-    Db::get()->executeStatement(sprintf(
+    $inserted = Db::get()->executeStatement(sprintf(
         'INSERT IGNORE INTO deadlock_rows VALUES %s',
         implode(', ', array_map(static fn (int $id): string => sprintf('(%d, 0)', $id), range(1, 1000))),
     ));
+
+    if ($inserted > 0) {
+        // MySQL can keep the statistics of the empty table. It then updates the rows with a full scan, which locks all
+        // of them, and no deadlock happens.
+        Db::get()->fetchAllAssociative('ANALYZE TABLE deadlock_rows');
+    }
 }
 
 function createConnection(): Connection
