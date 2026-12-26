@@ -380,10 +380,6 @@ class Dao extends Model\Dao\AbstractDao
     }
 
     /**
-     * Deletes the rows of fields that no longer allow the brick.
-     *
-     * Listings and inheritance read the rows of an object by its ID only.
-     *
      * @param list<array<string, mixed>> $rows
      */
     private function deleteRowsOfFormerFields(DataObject\Concrete $object, string $queryTable, array $rows): void
