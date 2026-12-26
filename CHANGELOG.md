@@ -21,6 +21,7 @@
 - [BUGFIX] Moving a top-level tag keeps valid paths for its child tags. Filters with child tags missed elements before
 - [BUGFIX] Tags can no longer be moved below themselves or their child tags. The request ran into the memory or time limit before
 - [ENHANCEMENT] Object bricks, field collections and many-to-many relations without metadata load with fewer database queries
+- [BUGFIX] Saving an object brick that moved to another field no longer leaves duplicates and outdated inherited values in listings
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
