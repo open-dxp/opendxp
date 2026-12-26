@@ -191,7 +191,6 @@ class Dao extends Model\Element\Dao
     public function delete(): void
     {
         $this->db->delete('documents', ['id' => $this->model->getId()]);
-        $this->forgetLocks('document');
     }
 
     /**
@@ -245,7 +244,6 @@ class Dao extends Model\Element\Dao
             'UPDATE documents SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE ?',
             [$newPath . '/', $oldPath . '/', $userId, $childPathPattern]
         );
-        $this->forgetLocks('document');
 
         //update documents child permission paths
         $this->db->executeStatement(
@@ -474,11 +472,6 @@ class Dao extends Model\Element\Dao
      */
     public function isLocked(): bool
     {
-        $isLocked = $this->isLockedByKnownLocks('document');
-        if ($isLocked !== null) {
-            return $isLocked;
-        }
-
         // check for an locked element below this element
         $belowLocks = $this->db->fetchOne(
             'SELECT tree_locks.id FROM tree_locks
@@ -516,7 +509,6 @@ class Dao extends Model\Element\Dao
                 'locked' => $this->model->getLocked(),
             ]);
         }
-        $this->forgetLocks('document');
     }
 
     /**
@@ -534,7 +526,6 @@ class Dao extends Model\Element\Dao
             [$lockIds],
             [ArrayParameterType::INTEGER]
         );
-        $this->forgetLocks('document');
 
         return $lockIds;
     }

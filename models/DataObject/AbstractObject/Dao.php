@@ -153,7 +153,6 @@ class Dao extends Model\Element\Dao
                 'locked' => $this->model->getLocked(),
             ]);
         }
-        $this->forgetLocks('object');
     }
 
     /**
@@ -162,7 +161,6 @@ class Dao extends Model\Element\Dao
     public function delete(): void
     {
         $this->db->delete('objects', ['id' => $this->model->getId()]);
-        $this->forgetLocks('object');
     }
 
     public function updateWorkspaces(): void
@@ -209,7 +207,6 @@ class Dao extends Model\Element\Dao
                 'UPDATE objects SET `path` = CONCAT(?, SUBSTRING(`path`, CHAR_LENGTH(?) + 1)), userModification = ? WHERE `path` LIKE ?',
                 [$newPath . '/', $oldPath . '/', $userId, $childPathPattern]
             );
-            $this->forgetLocks('object');
 
             //update object child permission paths
             $this->db->executeStatement(
@@ -529,11 +526,6 @@ class Dao extends Model\Element\Dao
 
     public function isLocked(): bool
     {
-        $isLocked = $this->isLockedByKnownLocks('object');
-        if ($isLocked !== null) {
-            return $isLocked;
-        }
-
         // check for an locked element below this element
         $belowLocks = $this->db->fetchOne(
             'SELECT tree_locks.id FROM tree_locks INNER JOIN objects ON tree_locks.id = objects.id WHERE objects.path LIKE ? AND tree_locks.type = "object" AND tree_locks.locked IS NOT NULL AND tree_locks.locked != "" LIMIT 1',
@@ -566,7 +558,6 @@ class Dao extends Model\Element\Dao
             [$lockIds],
             [ArrayParameterType::INTEGER]
         );
-        $this->forgetLocks('object');
 
         return $lockIds;
     }

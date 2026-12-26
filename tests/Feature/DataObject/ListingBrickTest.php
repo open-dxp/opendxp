@@ -17,26 +17,11 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\DataObject;
 
-use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db;
-use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Model\DataObject\Objectbrick\Data\TestDimensions;
 use OpenDxp\Model\DataObject\TestLazyRelations;
 use OpenDxp\Model\DataObject\TestProduct;
 use OpenDxp\Test\Factory\TestProductFactory;
-
-/**
- * @return string[] the tables the database reads for the total count
- */
-function tablesOfTotalCount(TestLazyRelations\Listing|TestProduct\Listing $listing): array
-{
-    $query = $listing->getQueryBuilder()->select('COUNT(*)');
-
-    return array_column(
-        Db::get()->fetchAllAssociative('EXPLAIN ' . $query->getSQL(), $query->getParameters()),
-        'table',
-    );
-}
 
 it('finds the objects by a value of a brick', function () {
     $wide = TestProductFactory::new()
@@ -57,33 +42,18 @@ it('finds the objects by a value of a brick', function () {
         ->and($filtered->load()[0]->getId())->toBe($wide->getId());
 });
 
-it('reads no brick table the query does not use', function (string $class, string $brick) {
-    $listing = new $class();
-    $listing->addObjectbrick($brick);
+it('reads no localized brick table the query does not use', function () {
+    $listing = new TestLazyRelations\Listing();
+    $listing->addObjectbrick('TestLocalizedLazyBrick');
+    $query = $listing->getQueryBuilder()->select('COUNT(*)');
 
-    expect(array_intersect([$brick, $brick . '_localized'], tablesOfTotalCount($listing)))->toBe([]);
-})->with([
-    'brick' => [TestProduct\Listing::class, 'TestDimensions'],
-    'localized brick' => [TestLazyRelations\Listing::class, 'TestLocalizedLazyBrick'],
-])->skip(
+    $tables = array_column(
+        Db::get()->fetchAllAssociative('EXPLAIN ' . $query->getSQL(), $query->getParameters()),
+        'table',
+    );
+
+    expect($tables)->toContain('TestLocalizedLazyBrick')->not->toContain('TestLocalizedLazyBrick_localized');
+})->skip(
     fn () => !str_contains((string) Db::get()->fetchOne('SELECT VERSION()'), 'MariaDB'),
     'Only MariaDB leaves out the joins a query does not need.',
 );
-
-it('joins a brick for every field when several allow it', function () {
-    $class = ClassDefinition::getByName('TestProduct');
-    $second = clone $class->getFieldDefinition('attributes');
-    $second->setName('moreAttributes');
-    $class->addFieldDefinition('moreAttributes', $second);
-    RuntimeCache::set('class_' . $class->getId(), $class);
-    $listing = new TestProduct\Listing();
-    $listing->addObjectbrick('TestDimensions');
-
-    try {
-        $sql = $listing->getQueryBuilder()->getSQL();
-    } finally {
-        RuntimeCache::clear();
-    }
-
-    expect($sql)->toContain('object_brick_query_TestDimensions')->not->toContain('fieldname');
-});

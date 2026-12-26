@@ -18,7 +18,6 @@ namespace OpenDxp\Model\Element;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Exception;
-use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db\Helper;
 use OpenDxp\Model;
 use OpenDxp\Model\User;
@@ -30,10 +29,6 @@ use OpenDxp\Model\User;
  */
 abstract class Dao extends Model\Dao\AbstractDao
 {
-    private const int MAX_KNOWN_LOCKS = 500;
-
-    private const float KNOWN_LOCKS_LIFETIME = 1.0; // seconds
-
     /**
      * @return int[]
      *
@@ -204,71 +199,5 @@ abstract class Dao extends Model\Dao\AbstractDao
             [ParameterType::STRING, ArrayParameterType::INTEGER, ParameterType::INTEGER]);
 
         return (int)$permissionsChildren;
-    }
-
-    /**
-     * Lists ask for the lock of every element, so all locks are read at once and kept for a moment.
-     *
-     * @param 'asset'|'document'|'object' $type
-     *
-     * @return bool|null null if the locks are not kept and the element has to ask for its own
-     */
-    protected function isLockedByKnownLocks(string $type): ?bool
-    {
-        // The locks a transaction sees can disappear with a rollback.
-        if (!RuntimeCache::isEnabled() || $this->db->isTransactionActive()) {
-            return null;
-        }
-
-        $locks = $this->getKnownLocks($type);
-        if ($locks === null) {
-            return null;
-        }
-
-        $path = $this->model->getRealFullPath() . '/';
-        $propagated = [];
-        foreach ($locks as $lock) {
-            if (str_starts_with($lock['path'], $path)) {
-                return true;
-            }
-            if ($lock['locked'] === 'propagate') {
-                $propagated[] = (int) $lock['id'];
-            }
-        }
-
-        return $propagated !== [] && array_intersect($propagated, $this->getParentIds()) !== [];
-    }
-
-    /**
-     * @return list<array{id: int|string, path: string, locked: string}>|null null if there are too many locks to keep
-     */
-    private function getKnownLocks(string $type): ?array
-    {
-        $cacheKey = 'tree_locks_' . $type;
-        $known = RuntimeCache::isRegistered($cacheKey) ? RuntimeCache::get($cacheKey) : null;
-
-        // Other processes change locks too, a long running one has to see that.
-        if ($known === null || microtime(true) - $known['time'] > self::KNOWN_LOCKS_LIFETIME) {
-            $locks = $this->db->fetchAllAssociative(sprintf(
-                'SELECT elements.id, elements.path, tree_locks.locked FROM tree_locks
-                    INNER JOIN %ss elements ON tree_locks.id = elements.id
-                    WHERE tree_locks.type = ? AND tree_locks.locked IS NOT NULL AND tree_locks.locked != "" AND elements.path IS NOT NULL
-                    LIMIT %d',
-                $type,
-                self::MAX_KNOWN_LOCKS + 1,
-            ), [$type]);
-            $known = ['time' => microtime(true), 'locks' => count($locks) > self::MAX_KNOWN_LOCKS ? null : $locks];
-            RuntimeCache::set($cacheKey, $known);
-        }
-
-        return $known['locks'];
-    }
-
-    /**
-     * @param 'asset'|'document'|'object' $type
-     */
-    protected function forgetLocks(string $type): void
-    {
-        RuntimeCache::getInstance()->offsetUnset('tree_locks_' . $type);
     }
 }
