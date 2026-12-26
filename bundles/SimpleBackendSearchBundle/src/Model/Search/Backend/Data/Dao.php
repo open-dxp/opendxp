@@ -56,16 +56,10 @@ class Dao extends AbstractDao
 
     public function save(): void
     {
-        $sql = 'SELECT fullpath FROM search_backend_data WHERE id = :id AND maintype = :type';
-        $id = [
+        $oldFullPath = $this->db->fetchOne('SELECT fullpath FROM search_backend_data WHERE id = :id AND maintype = :type FOR UPDATE', [
             'id' => $this->model->getId()->getId(),
             'type' => $this->model->getId()->getType(),
-        ];
-        $oldFullPath = $this->db->fetchOne($sql, $id);
-        // for a missing row it would lock the gap, and workers that add elements would run into deadlocks
-        if ($oldFullPath !== false) {
-            $oldFullPath = $this->db->fetchOne($sql . ' FOR UPDATE', $id);
-        }
+        ]);
 
         if ($oldFullPath && $oldFullPath !== $this->model->getFullPath()) {
             $childPathPattern = Helper::escapeLike($oldFullPath) . '/%';
@@ -102,7 +96,7 @@ class Dao extends AbstractDao
             'properties' => $this->model->getProperties(),
         ];
 
-        Helper::insertOrUpdateByPrimaryKey($this->db, 'search_backend_data', $data);
+        Helper::upsert($this->db, 'search_backend_data', $data, $this->getPrimaryKey('search_backend_data'));
     }
 
     /**

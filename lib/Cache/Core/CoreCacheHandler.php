@@ -25,7 +25,6 @@ use OpenDxp\Model\Document\Hardlink\Wrapper\WrapperInterface;
 use OpenDxp\Model\Element\DeepCopy\CarbonPeriodFilter;
 use OpenDxp\Model\Element\ElementDumpStateInterface;
 use OpenDxp\Model\Element\ElementInterface;
-use OpenDxp\Model\Element\SaveBatch;
 use OpenDxp\Model\Element\Service;
 use OpenDxp\Model\Version\SetDumpStateFilter;
 use Psr\Log\LoggerAwareInterface;
@@ -247,17 +246,11 @@ class CoreCacheHandler implements LoggerAwareInterface, ResetInterface
 
         $item = $this->getItem($key);
 
-        return $this->isCurrent($item) ? $item->get() : false;
-    }
+        if ($item->isHit()) {
+            return $item->get();
+        }
 
-    /**
-     * An entry with a tag that a save batch has yet to clear is outdated for this process.
-     */
-    private function isCurrent(CacheItem $item): bool
-    {
-        return $item->isHit() && !(
-            SaveBatch::isActive() && array_intersect_key($item->getMetadata()[CacheItem::METADATA_TAGS] ?? [], $this->clearedTags)
-        );
+        return false;
     }
 
     /**
@@ -278,7 +271,7 @@ class CoreCacheHandler implements LoggerAwareInterface, ResetInterface
         }
 
         foreach ($this->pool->getItems($keys) as $key => $item) {
-            $this->prefetchedItems[$key] = $this->isCurrent($item) ? $item->get() : false;
+            $this->prefetchedItems[$key] = $item->isHit() ? $item->get() : false;
         }
     }
 
@@ -629,12 +622,6 @@ class CoreCacheHandler implements LoggerAwareInterface, ResetInterface
         // the tag-to-key mapping is unknown here, so conservatively drop all
         // prefetched entries
         $this->prefetchedItems = [];
-
-        if (SaveBatch::defer(self::class, $tags, $this->clearTags(...))) {
-            $this->addClearedTags(array_diff($tags, $this->shutdownTags, $this->tagsIgnoredOnClear));
-
-            return true;
-        }
 
         $this->writeLock->lock();
 

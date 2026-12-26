@@ -16,16 +16,19 @@ declare(strict_types=1);
 
 namespace OpenDxp\Tests\Feature\Schema;
 
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Db;
 use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Model\DataObject\Concrete;
+use OpenDxp\Tests\Support\MissingTableInput;
 
 afterEach(function () {
-    foreach (Db::get()->fetchFirstColumn("SELECT id FROM objects WHERE classId = 'LT'") as $id) {
+    foreach (Db::get()->fetchFirstColumn("SELECT id FROM objects WHERE classId IN ('LT', 'LM')") as $id) {
         Concrete::getById($id, ['force' => true])?->delete();
     }
     ClassDefinition::getById('LT')?->delete();
+    ClassDefinition::getById('LM')?->delete();
 });
 
 it('creates the missing table of a language while saving', function (bool $inheritance, bool $update) {
@@ -55,3 +58,17 @@ it('creates the missing table of a language while saving', function (bool $inher
     'for a new object' => [false],
     'for an existing object' => [true],
 ]);
+
+it('throws the original error when the table of a localized field type is missing', function () {
+    $class = createSchemaClass('LM', 'LanguageMissingTable');
+    $field = new MissingTableInput();
+    $field->setName('custom');
+    $class->getFieldDefinition('localizedfields')->addChild($field);
+    $class->save();
+    $object = new ('OpenDxp\\Model\\DataObject\\LanguageMissingTable')();
+    $object->setParentId(1);
+    $object->setKey('language-missing-table');
+    $object->setText('text', 'de');
+
+    expect(fn () => $object->save())->toThrow(TableNotFoundException::class, MissingTableInput::TABLE);
+});

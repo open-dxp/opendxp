@@ -24,7 +24,6 @@ use Doctrine\DBAL\Types\Type;
 use Exception;
 use LogicException;
 use OpenDxp\Logger;
-use OpenDxp\Model\Element\SaveBatch;
 use OpenDxp\Model\Element\ValidationException;
 use Throwable;
 
@@ -201,13 +200,11 @@ class Helper
             }
         }
 
-        if ($db->getTransactionNestingLevel() === $level && ($level === 0 || (!$isSavepointLost && !$db->isRollbackOnly()))) {
-            return true;
+        if ($db->getTransactionNestingLevel() !== $level) {
+            return false;
         }
 
-        SaveBatch::markTransactionAsLost();
-
-        return false;
+        return $level === 0 || (!$isSavepointLost && !$db->isRollbackOnly());
     }
 
     /**
@@ -215,7 +212,6 @@ class Helper
      */
     public static function beginTransaction(Connection $db): void
     {
-        SaveBatch::assertTransaction();
         $db->beginTransaction();
 
         // DBAL keeps the rollback-only mark when it loses the connection.

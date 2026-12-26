@@ -25,7 +25,6 @@ use OpenDxp\Event\DocumentEvents;
 use OpenDxp\Event\Model\AssetEvent;
 use OpenDxp\Event\Model\ElementEventInterface;
 use OpenDxp\Model\DataObject\Listing;
-use OpenDxp\Model\Element\SaveBatch;
 use OpenDxp\Model\Element\Service;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\EventDispatcher\GenericEvent;
@@ -71,16 +70,9 @@ class SearchBackendListener implements EventSubscriberInterface
         }
 
         $element = $e->getElement();
-        $type = Service::getElementType($element);
-        $dispatch = function (array $ids) use ($type): void {
-            foreach (array_chunk($ids, 50) as $chunk) {
-                $this->messengerBusOpendxpCore->dispatch(new SearchBackendMessage($type, array_shift($chunk), $chunk));
-            }
-        };
-
-        if (!SaveBatch::defer(self::class . $type, [$element->getId()], $dispatch)) {
-            $dispatch([$element->getId()]);
-        }
+        $this->messengerBusOpendxpCore->dispatch(
+            new SearchBackendMessage(Service::getElementType($element), $element->getId())
+        );
     }
 
     public function onPreDeleteElement(ElementEventInterface $e): void

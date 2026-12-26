@@ -30,7 +30,6 @@ use OpenDxp\Model\Element\Traits\DirtyIndicatorTrait;
 use OpenDxp\Model\User;
 use OpenDxp\Workflow\Manager;
 use Override;
-use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
 /**
  * @method Model\Document\Dao|Model\Asset\Dao|Model\DataObject\AbstractObject\Dao getDao()
@@ -409,9 +408,7 @@ abstract class AbstractElement extends Model\AbstractModel implements ElementInt
     {
         if (Config::getSystemConfiguration()['dependency']['enabled']) {
             OpenDxp::getContainer()->get('messenger.bus.opendxp-core')->dispatch(
-                new ElementDependenciesMessage(Service::getElementType($this), $this->getId()),
-                // A worker would not see the element before the batch is committed, so it is handled here.
-                SaveBatch::isActive() ? [new ReceivedStamp('save_batch')] : []
+                new ElementDependenciesMessage(Service::getElementType($this), $this->getId())
             );
         }
     }
