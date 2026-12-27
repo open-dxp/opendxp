@@ -18,6 +18,7 @@ namespace OpenDxp\Console;
 
 use Doctrine\Migrations\Tools\Console\Command\DoctrineCommand;
 use OpenDxp;
+use OpenDxp\Bundle\CoreBundle\Command\MaintenanceModeCommand;
 use OpenDxp\Event\System\ConsoleEvent;
 use OpenDxp\Event\SystemEvents;
 use OpenDxp\Migrations\FilteredMigrationsRepository;
@@ -65,7 +66,8 @@ final class Application extends \Symfony\Bundle\FrameworkBundle\Console\Applicat
         $dispatcher->addListener(ConsoleEvents::COMMAND, function (ConsoleCommandEvent $event) use ($kernel, $maintenanceModeHelper): void {
             // skip if maintenance mode is on and the flag is not set
             if (($maintenanceModeHelper->isActive()) &&
-                !$event->getInput()->getOption('ignore-maintenance-mode')
+                !$event->getInput()->getOption('ignore-maintenance-mode') &&
+                !($event->getCommand() instanceof MaintenanceModeCommand && $event->getInput()->getOption('disable'))
             ) {
                 throw new RuntimeException(
                     'In maintenance mode - set the flag --ignore-maintenance-mode to force execution!'

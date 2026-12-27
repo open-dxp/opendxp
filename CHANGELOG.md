@@ -2,6 +2,7 @@
 
 ## 1.6.0
 - [BUGFIX] Email address fields support quoted names such as `"Doe, John" <john@example.org>`
+- [BUGFIX] Disabling the maintenance mode and clearing the Symfony cache work in maintenance mode
 - [BUGFIX] Hardening: Version previews, the quick search and the object merger escape field values, option labels and field titles of data objects instead of printing them as markup. WYSIWYG texts and calculated values of the type `html` keep their markup
 - [BUGFIX] Hardening: `StructuredTable::getHtmlTable()` escapes its labels and cells instead of returning them as markup
 - [ENHANCEMENT] `Tag::setTagsForElement()` and `Tag::batchAssignTagsToElement()` dispatch the tag events for every assignment that changes. Deleting an asset dispatches the remove events of its tags after the asset is deleted

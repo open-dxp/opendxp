@@ -117,7 +117,7 @@ class CacheClearer
             $preparedOptions[] = '--' . $optionKey . (($optionValue === true) ? '' : '=' . $optionValue);
         }
 
-        $cmd = [Console::getPhpCli(), 'bin/console', $command, ...$preparedOptions];
+        $cmd = [Console::getPhpCli(), 'bin/console', $command, '--ignore-maintenance-mode', ...$preparedOptions];
 
         $process = new Process($cmd);
         $process
