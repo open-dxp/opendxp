@@ -19,6 +19,7 @@ namespace OpenDxp\Bundle\CoreBundle\Command\Bundle;
 
 use Exception;
 use OpenDxp\Bundle\CoreBundle\Command\Bundle\Helper\PostStateChange;
+use OpenDxp\Extension\Bundle\Installer\InstallerInterface;
 use OpenDxp\Extension\Bundle\OpenDxpBundleManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -52,6 +53,12 @@ class InstallCommand extends AbstractBundleCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $bundle = $this->getBundle();
+
+        if (!$this->bundleManager->getInstaller($bundle) instanceof InstallerInterface) {
+            $this->io->warning(sprintf('Bundle "%s" has no installer. It is enabled and needs no installation.', $bundle->getName()));
+
+            return Command::SUCCESS;
+        }
 
         if ($this->bundleManager->isInstalled($bundle)) {
             $this->io->success(sprintf('Bundle "%s" is already installed', $bundle->getName()));

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\InstallBundle\Command;
 
+use OpenDxp\Bundle\InstallBundle\BundleConfig\BundleReader;
 use OpenDxp\Bundle\InstallBundle\Event\BundleSetupEvent;
 use OpenDxp\Bundle\InstallBundle\Event\InstallerStepEvent;
 use OpenDxp\Bundle\InstallBundle\Event\InstallEvents;
@@ -51,7 +52,8 @@ class InstallCommand extends Command
 
     public function __construct(
         private readonly Installer $installer,
-        private readonly EventDispatcherInterface $eventDispatcher
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly BundleReader $bundleReader
     ) {
         parent::__construct();
     }
@@ -112,9 +114,19 @@ class InstallCommand extends Command
                 'group' => 'db_credentials',
             ],
             'install-bundles' => [
-                'description' => sprintf('Installable bundles: %s', $this->generateBundleDescription()),
+                'description' => sprintf('Comma separated bundles to install, by key or by fully qualified class name: installable bundles (%s) or composer bundles', $this->generateBundleDescription()),
                 'mode' => InputOption::VALUE_OPTIONAL,
                 'default' => false,
+                'group' => 'bundles',
+            ],
+            'with-installable-bundles' => [
+                'description' => 'Install all installable bundles',
+                'mode' => InputOption::VALUE_NONE,
+                'group' => 'bundles',
+            ],
+            'with-composer-bundles' => [
+                'description' => 'Install all composer bundles: the bundles listed in "extra.opendxp.bundles" of installed composer packages of type "opendxp-bundle"',
+                'mode' => InputOption::VALUE_NONE,
                 'group' => 'bundles',
             ],
         ];
@@ -200,23 +212,9 @@ class InstallCommand extends Command
         if ($input->getOption('skip-database-data-dump')) {
             $this->installer->setImportDatabaseDataDump(false);
         }
-        $bundleOption = $input->getOption('install-bundles');
-        if (false !== $bundleOption) {
-            $bundleSetupEvent = $this->installer->dispatchBundleSetupEvent();
-
-            $bundles = null === $bundleOption ? [] : explode(',', $bundleOption);
-
-            $installableBundles = $bundleSetupEvent->getInstallableBundles($bundles);
-            $this->installer->setBundlesToInstall($installableBundles, $bundleSetupEvent->getAvailableBundles(), $bundleSetupEvent->getExcludeBundlesFromPhpBundles());
-        }
-
         $this->io = new OpenDxpStyle($input, $output);
 
         foreach ($this->getOptions() as $name => $config) {
-            if (!$this->installerNeedsOption($config)) {
-                continue;
-            }
-
             $value = $input->getOption($name);
             $isDefaultValue = isset($config['default']) && $value === $config['default'];
 
@@ -238,8 +236,12 @@ class InstallCommand extends Command
 
             // set option values from env vars
             if ((!$value || $isDefaultValue) && $env = getenv($config['env'])) {
-                $input->setOption($name, $env);
+                $input->setOption($name, InputOption::VALUE_NONE === $config['mode'] ? filter_var($env, FILTER_VALIDATE_BOOL) : $env);
             }
+        }
+
+        if (!$input->isInteractive()) {
+            $this->selectBundles($input, false);
         }
     }
 
@@ -291,6 +293,8 @@ class InstallCommand extends Command
 
             $input->setOption($name, $value);
         }
+
+        $this->selectBundles($input, true);
     }
 
     private function installerNeedsOption(array $config): bool
@@ -304,15 +308,6 @@ class InstallCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        // dispatch a bundle config event here to manually add/remove bundles/recommendations
-        $bundleSetupEvent = $this->installer->dispatchBundleSetupEvent();
-
-        if (!empty($bundleSetupEvent->getBundles()) && !$input->getOption('install-bundles') && $input->isInteractive() && $this->io->confirm(sprintf('Do you want to install bundles? We recommend %s.', implode(', ', $bundleSetupEvent->getRecommendedBundles())), false)) {
-            $bundles = $this->io->choice('Which bundle(s) do you want to install? You can choose multiple e.g. 0,1,2,3 or just hit enter to install recommended bundles', array_keys($bundleSetupEvent->getBundles()), $this->getRecommendBundles($bundleSetupEvent), true);
-            $installableBundles = $bundleSetupEvent->getInstallableBundles($bundles);
-            $this->installer->setBundlesToInstall($installableBundles, $bundleSetupEvent->getAvailableBundles(), $bundleSetupEvent->getExcludeBundlesFromPhpBundles());
-        }
-
         if ($input->isInteractive() && !$this->io->confirm('This will install OpenDxp with the given settings. Do you want to continue?')) {
             return 0;
         }
@@ -423,14 +418,93 @@ class InstallCommand extends Command
         return implode(',', array_keys(Installer::INSTALLABLE_BUNDLES));
     }
 
-    private function getRecommendBundles(BundleSetupEvent $bundleSetupEvent): string
+    private function selectBundles(InputInterface $input, bool $askForUncoveredLists): void
     {
-        $installableBundleKeys = array_keys($bundleSetupEvent->getBundles());
-        $recommendedBundles = [];
-        foreach ($bundleSetupEvent->getRecommendedBundles() as $recBundle) {
-            $recommendedBundles[] = array_search($recBundle, $installableBundleKeys);
+        $bundleList = $input->getOption('install-bundles');
+        $hasBundleList = false !== $bundleList;
+        $withInstallableBundles = (bool) $input->getOption('with-installable-bundles');
+        $withComposerBundles = (bool) $input->getOption('with-composer-bundles');
+        $hasBundleOption = $hasBundleList || $withInstallableBundles || $withComposerBundles;
+        $askForBundles = $askForUncoveredLists && !$hasBundleList;
+
+        if (!$hasBundleOption && !$askForBundles) {
+            return;
         }
 
-        return implode(',', $recommendedBundles);
+        $bundleSetupEvent = $this->installer->dispatchBundleSetupEvent();
+        $recommendedBundles = array_filter(array_map(
+            $bundleSetupEvent->findBundleKey(...),
+            $bundleSetupEvent->getRecommendedBundles()
+        ));
+
+        $bundles = [];
+        if ($withInstallableBundles) {
+            array_push($bundles, ...array_keys($bundleSetupEvent->getBundles()));
+        } elseif ($askForBundles) {
+            array_push($bundles, ...$this->askForBundles('installable bundles', $bundleSetupEvent->getBundles(), $recommendedBundles));
+        }
+
+        if ($withComposerBundles) {
+            array_push($bundles, ...array_keys($bundleSetupEvent->getComposerBundles()));
+        } elseif ($askForBundles) {
+            array_push($bundles, ...$this->askForBundles('composer bundles', $bundleSetupEvent->getComposerBundles(), $recommendedBundles));
+        }
+
+        if (is_string($bundleList)) {
+            array_push($bundles, ...$this->getKnownBundles($bundleSetupEvent, $bundleList));
+        }
+
+        if ($hasBundleOption || $bundles !== []) {
+            $this->setBundlesToInstall($bundleSetupEvent, $bundles);
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getKnownBundles(BundleSetupEvent $bundleSetupEvent, string $bundleList): array
+    {
+        $knownBundles = [];
+        $unknownBundles = [];
+        foreach (array_filter(array_map(trim(...), explode(',', $bundleList))) as $requestedBundle) {
+            $key = $bundleSetupEvent->findBundleKey($requestedBundle);
+            if (null === $key) {
+                $unknownBundles[] = $requestedBundle;
+            } else {
+                $knownBundles[] = $key;
+            }
+        }
+
+        if ($unknownBundles !== []) {
+            $this->io->warning(sprintf('Ignoring unknown bundles: %s', implode(', ', $unknownBundles)));
+        }
+
+        return $knownBundles;
+    }
+
+    private function askForBundles(string $list, array $bundles, array $recommendedBundles): array
+    {
+        $choices = array_keys($bundles);
+        $preselectedBundles = [...$recommendedBundles, ...array_keys(array_intersect($bundles, $this->bundleReader->getRegisteredBundles()))];
+        $preselectedChoices = implode(',', array_keys(array_intersect($choices, $preselectedBundles)));
+
+        if ($bundles === [] || !$this->io->confirm(sprintf('Do you want to install %s? %d available.', $list, count($bundles)), '' !== $preselectedChoices)) {
+            return [];
+        }
+
+        if ('' === $preselectedChoices) {
+            return $this->io->choice(sprintf('Which %s do you want to install? You can choose multiple e.g. 0,1,2,3', $list), $choices, null, true);
+        }
+
+        return $this->io->choice(sprintf('Which %s do you want to install? You can choose multiple e.g. 0,1,2,3 or just hit enter to install the preselected ones', $list), $choices, $preselectedChoices, true);
+    }
+
+    private function setBundlesToInstall(BundleSetupEvent $bundleSetupEvent, array $bundles): void
+    {
+        $this->installer->setBundlesToInstall(
+            $bundleSetupEvent->getInstallableBundles($bundles),
+            $bundleSetupEvent->getAvailableBundles(),
+            $bundleSetupEvent->getExcludeBundlesFromPhpBundles()
+        );
     }
 }
