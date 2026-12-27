@@ -403,6 +403,11 @@ class Installer
                 'bit' => 'boolean',
             ];
 
+            $connection = $db->getWrappedConnection();
+            if ($connection instanceof ServerInfoAwareConnection) {
+                $dbConfig['server_version'] = $connection->getServerVersion();
+            }
+
             $doctrineConfig = [
                 'doctrine' => [
                     'dbal' => [
@@ -444,16 +449,6 @@ class Installer
             $this->dispatchStepEvent('setup_database');
 
             $errors = $this->setupDatabase($db, $userCredentials, $errors);
-
-            if (!$this->skipDatabaseConfig && in_array('write_database_config', $stepsToRun)) {
-                // now we're able to write the server version to the database.yaml
-                $connection = $db->getWrappedConnection();
-                if ($connection instanceof ServerInfoAwareConnection) {
-                    $writer = new ConfigWriter();
-                    $doctrineConfig['doctrine']['dbal']['connections']['default']['server_version'] = $connection->getServerVersion();
-                    $writer->writeDbConfig($doctrineConfig);
-                }
-            }
         }
 
         if (in_array('install_assets', $stepsToRun)) {
