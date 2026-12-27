@@ -54,6 +54,30 @@ class Helper
     }
 
     /**
+     * Same result as upsert() with a single statement. Only for tables whose primary key is the only unique index: with
+     * another one the statement would change the row of a different element instead of failing.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $data
+     */
+    public static function insertOrUpdateByPrimaryKey(Connection $connection, string $table, array $data): void
+    {
+        $columns = array_map($connection->quoteIdentifier(...), array_keys($data));
+
+        $connection->executeStatement(
+            sprintf(
+                'INSERT INTO %s (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
+                $connection->quoteIdentifier($table),
+                implode(', ', $columns),
+                implode(', ', array_fill(0, count($columns), '?')),
+                implode(', ', array_map(static fn (string $column): string => sprintf('%1$s = VALUES(%1$s)', $column), $columns))
+            ),
+            array_values($data)
+        );
+    }
+
+    /**
      * @deprecated since OpenDXP 1.3 and will be removed in 2.0.
      */
     public static function fetchPairs(Connection $db, string $sql, array $params = [], array $types = []): array

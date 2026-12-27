@@ -124,12 +124,12 @@ class Dao extends Model\Dao\AbstractDao
             $data['fieldname'] = $this->model->getFieldname();
 
             $this->inheritanceHelper->resetFieldsToCheck();
-            $oldData = $this->db->fetchAssociative(
+            $inheritanceEnabled = $object->getClass()->getAllowInherit();
+            $oldData = !$inheritanceEnabled ? null : $this->db->fetchAssociative(
                 sprintf('SELECT * FROM %s WHERE id = ?', $querytable),
                 [$object->getId()]
             );
 
-            $inheritanceEnabled = $object->getClass()->getAllowInherit();
             $parentData = null;
             if ($inheritanceEnabled) {
                 // get the next suitable parent for inheritance
@@ -234,7 +234,7 @@ class Dao extends Model\Dao\AbstractDao
                 }
             }
 
-            Helper::upsert($this->db, $querytable, $data, $this->getPrimaryKey($querytable));
+            Helper::insertOrUpdateByPrimaryKey($this->db, $querytable, $data);
 
             if ($inheritanceEnabled) {
                 $this->inheritanceHelper->doUpdate($object->getId(), true,

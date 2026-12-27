@@ -16,10 +16,12 @@
 namespace OpenDxp\Model\Dependency;
 
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Exception;
 use OpenDxp;
+use OpenDxp\Db\Helper;
 use OpenDxp\Logger;
 use OpenDxp\Messenger\SanityCheckMessage;
 use OpenDxp\Model;
@@ -301,17 +303,48 @@ class Dao extends Model\Dao\AbstractDao
             $this->db->executeStatement('DELETE FROM dependencies WHERE id IN (?)', [$idsForDeletion], [ArrayParameterType::INTEGER]);
         }
 
-        foreach ($newData as $target) {
+        if (!$newData) {
+            return;
+        }
+
+        $maxAttempts = 5;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $this->db->insert('dependencies', [
-                    'sourceid' => $this->model->getSourceId(),
-                    'sourcetype' => $this->model->getSourceType(),
-                    'targetid' => $target['id'],
-                    'targettype' => $target['type'],
-                ]);
-            } catch (UniqueConstraintViolationException) {
+                $this->insertInTransaction($newData);
+
+                return;
+            } catch (RetryableException $e) {
+                // a deadlock also rolls back an outer transaction, so only the caller can start that one again
+                if ($attempt === $maxAttempts || $this->db->getTransactionNestingLevel() > 0) {
+                    throw $e;
+                }
+
+                Logger::warn(sprintf('Saving the dependencies failed in attempt %d of %d: %s', $attempt, $maxAttempts, $e->getMessage()));
+                usleep(random_int(1, 5) * 100000);
             }
         }
+    }
+
+    /**
+     * One transaction, because otherwise each insert waits for the disk.
+     *
+     * @param list<array{type: string, id: int}> $targets
+     */
+    private function insertInTransaction(array $targets): void
+    {
+        Helper::transactional($this->db, function () use ($targets): void {
+            foreach ($targets as $target) {
+                try {
+                    $this->db->insert('dependencies', [
+                        'sourceid' => $this->model->getSourceId(),
+                        'sourcetype' => $this->model->getSourceType(),
+                        'targetid' => $target['id'],
+                        'targettype' => $target['type'],
+                    ]);
+                } catch (UniqueConstraintViolationException) {
+                }
+            }
+        });
     }
 
     /**
