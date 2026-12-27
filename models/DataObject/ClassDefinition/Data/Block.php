@@ -730,8 +730,8 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
             $data = $db->fetchOne($query);
             $data = $this->getDataFromResource($data, $object, $params);
         } elseif ($object instanceof DataObject\Localizedfield) {
-            $context = $params['context'];
-            $object = $context['object'];
+            $context = $params['context'] ?? null;
+            $object = $object->getObject();
             $containerType = $context['containerType'] ?? null;
 
             if ($containerType === 'fieldcollection') {
@@ -801,7 +801,8 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
             $data = $container->getObjectVar($this->getName());
         }
 
-        if ($this->getLazyLoading() && !$container->isLazyKeyLoaded($this->getName())) {
+        // A localized field has already loaded the block in the requested language.
+        if ($this->getLazyLoading() && !$container instanceof DataObject\Localizedfield && !$container->isLazyKeyLoaded($this->getName())) {
             $data = $this->load($container, $params);
 
             $setter = 'set' . ucfirst($this->getName());

@@ -140,6 +140,20 @@ it('keeps the references of a localized block through a save from the cache', fu
         ->toBe($image->getId());
 });
 
+it('reads a lazy localized block from the cache', function () {
+    $guide = TestGuideFactory::new()
+        ->withLocalizedValues('tips', ['de' => [['tipText' => new BlockElement('tipText', 'input', 'Tipp')]]])
+        ->create();
+    $guide->getClass()->getFieldDefinition('localizedfields')->getFieldDefinition('tips')->setLazyLoading(true);
+
+    $cached = cachedCopyOf($guide);
+
+    expect($cached->getTips('de')[0]['tipText']->getData())
+        ->toBe('Tipp')
+        ->and($cached->getTips('en'))
+        ->toBe([]);
+});
+
 it('reads the current relation of a block through another object', function () {
     $first = TestCategoryFactory::createOne();
     $second = TestCategoryFactory::createOne();
