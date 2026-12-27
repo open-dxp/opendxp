@@ -802,7 +802,11 @@ class Block extends Data implements CustomResourcePersistingInterface, ResourceP
         }
 
         // A localized field has already loaded the block in the requested language.
-        if ($this->getLazyLoading() && !$container instanceof DataObject\Localizedfield && !$container->isLazyKeyLoaded($this->getName())) {
+        if (
+            $this->getLazyLoading() &&
+            !$container instanceof DataObject\Localizedfield &&
+            !$container->isLazyKeyLoaded($this->getName())
+        ) {
             $data = $this->load($container, $params);
 
             $setter = 'set' . ucfirst($this->getName());
