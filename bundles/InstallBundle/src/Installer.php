@@ -41,9 +41,11 @@ use OpenDxp\Bundle\TinymceBundle\OpenDxpTinymceBundle;
 use OpenDxp\Bundle\UuidBundle\OpenDxpUuidBundle;
 use OpenDxp\Bundle\WordExportBundle\OpenDxpWordExportBundle;
 use OpenDxp\Bundle\XliffBundle\OpenDxpXliffBundle;
+use OpenDxp\Composer\PackageInfo;
 use OpenDxp\Config;
 use OpenDxp\Console\Style\OpenDxpStyle;
 use OpenDxp\Db\Helper;
+use OpenDxp\Extension\Bundle\OpenDxpBundleLocator;
 use OpenDxp\Model\Tool\SettingsStore;
 use OpenDxp\Security\CorePermission;
 use OpenDxp\Security\PermissionAttribute;
@@ -67,8 +69,6 @@ use Throwable;
  */
 class Installer
 {
-    public const array RECOMMENDED_BUNDLES = ['OpenDxpSimpleBackendSearchBundle'];
-
     public const array INSTALLABLE_BUNDLES = [
         'OpenDxpAdminBundle' => OpenDxpAdminBundle::class,
         'OpenDxpApplicationLoggerBundle' => OpenDxpApplicationLoggerBundle::class,
@@ -163,7 +163,10 @@ class Installer
 
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly EventDispatcherInterface $eventDispatcher
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly OpenDxpBundleLocator $bundleLocator = new OpenDxpBundleLocator(
+            new PackageInfo()
+        )
     ) {
     }
 
@@ -211,7 +214,18 @@ class Installer
 
     public function dispatchBundleSetupEvent(): BundleSetupEvent
     {
-        return $this->eventDispatcher->dispatch(new BundleSetupEvent(self::INSTALLABLE_BUNDLES, self::RECOMMENDED_BUNDLES), InstallEvents::EVENT_BUNDLE_SETUP);
+        return $this->eventDispatcher->dispatch(
+            new BundleSetupEvent(self::INSTALLABLE_BUNDLES, [], $this->bundleLocator->findDeclaredComposerBundles()),
+            InstallEvents::EVENT_BUNDLE_SETUP
+        );
+    }
+
+    /**
+     * @return list<class-string>
+     */
+    public function getBundlesToInstall(): array
+    {
+        return array_values($this->bundlesToInstall);
     }
 
     public function checkPrerequisites(?Connection $db = null): array

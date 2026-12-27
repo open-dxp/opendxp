@@ -75,9 +75,14 @@ class OpenDxpBundleLocator
     {
         $result = [];
 
+        $directories = array_unique(array_filter($paths, is_dir(...)));
+        if ($directories === []) {
+            return $result;
+        }
+
         $finder = new Finder();
         $finder
-            ->in(array_unique(array_filter($paths, is_dir(...))))
+            ->in($directories)
             ->name('*Bundle.php');
 
         /** @var SplFileInfo $file */
@@ -87,6 +92,24 @@ class OpenDxpBundleLocator
                 $this->processBundleClass($className, $result);
             }
         }
+
+        return $result;
+    }
+
+    /**
+     * @return list<class-string<OpenDxpBundleInterface>>
+     */
+    public function findDeclaredComposerBundles(): array
+    {
+        $result = [];
+        foreach ($this->composerPackageInfo->getInstalledPackages('opendxp-bundle') as $packageInfo) {
+            foreach ($this->getDeclaredBundles($packageInfo) as $bundle) {
+                $this->processBundleClass($bundle, $result);
+            }
+        }
+
+        $result = array_values($result);
+        sort($result);
 
         return $result;
     }
@@ -102,31 +125,31 @@ class OpenDxpBundleLocator
      */
     private function findComposerBundles(): array
     {
-        $openDxpBundles = $this->composerPackageInfo->getInstalledPackages('opendxp-bundle');
         $composerPaths = [];
 
         $result = [];
-        foreach ($openDxpBundles as $packageInfo) {
-            // if bundle explicitly defines bundles, use the config
+        foreach ($this->composerPackageInfo->getInstalledPackages('opendxp-bundle') as $packageInfo) {
             if (isset($packageInfo['extra']['opendxp'])) {
-                $cfg = $packageInfo['extra']['opendxp'];
-                if (isset($cfg['bundles']) && is_array($cfg['bundles'])) {
-                    foreach ($cfg['bundles'] as $bundle) {
-                        $this->processBundleClass($bundle, $result);
-                    }
+                foreach ($this->getDeclaredBundles($packageInfo) as $bundle) {
+                    $this->processBundleClass($bundle, $result);
                 }
             } else {
-                // add path to list of composer paths which will be processed via path search
                 $composerPaths[] = OPENDXP_COMPOSER_PATH . '/' . $packageInfo['name'];
             }
         }
 
-        // wildcard process composer paths which didn't have a dedicated bundle config entry
         if (count($composerPaths) > 0) {
             return [...$result, ...$this->findBundlesInPaths($composerPaths)];
         }
 
         return $result;
+    }
+
+    private function getDeclaredBundles(array $packageInfo): array
+    {
+        $bundles = $packageInfo['extra']['opendxp']['bundles'] ?? [];
+
+        return is_array($bundles) ? $bundles : [];
     }
 
     private function processBundleClass(string $bundle, array &$result): void

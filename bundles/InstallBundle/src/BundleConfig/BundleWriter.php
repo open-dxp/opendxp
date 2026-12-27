@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * OpenDXP
  *
@@ -20,9 +22,13 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 class BundleWriter
 {
+    public function __construct(private readonly BundleReader $reader = new BundleReader())
+    {
+    }
+
     public function addBundlesToConfig(array $bundles, array $availableBundles): void
     {
-        $bundlesPhpFile = OPENDXP_PROJECT_ROOT . '/config/bundles.php';
+        $bundlesPhpFile = $this->reader->getBundlesPhpFile();
 
         if (!file_exists($bundlesPhpFile)) {
             throw new FileNotFoundException("File \"$bundlesPhpFile\" not found!");
@@ -36,11 +42,7 @@ class BundleWriter
         }
 
         // get installed bundles, they have to stay in the bundles.php, but won't be installed a second time
-        $enabledBundles = include $bundlesPhpFile;
-
-        if (is_array($enabledBundles) && $enabledBundles !== []) {
-            $bundlesToInstall = [...$bundlesToInstall, ...$enabledBundles];
-        }
+        $bundlesToInstall = [...$bundlesToInstall, ...$this->reader->read()];
 
         File::putPhpFile($bundlesPhpFile, $this->buildContents($bundlesToInstall));
     }
