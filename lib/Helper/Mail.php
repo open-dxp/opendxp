@@ -389,7 +389,8 @@ CSS;
     public static function parseEmailAddressField(?string $emailString): array
     {
         $cleanedEmails = [];
-        $emailArray = preg_split('/,|;/', ($emailString ?? ''));
+        // A separator inside a quoted name belongs to the name.
+        $emailArray = preg_split('/"(?:\\\\.|[^"\\\\])*+"(?=\s*<)(*SKIP)(*FAIL)|[,;]/', $emailString ?? '');
         if ($emailArray) {
             foreach ($emailArray as $emailStringEntry) {
                 $entryAddress = trim($emailStringEntry);
@@ -397,7 +398,7 @@ CSS;
                 $matches = [];
                 if (preg_match('/(.*)<(.*)>/', $entryAddress, $matches)) {
                     $entryAddress = trim($matches[2]);
-                    $entryName = trim($matches[1]);
+                    $entryName = self::unquoteName(trim($matches[1]));
                 } elseif (preg_match('/(.*)\((.*)\)/', $entryAddress, $matches)) {
                     $entryAddress = trim($matches[1]);
                     $entryName = trim($matches[2]);
@@ -410,5 +411,14 @@ CSS;
         }
 
         return $cleanedEmails;
+    }
+
+    private static function unquoteName(string $name): string
+    {
+        if (!preg_match('/^"((?:\\\\.|[^"\\\\])*+)"$/', $name, $matches)) {
+            return $name;
+        }
+
+        return preg_replace('/\\\\(.)/', '$1', $matches[1]) ?? $name;
     }
 }
