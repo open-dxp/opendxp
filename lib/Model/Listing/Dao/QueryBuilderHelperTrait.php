@@ -113,7 +113,9 @@ trait QueryBuilderHelperTrait
                 $c++;
             }
 
-            $queryBuilder->orderBy(implode(', ', $parts), ' ');
+            if ($parts !== []) {
+                $queryBuilder->orderBy(implode(', ', $parts), ' ');
+            }
         }
     }
 
