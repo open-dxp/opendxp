@@ -15,7 +15,6 @@
 
 namespace OpenDxp\Model\DataObject\Objectbrick\Definition;
 
-use OpenDxp\Db\Helper;
 use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
 
@@ -93,48 +92,16 @@ class Dao extends Model\Dao\AbstractDao
         $existingColumnsQuery = $this->getValidTableColumns($tableQuery, false); // no caching of table definition
         $columnsToRemoveQuery = $existingColumnsQuery;
 
-        $protectedColumnsStore = ['id', 'fieldname'];
-        $protectedColumnsQuery = ['id', 'fieldname'];
-
         DataObject\ClassDefinition\Service::updateTableDefinitions($this->tableDefinitions, ([$tableStore, $tableQuery]));
 
-        $this->removeIndices($tableStore, $columnsToRemoveStore, $protectedColumnsStore);
-        $this->removeIndices($tableQuery, $columnsToRemoveQuery, $protectedColumnsQuery);
-
+        $columnsStore = [];
+        $columnsQuery = [];
         foreach ($this->model->getFieldDefinitions() as $value) {
-            $key = $value->getName();
-
-            if ($value instanceof DataObject\ClassDefinition\Data\ResourcePersistenceAwareInterface) {
-                // if a datafield requires more than one column in the datastore table => only for non-relation types
-                if (!$value->isRelationType()) {
-                    if (is_array($value->getColumnType())) {
-                        foreach ($value->getColumnType() as $fkey => $fvalue) {
-                            $this->addModifyColumn($tableStore, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                            $protectedColumnsStore[] = $key . '__' . $fkey;
-                        }
-                    } elseif ($value->getColumnType()) {
-                        $this->addModifyColumn($tableStore, $key, $value->getColumnType(), '', 'NULL');
-                        $protectedColumnsStore[] = $key;
-                    }
-                }
-
-                $this->addIndexToField($value, $tableStore, 'getColumnType', true);
+            // relations have no column in the store table
+            if (!$value->isRelationType()) {
+                $columnsStore += $this->getFieldColumns($value);
             }
-
-            if ($value instanceof DataObject\ClassDefinition\Data\QueryResourcePersistenceAwareInterface) {
-                // if a datafield requires more than one column in the query table
-                if (is_array($value->getQueryColumnType())) {
-                    foreach ($value->getQueryColumnType() as $fkey => $fvalue) {
-                        $this->addModifyColumn($tableQuery, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                        $protectedColumnsQuery[] = $key . '__' . $fkey;
-                    }
-                } elseif ($value->getQueryColumnType()) {
-                    $this->addModifyColumn($tableQuery, $key, $value->getQueryColumnType(), '', 'NULL');
-                    $protectedColumnsQuery[] = $key;
-                }
-
-                $this->addIndexToField($value, $tableQuery, 'getQueryColumnType');
-            }
+            $columnsQuery += $this->getFieldColumns($value, true);
 
             if ($value instanceof  DataObject\ClassDefinition\Data\Localizedfields) {
                 $value->classSaved(
@@ -149,8 +116,10 @@ class Dao extends Model\Dao\AbstractDao
             }
         }
 
-        $this->removeUnusedColumns($tableStore, $columnsToRemoveStore, $protectedColumnsStore);
-        $this->removeUnusedColumns($tableQuery, $columnsToRemoveQuery, $protectedColumnsQuery);
+        $this->updateColumns($tableStore, $columnsStore);
+        $this->updateColumns($tableQuery, $columnsQuery, true);
+        $this->removeUnusedColumns($tableStore, $columnsToRemoveStore, ['id', 'fieldname', ...array_keys($columnsStore)]);
+        $this->removeUnusedColumns($tableQuery, $columnsToRemoveQuery, ['id', 'fieldname', ...array_keys($columnsQuery)]);
     }
 
     public function classSaved(DataObject\ClassDefinition $classDefinition): void
@@ -159,23 +128,5 @@ class Dao extends Model\Dao\AbstractDao
         $tableQuery = $this->getTableName($classDefinition, true);
 
         $this->handleEncryption($classDefinition, [$tableQuery, $tableStore]);
-    }
-
-    protected function removeIndices(string $table, array $columnsToRemove, array $protectedColumns): void
-    {
-        if ($columnsToRemove) {
-            $indexPrefix = str_starts_with($table, 'object_brick_query_') ? 'p_index_' : 'u_index_';
-            foreach ($columnsToRemove as $value) {
-                if (!in_array(strtolower($value), $protectedColumns)) {
-                    Helper::queryIgnoreError($this->db, sprintf(
-                        'ALTER TABLE %s DROP INDEX %s;',
-                        $this->db->quoteIdentifier($table),
-                        $this->db->quoteIdentifier($indexPrefix . $value)
-                    ));
-                }
-            }
-
-            $this->resetValidTableColumnsCache($table);
-        }
     }
 }

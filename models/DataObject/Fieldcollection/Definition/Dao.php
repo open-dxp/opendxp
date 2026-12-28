@@ -65,26 +65,12 @@ class Dao extends Model\Dao\AbstractDao
 
         $existingColumns = $this->getValidTableColumns($table, false); // no caching of table definition
         $columnsToRemove = $existingColumns;
-        $protectedColums = ['id', 'index', 'fieldname'];
 
         DataObject\ClassDefinition\Service::updateTableDefinitions($this->tableDefinitions, ([$table]));
 
+        $columns = [];
         foreach ($this->model->getFieldDefinitions() as $value) {
-            $key = $value->getName();
-
-            if ($value instanceof DataObject\ClassDefinition\Data\ResourcePersistenceAwareInterface) {
-                if (is_array($value->getColumnType())) {
-                    // if a datafield requires more than one field
-                    foreach ($value->getColumnType() as $fkey => $fvalue) {
-                        $this->addModifyColumn($table, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                        $protectedColums[] = $key . '__' . $fkey;
-                    }
-                } elseif ($value->getColumnType()) {
-                    $this->addModifyColumn($table, $key, $value->getColumnType(), '', 'NULL');
-                    $protectedColums[] = $key;
-                }
-                $this->addIndexToField($value, $table, 'getColumnType', true, false, true);
-            }
+            $columns += $this->getFieldColumns($value);
 
             if ($value instanceof  DataObject\ClassDefinition\Data\Localizedfields) {
                 $value->classSaved(
@@ -99,8 +85,8 @@ class Dao extends Model\Dao\AbstractDao
             }
         }
 
-        $this->removeIndices($table, $columnsToRemove, $protectedColums);
-        $this->removeUnusedColumns($table, $columnsToRemove, $protectedColums);
+        $this->updateColumns($table, $columns, uniqueWith: ['fieldname']);
+        $this->removeUnusedColumns($table, $columnsToRemove, ['id', 'index', 'fieldname', ...array_keys($columns)]);
         $this->tableDefinitions = [];
     }
 

@@ -22,122 +22,90 @@ use OpenDxp\Model\DataObject;
  */
 trait Dao
 {
-    protected function addIndexToField(DataObject\ClassDefinition\Data $field, string $table, string $columnTypeGetter = 'getColumnType', bool $considerUniqueIndex = false, bool $isLocalized = false, bool $isFieldcollection = false): void
+    /**
+     * Returns the columns of a field, in the query table or in the store table.
+     *
+     * @return array<string, array{type: string, indexed: bool}>
+     */
+    protected function getFieldColumns(DataObject\ClassDefinition\Data $field, bool $query = false): array
     {
-        $columnType = $field->$columnTypeGetter();
-
-        $prefixes = [
-            'p_index_' => ['enabled' => !$considerUniqueIndex && $field->getIndex(), 'unique' => false],
-            'u_index_' => ['enabled' => $considerUniqueIndex && $field->getUnique(), 'unique' => true],
-
-        ];
-
-        foreach ($prefixes as $prefix => $config) {
-            $enabled = $config['enabled'];
-            $unique = $config['unique'];
-            $uniqueStr = $unique ? ' UNIQUE ' : '';
-
-            if ($enabled) {
-                if (is_array($columnType)) {
-                    // multicolumn field
-                    foreach (array_keys($columnType) as $fkey) {
-                        $indexName = $field->getName().'__'.$fkey;
-                        $columns = $this->buildIndexColumnList($indexName, $unique, $isLocalized, $isFieldcollection);
-                        if ($this->indexDoesNotExist($table, $prefix, $indexName)) {
-                            $this->db->executeQuery(sprintf(
-                                'ALTER TABLE %s ADD %sINDEX %s (%s);',
-                                $this->db->quoteIdentifier($table),
-                                $uniqueStr,
-                                $this->db->quoteIdentifier($prefix . $indexName),
-                                $columns
-                            ));
-                        }
-                    }
-                } else {
-                    // single -column field
-                    $indexName = $field->getName();
-                    $columns = $this->buildIndexColumnList($indexName, $unique, $isLocalized, $isFieldcollection);
-                    if ($this->indexDoesNotExist($table, $prefix, $indexName)) {
-                        $this->db->executeQuery(sprintf(
-                            'ALTER TABLE %s ADD %sINDEX %s (%s);',
-                            $this->db->quoteIdentifier($table),
-                            $uniqueStr,
-                            $this->db->quoteIdentifier($prefix . $indexName),
-                            $columns
-                        ));
-                    }
-                }
-            } elseif (is_array($columnType)) {
-                // multicolumn field
-                foreach (array_keys($columnType) as $fkey) {
-                    $indexName = $field->getName().'__'.$fkey;
-                    if ($this->indexExists($table, $prefix, $indexName)) {
-                        $this->db->executeQuery(sprintf(
-                            'ALTER TABLE %s DROP INDEX %s;',
-                            $this->db->quoteIdentifier($table),
-                            $this->db->quoteIdentifier($prefix . $indexName)
-                        ));
-                    }
-                }
-            } else {
-                // single -column field
-                $indexName = $field->getName();
-                if ($this->indexExists($table, $prefix, $indexName)) {
-                    $this->db->executeQuery(sprintf(
-                        'ALTER TABLE %s DROP INDEX %s;',
-                        $this->db->quoteIdentifier($table),
-                        $this->db->quoteIdentifier($prefix . $indexName)
-                    ));
-                }
-            }
+        $type = match (true) {
+            $query && $field instanceof DataObject\ClassDefinition\Data\QueryResourcePersistenceAwareInterface => $field->getQueryColumnType(),
+            !$query && $field instanceof DataObject\ClassDefinition\Data\ResourcePersistenceAwareInterface => $field->getColumnType(),
+            default => null,
+        };
+        if (!$type) {
+            return [];
         }
+
+        $indexed = $query ? $field->getIndex() : $field->getUnique();
+        if (!is_array($type)) {
+            return [$field->getName() => ['type' => $type, 'indexed' => $indexed]];
+        }
+
+        $columns = [];
+        foreach ($type as $key => $columnType) {
+            $columns[$field->getName() . '__' . $key] = ['type' => $columnType, 'indexed' => $indexed];
+        }
+
+        return $columns;
     }
 
-    private function buildIndexColumnList(string $indexName, bool $unique, bool $isLocalized, bool $isFieldcollection): string
+    /**
+     * Adds and changes columns and their indexes with one statement per kind of change. The kinds stay separate,
+     * because MySQL rebuilds the whole table when a statement combines a new column with another change.
+     *
+     * @param array<string, array{type: string, indexed: bool}> $columns
+     * @param string[] $uniqueWith further columns of the unique indexes
+     */
+    protected function updateColumns(string $table, array $columns, bool $query = false, array $uniqueWith = []): void
     {
-        $columns = [$this->db->quoteIdentifier($indexName)];
-        if ($unique) {
-            if ($isLocalized) {
-                $columns[] = $this->db->quoteIdentifier('language');
-            } elseif ($isFieldcollection) {
-                $columns[] = $this->db->quoteIdentifier('fieldname');
+        $existingColumns = [];
+        foreach ($this->getValidTableColumns($table, false) as $column) {
+            $existingColumns[strtolower($column)] = $column;
+        }
+        $existingIndexes = $this->getIndexNames($table);
+
+        $dropIndexes = $addColumns = $changeColumns = $addIndexes = [];
+        foreach ($columns as $name => ['type' => $type, 'indexed' => $indexed]) {
+            $column = $this->db->quoteIdentifier($name);
+            // case-insensitive, e.g. for a rename from myInput to myinput
+            $existingColumn = $existingColumns[strtolower($name)] ?? null;
+            if ($existingColumn === null) {
+                $addColumns[] = sprintf('ADD COLUMN %s %s NULL', $column, $type);
+            } elseif (!DataObject\ClassDefinition\Service::skipColumn($this->tableDefinitions, $table, $name, $type, '', 'NULL')) {
+                $changeColumns[] = sprintf('CHANGE COLUMN %s %s %s NULL', $this->db->quoteIdentifier($existingColumn), $column, $type);
+            }
+
+            $indexName = ($query ? 'p_index_' : 'u_index_') . $name;
+            $indexExists = in_array(strtolower($indexName), $existingIndexes, true);
+            if ($indexed && !$indexExists) {
+                $addIndexes[] = sprintf(
+                    'ADD %s %s (%s)',
+                    $query ? 'INDEX' : 'UNIQUE INDEX',
+                    $this->db->quoteIdentifier($indexName),
+                    implode(',', [$column, ...array_map($this->db->quoteIdentifier(...), $uniqueWith)])
+                );
+            } elseif (!$indexed && $indexExists) {
+                $dropIndexes[] = 'DROP INDEX ' . $this->db->quoteIdentifier($indexName);
             }
         }
 
-        return implode(',', $columns);
+        // an index has to go first, a column with an index cannot become a text column
+        $this->alterTable($table, $dropIndexes);
+        $this->alterTable($table, $addColumns);
+        $this->alterTable($table, $changeColumns);
+        $this->alterTable($table, $addIndexes);
     }
 
-    protected function addModifyColumn(string $table, string $colName, string $type, string $default, string $null): void
+    /**
+     * @param string[] $changes
+     */
+    private function alterTable(string $table, array $changes): void
     {
-        $existingColumns = $this->getValidTableColumns($table, false);
-
-        $existingColName = null;
-
-        // check for existing column case insensitive eg a rename from myInput to myinput
-        $matchingExisting = preg_grep('/^' . preg_quote($colName, '/') . '$/i', $existingColumns);
-        if (is_array($matchingExisting) && $matchingExisting !== []) {
-            $existingColName = current($matchingExisting);
-        }
-        if ($existingColName === null) {
-            $this->db->executeQuery(sprintf(
-                'ALTER TABLE %s ADD COLUMN %s %s%s %s;',
-                $this->db->quoteIdentifier($table),
-                $this->db->quoteIdentifier($colName),
-                $type,
-                $default,
-                $null
-            ));
+        if ($changes) {
+            $this->db->executeStatement(sprintf('ALTER TABLE %s %s', $this->db->quoteIdentifier($table), implode(', ', $changes)));
             $this->resetValidTableColumnsCache($table);
-        } elseif (!DataObject\ClassDefinition\Service::skipColumn($this->tableDefinitions, $table, $colName, $type, $default, $null)) {
-            $this->db->executeQuery(sprintf(
-                'ALTER TABLE %s CHANGE COLUMN %s %s %s%s %s;',
-                $this->db->quoteIdentifier($table),
-                $this->db->quoteIdentifier($existingColName),
-                $this->db->quoteIdentifier($colName),
-                $type,
-                $default,
-                $null
-            ));
         }
     }
 
@@ -147,18 +115,21 @@ trait Dao
      */
     protected function removeUnusedColumns(string $table, array $columnsToRemove, array $protectedColumns): void
     {
-        $dropColumns = [];
-        foreach ($columnsToRemove as $value) {
-            //if (!in_array($value, $protectedColumns)) {
-            if (!in_array(strtolower($value), array_map(strtolower(...), $protectedColumns))) {
-                $dropColumns[] = 'DROP COLUMN ' . $this->db->quoteIdentifier($value);
-                $this->removeIndices($table, [$value], []);
-            }
+        $columns = array_udiff($columnsToRemove, $protectedColumns, strcasecmp(...));
+        if (!$columns) {
+            return;
         }
-        if ($dropColumns) {
-            $this->db->executeQuery(sprintf('ALTER TABLE %s %s;', $this->db->quoteIdentifier($table), implode(', ', $dropColumns)));
-            $this->resetValidTableColumnsCache($table);
+
+        $indexes = [];
+        foreach ($columns as $column) {
+            $indexes[] = 'p_index_' . $column;
+            $indexes[] = 'u_index_' . $column;
         }
+        $indexes = array_uintersect($indexes, $this->getIndexNames($table), strcasecmp(...));
+
+        // separate statements, MySQL rebuilds the whole table to drop a column together with its index
+        $this->alterTable($table, array_map(fn (string $index) => 'DROP INDEX ' . $this->db->quoteIdentifier($index), $indexes));
+        $this->alterTable($table, array_map(fn (string $column) => 'DROP COLUMN ' . $this->db->quoteIdentifier($column), $columns));
     }
 
     /**
@@ -198,48 +169,13 @@ trait Dao
     }
 
     /**
-     * @param string[] $columnsToRemove
-     * @param string[] $protectedColumns
+     * @return string[] in lower case
      */
-    protected function removeIndices(string $table, array $columnsToRemove, array $protectedColumns): void
+    private function getIndexNames(string $table): array
     {
-        if ($columnsToRemove) {
-            $lowerCaseColumns = array_map(strtolower(...), $protectedColumns);
-            foreach ($columnsToRemove as $value) {
-                if (!in_array(strtolower($value), $lowerCaseColumns) && $this->indexExists($table, 'u_index_', $value)) {
-                    $this->db->executeQuery(sprintf(
-                        'ALTER TABLE %s DROP INDEX %s;',
-                        $this->db->quoteIdentifier($table),
-                        $this->db->quoteIdentifier('u_index_' . $value)
-                    ));
-                }
-            }
-            $this->resetValidTableColumnsCache($table);
-        }
-    }
-
-    /**
-     * For MariaDB, it would be possible to use 'ADD/DROP INDEX IF EXISTS' but this is not supported by MySQL
-     */
-    protected function indexExists(string $table, string $prefix, string $indexName): bool
-    {
-        $exist = $this->db->fetchFirstColumn(
-            'SELECT COUNT(*)
-            FROM information_schema.statistics
-            WHERE table_name = ?
-                AND index_name = ?
-                AND table_schema = DATABASE();',
-            [
-                $table,
-                $prefix . $indexName,
-            ]
-        );
-
-        return (count($exist) > 0) && ($exist[0] > 0);
-    }
-
-    protected function indexDoesNotExist(string $table, string $prefix, string $indexName): bool
-    {
-        return !$this->indexExists($table, $prefix, $indexName);
+        return array_map(strtolower(...), $this->db->fetchFirstColumn(
+            'SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ?',
+            [$table]
+        ));
     }
 }
