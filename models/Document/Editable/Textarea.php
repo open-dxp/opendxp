@@ -47,15 +47,17 @@ class Textarea extends Model\Document\Editable implements EditmodeDataInterface
 
     public function frontend()
     {
+        if(!$text = $this->text){
+            return '';
+        }
+        
         $config = $this->getConfig();
-
-        $text = $this->text;
         if (!isset($config['htmlspecialchars']) || $config['htmlspecialchars'] !== false) {
-            $text = htmlspecialchars($this->text);
+            $text = htmlspecialchars($text);
         }
 
         if (isset($config['nl2br']) && $config['nl2br']) {
-            return nl2br($text);
+            $text = nl2br($text);
         }
 
         return $text;
