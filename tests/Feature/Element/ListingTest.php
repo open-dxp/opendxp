@@ -73,3 +73,14 @@ it('counts the same once it was loaded', function (string $listing, string $fact
         ->and($elements->getTotalCount())
         ->toBe(6);
 })->with('listings');
+
+it('ignores an order without an order key', function (string $listing, string $factory) {
+    $factory::createMany(5);
+    $elements = new $listing();
+    $elements->setOrder('desc');
+    $elements->setLimit(3);
+
+    $loaded = $elements->load();
+
+    expect($loaded)->toHaveCount(3);
+})->with('listings');
