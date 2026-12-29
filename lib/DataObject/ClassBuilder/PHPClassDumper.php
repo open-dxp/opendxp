@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\DataObject\ClassBuilder;
 
 use Exception;
+use OpenDxp\File;
 use OpenDxp\Model\DataObject\ClassDefinition;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -34,7 +35,7 @@ class PHPClassDumper implements PHPClassDumperInterface
         $classFilePath = $classDefinition->getPhpClassFile();
         $phpClass = $this->classBuilder->buildClass($classDefinition);
 
-        $this->filesystem->dumpFile($classFilePath, $phpClass);
+        File::putPhpFile($classFilePath, $phpClass);
         if (!file_exists($classFilePath)) {
             throw new Exception(sprintf('Cannot write class file in %s please check the rights on this directory', $classFilePath));
         }
@@ -42,7 +43,7 @@ class PHPClassDumper implements PHPClassDumperInterface
         $listingClassFilePath = $classDefinition->getPhpListingClassFile();
         $listingPhpClass = $this->listingClassBuilder->buildListingClass($classDefinition);
 
-        $this->filesystem->dumpFile($listingClassFilePath, $listingPhpClass);
+        File::putPhpFile($listingClassFilePath, $listingPhpClass);
         if (!file_exists($listingClassFilePath)) {
             throw new Exception(
                 sprintf('Cannot write class file in %s please check the rights on this directory', $listingClassFilePath)
