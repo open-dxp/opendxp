@@ -232,7 +232,13 @@ class Dao extends Model\Dao\AbstractDao
                     if ((isset($params['newParent']) && $params['newParent']) || !isset($params['isUpdate']) || !$params['isUpdate'] || $this->model->isLanguageDirty(
                         $language
                     )) {
-                        Helper::upsert($this->db, $storeTable, $insertData, $this->getPrimaryKey($storeTable));
+                        $affectedRows = Helper::upsert($this->db, $storeTable, $insertData, $this->getPrimaryKey($storeTable));
+
+                        // The update of the upsert finds no row if a unique value of another object refused the insert.
+                        // Inserting again throws that conflict.
+                        if ((int) $affectedRows === 0 && !$this->hasStoreRow($storeTable, $insertData)) {
+                            $this->db->insert($storeTable, Helper::quoteDataIdentifiers($this->db, $insertData));
+                        }
                     }
                 } catch (TableNotFoundException) {
                     // if the table doesn't exist -> create it! deferred creation for object bricks ...
@@ -439,6 +445,21 @@ class Dao extends Model\Dao\AbstractDao
         $this->createUpdateTable();
 
         throw new LanguageTableDoesNotExistException('missing table created, start next run ... ;-)');
+    }
+
+    /**
+     * The locking read also finds a row that was committed after the snapshot of the transaction.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function hasStoreRow(string $storeTable, array $data): bool
+    {
+        $query = $this->db->createQueryBuilder()->select('1')->from($storeTable)->forUpdate();
+        foreach ($this->getPrimaryKey($storeTable) as $column) {
+            $query->andWhere($this->db->quoteIdentifier($column) . ' = ' . $query->createPositionalParameter($data[$column]));
+        }
+
+        return $query->executeQuery()->fetchOne() !== false;
     }
 
     /**
