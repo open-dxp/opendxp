@@ -157,6 +157,12 @@ class Definition extends Model\AbstractModel
 
         $this->generateClassFiles($saveDefinitionFile);
 
+        $cacheKey = 'fieldcollection_' . $this->getKey();
+        // another instance in the runtime cache has the old fields
+        if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
+            RuntimeCache::getInstance()->offsetUnset($cacheKey);
+        }
+
         // update classes
         $classList = new DataObject\ClassDefinition\Listing();
         $classes = $classList->load();
@@ -254,6 +260,8 @@ class Definition extends Model\AbstractModel
                 break;
             }
         }
+
+        RuntimeCache::getInstance()->offsetUnset('fieldcollection_' . $this->getKey());
 
         $this->dispatchEvent(new FieldcollectionDefinitionEvent($this), FieldcollectionDefinitionEvents::POST_DELETE);
     }

@@ -60,8 +60,6 @@ trait Dao
      */
     protected function updateColumns(string $table, array $columns, bool $query = false, array $uniqueWith = []): void
     {
-        // the runtime cache can hold the columns of a deleted table with the same name
-        $this->resetValidTableColumnsCache($table);
         $existingColumns = [];
         foreach ($this->getValidTableColumns($table, false) as $column) {
             $existingColumns[strtolower($column)] = $column;

@@ -183,6 +183,14 @@ class CustomLayout extends Model\AbstractModel
 
         $this->getDao()->save();
 
+        foreach ([$this->getId(), $this->getName()] as $identifier) {
+            $cacheKey = 'customlayout_' . $identifier;
+            // another instance in the runtime cache has the old layout
+            if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
+                RuntimeCache::getInstance()->offsetUnset($cacheKey);
+            }
+        }
+
         // empty custom layout cache
         try {
             Cache::clearTag('customlayout_' . $this->getId());
@@ -245,6 +253,8 @@ class CustomLayout extends Model\AbstractModel
         }
 
         $this->getDao()->delete();
+        RuntimeCache::getInstance()->offsetUnset('customlayout_' . $this->getId());
+        RuntimeCache::getInstance()->offsetUnset('customlayout_' . $this->getName());
     }
 
     public function exists(): bool

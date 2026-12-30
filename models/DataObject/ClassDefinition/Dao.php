@@ -182,6 +182,12 @@ class Dao extends Model\Dao\AbstractDao
             }
             $columns += $this->getFieldColumns($value, true);
         }
+
+        // a column with an index cannot become a text column
+        $compositeIndices = $this->model->getCompositeIndices();
+        $this->removeOutdatedCompositeIndices($objectDatastoreTable, 'store', $compositeIndices);
+        $this->removeOutdatedCompositeIndices($objectTable, 'query', $compositeIndices);
+
         $this->updateColumns($objectDatastoreTable, $datastoreColumns);
         $this->updateColumns($objectTable, $columns, true);
         $protectedColumns = [...$protectedColumns, ...array_keys($columns)];
@@ -207,8 +213,8 @@ class Dao extends Model\Dao\AbstractDao
             Logger::debug((string) $e);
         }
 
-        $this->updateCompositeIndices($objectDatastoreTable, 'store', $this->model->getCompositeIndices());
-        $this->updateCompositeIndices($objectTable, 'query', $this->model->getCompositeIndices());
+        $this->updateCompositeIndices($objectDatastoreTable, 'store', $compositeIndices);
+        $this->updateCompositeIndices($objectTable, 'query', $compositeIndices);
 
         $this->tableDefinitions = [];
     }

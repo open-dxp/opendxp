@@ -856,6 +856,9 @@ QUERY;
             }
         }
 
+        if ($container instanceof DataObject\ClassDefinition) {
+            $this->removeOutdatedCompositeIndices($table, 'localized_store', $container->getCompositeIndices());
+        }
         $this->updateColumns($table, $columns, uniqueWith: ['language']);
         $this->removeUnusedColumns($table, $columnsToRemove, [...$protectedColumns, ...array_keys($columns)]);
 
@@ -907,6 +910,13 @@ QUERY;
                     $columns += $this->getFieldColumns($value, true);
                 }
 
+                if ($container instanceof DataObject\ClassDefinition) {
+                    $this->removeOutdatedCompositeIndices(
+                        $queryTable,
+                        'localized_query',
+                        $container->getCompositeIndices(),
+                    );
+                }
                 $this->updateColumns($queryTable, $columns, true);
                 $this->removeUnusedColumns($queryTable, $columnsToRemove, ['ooo_id', 'language', ...array_keys($columns)]);
 

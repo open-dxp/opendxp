@@ -30,86 +30,71 @@ trait CompositeIndexTrait
      */
     public function updateCompositeIndices(string $table, string $type, array $compositeIndices): void
     {
-        // fetch existing indices
-        $existingMap = [];
-        // prefix with "c_"
-        $existingIndicesRaw = $this->db->fetchAllAssociative(
-            sprintf('SHOW INDEXES FROM %s WHERE Key_Name LIKE "c\\_%%"',
-                $this->db->quoteIdentifier($table)
-            )
+        $this->removeOutdatedCompositeIndices($table, $type, $compositeIndices);
+
+        $columnsToAdd = array_diff_key(
+            $this->getCompositeIndexColumns($type, $compositeIndices),
+            $this->getExistingCompositeIndexColumns($table)
         );
 
-        foreach ($existingIndicesRaw as $item) {
-            $key = $item['Key_name'];
-            $column = $item['Column_name'];
-            if (!array_key_exists($key, $existingMap)) {
-                $existingMap[$key] = [];
-            }
-            $existingMap[$key][] = $column;
-        }
-
-        foreach ($existingMap as $key => $columns) {
-            $existingMap[$key] = implode(',', $columns);
-        }
-
-        $newIndicesFilteredByType = array_filter($compositeIndices, static fn ($item) =>
-            // query or localized_query
-            $item['index_type'] === $type
-        );
-
-        // key => plain comma-separated columns (for comparison with $existingMap)
-        $newIndicesMap = [];
-        // key => raw column array (for safe SQL generation)
-        $newIndicesColumns = [];
-
-        foreach ($newIndicesFilteredByType as $newIndex) {
-
-            $key = 'c_' . $newIndex['index_key'];
-            $columns = $newIndex['index_columns'];
-
-            if (empty($columns)) {
-                continue;
-            }
-
-            $newIndicesMap[$key] = implode(',', $columns);
-            $newIndicesColumns[$key] = $columns;
-        }
-
-        $drop = [];
-        $add = [];
-        foreach ($existingMap as $key => $existing) {
-            if (!isset($newIndicesMap[$key]) || $existing !== $newIndicesMap[$key]) {
-                $drop[] = $key;
-            }
-        }
-
-        foreach ($newIndicesMap as $key => $new) {
-            if (!isset($existingMap[$key]) || $existingMap[$key] !== $new) {
-                $add[] = $key;
-            }
-        }
-
-        foreach ($drop as $key) {
-            $this->db->executeQuery(sprintf(
-                'ALTER TABLE %s DROP INDEX %s;',
-                $this->db->quoteIdentifier($table),
-                $this->db->quoteIdentifier($key)
-            ));
-        }
-
-        foreach ($add as $key) {
-
-            $quotedColumns = implode(
-                ', ',
-                array_map($this->db->quoteIdentifier(...), $newIndicesColumns[$key])
-            );
-
-            $this->db->executeQuery(sprintf(
-                'ALTER TABLE %s ADD INDEX %s (%s);',
+        foreach ($columnsToAdd as $key => $columns) {
+            $this->db->executeStatement(sprintf(
+                'ALTER TABLE %s ADD INDEX %s (%s)',
                 $this->db->quoteIdentifier($table),
                 $this->db->quoteIdentifier($key),
-                $quotedColumns
+                implode(', ', array_map($this->db->quoteIdentifier(...), $columns))
             ));
         }
+    }
+
+    /**
+     * Removes the composite indexes that the class no longer has or that have other columns now.
+     */
+    protected function removeOutdatedCompositeIndices(string $table, string $type, array $compositeIndices): void
+    {
+        $newColumns = $this->getCompositeIndexColumns($type, $compositeIndices);
+
+        foreach ($this->getExistingCompositeIndexColumns($table) as $key => $columns) {
+            // column names are case-insensitive, and a field that changes its case keeps its index
+            if (strcasecmp(implode(',', $columns), implode(',', $newColumns[$key] ?? [])) !== 0) {
+                $this->db->executeStatement(sprintf(
+                    'ALTER TABLE %s DROP INDEX %s',
+                    $this->db->quoteIdentifier($table),
+                    $this->db->quoteIdentifier($key)
+                ));
+            }
+        }
+    }
+
+    /**
+     * @return array<string, string[]> columns by index name
+     */
+    private function getCompositeIndexColumns(string $type, array $compositeIndices): array
+    {
+        $columns = [];
+        foreach ($compositeIndices as $index) {
+            if ($index['index_type'] === $type && !empty($index['index_columns'])) {
+                $columns['c_' . $index['index_key']] = $index['index_columns'];
+            }
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @return array<string, string[]> columns by index name
+     */
+    private function getExistingCompositeIndexColumns(string $table): array
+    {
+        $indexes = $this->db->fetchAllAssociative(
+            sprintf('SHOW INDEXES FROM %s WHERE Key_Name LIKE "c\\_%%"', $this->db->quoteIdentifier($table))
+        );
+
+        $columns = [];
+        foreach ($indexes as $index) {
+            $columns[$index['Key_name']][] = $index['Column_name'];
+        }
+
+        return $columns;
     }
 }
