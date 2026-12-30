@@ -113,3 +113,13 @@ it('links a navigation page to no script URL', function () {
 
     expect(array_values($navigation->getPages())[0]->getHref())->toBe('');
 });
+
+it('does render an empty string in textareas if the value is null', function () {
+    $textarea = (new Editable\Textarea())->setDataFromEditmode(null);
+    expect($textarea->frontend())->toBe('');
+});
+
+it('does render `0` in textareas', function () {
+    $textarea = (new Editable\Textarea())->setDataFromEditmode('0');
+    expect($textarea->frontend())->toBe('0');
+});
