@@ -448,7 +448,7 @@ class Dao extends Model\Dao\AbstractDao
     }
 
     /**
-     * The locking read also finds a row that was committed after the snapshot of the transaction.
+     * Reads with a lock, because a plain read misses a row that was committed after the transaction started.
      *
      * @param array<string, mixed> $data
      */
@@ -456,7 +456,8 @@ class Dao extends Model\Dao\AbstractDao
     {
         $query = $this->db->createQueryBuilder()->select('1')->from($storeTable)->forUpdate();
         foreach ($this->getPrimaryKey($storeTable) as $column) {
-            $query->andWhere($this->db->quoteIdentifier($column) . ' = ' . $query->createPositionalParameter($data[$column]));
+            $parameter = $query->createPositionalParameter($data[$column]);
+            $query->andWhere($this->db->quoteIdentifier($column) . ' = ' . $parameter);
         }
 
         return $query->executeQuery()->fetchOne() !== false;

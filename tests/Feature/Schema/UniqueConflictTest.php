@@ -50,7 +50,8 @@ function uniqueConflictObject(string $key, ?string $code): Concrete
 it('refuses a new object with the unique localized value of another object', function () {
     uniqueConflictObject('first', 'same')->save();
 
-    expect(fn () => uniqueConflictObject('second', 'same')->save())->toThrow(ValidationException::class, 'unique constraint violation')
+    expect(fn () => uniqueConflictObject('second', 'same')->save())
+        ->toThrow(ValidationException::class, 'unique constraint violation')
         ->and(Db::get()->fetchFirstColumn("SELECT `key` FROM objects WHERE classId = 'UC'"))->toBe(['first']);
 });
 
@@ -59,7 +60,10 @@ it('saves several objects without a unique localized value', function (?string $
     uniqueConflictObject('second', $code)->save();
 
     expect((int) Db::get()->fetchOne("SELECT COUNT(*) FROM object_localized_data_UC WHERE language = 'de'"))->toBe(2);
-})->with(['null' => [null], 'empty' => ['']]);
+})->with([
+    'null' => [null],
+    'empty' => [''],
+]);
 
 it('saves an unchanged object again', function () {
     $object = uniqueConflictObject('first', 'same');
@@ -67,7 +71,8 @@ it('saves an unchanged object again', function () {
     $object->getLocalizedfields()->markAllLanguagesAsDirty();
     $object->save();
 
-    expect(Db::get()->fetchFirstColumn("SELECT code FROM object_localized_data_UC WHERE language = 'de'"))->toBe(['same']);
+    expect(Db::get()->fetchFirstColumn("SELECT code FROM object_localized_data_UC WHERE language = 'de'"))
+        ->toBe(['same']);
 });
 
 it('refuses the unique value of another object for a language that an existing object has no row for', function () {
