@@ -173,40 +173,19 @@ class Dao extends Model\Dao\AbstractDao
 
         DataObject\ClassDefinition\Service::updateTableDefinitions($this->tableDefinitions, [$objectTable, $objectDatastoreTable]);
 
-        // add non existing columns in the table
-        foreach ($this->model->getFieldDefinitions() as $key => $value) {
-            if ($value instanceof DataObject\ClassDefinition\Data\ResourcePersistenceAwareInterface) {
-                // if a datafield requires more than one column in the datastore table => only for non-relation types
-                if (!$value->isRelationType()) {
-                    if (is_array($value->getColumnType())) {
-                        foreach ($value->getColumnType() as $fkey => $fvalue) {
-                            $this->addModifyColumn($objectDatastoreTable, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                            $protectedDatastoreColumns[] = $key . '__' . $fkey;
-                        }
-                    } elseif ($value->getColumnType()) {
-                        $this->addModifyColumn($objectDatastoreTable, $key, $value->getColumnType(), '', 'NULL');
-                        $protectedDatastoreColumns[] = $key;
-                    }
-                }
-
-                $this->addIndexToField($value, $objectDatastoreTable, 'getColumnType', true);
+        $columns = [];
+        $datastoreColumns = [];
+        foreach ($this->model->getFieldDefinitions() as $value) {
+            // relations have no column in the datastore table
+            if (!$value->isRelationType()) {
+                $datastoreColumns += $this->getFieldColumns($value);
             }
-
-            if ($value instanceof DataObject\ClassDefinition\Data\QueryResourcePersistenceAwareInterface) {
-                // if a datafield requires more than one column in the query table
-                if (is_array($value->getQueryColumnType())) {
-                    foreach ($value->getQueryColumnType() as $fkey => $fvalue) {
-                        $this->addModifyColumn($objectTable, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                        $protectedColumns[] = $key . '__' . $fkey;
-                    }
-                } elseif ($value->getQueryColumnType()) {
-                    $this->addModifyColumn($objectTable, $key, $value->getQueryColumnType(), '', 'NULL');
-                    $protectedColumns[] = $key;
-                }
-
-                $this->addIndexToField($value, $objectTable, 'getQueryColumnType');
-            }
+            $columns += $this->getFieldColumns($value, true);
         }
+        $this->updateColumns($objectDatastoreTable, $datastoreColumns);
+        $this->updateColumns($objectTable, $columns, true);
+        $protectedColumns = [...$protectedColumns, ...array_keys($columns)];
+        $protectedDatastoreColumns = [...$protectedDatastoreColumns, ...array_keys($datastoreColumns)];
 
         // remove unused columns in the table
         $this->removeUnusedColumns($objectTable, $columnsToRemove, $protectedColumns);

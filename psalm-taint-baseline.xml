@@ -1019,23 +1019,7 @@
   </file>
   <file src="models/DataObject/ClassDefinition/Helper/Dao.php">
     <TaintedSql>
-      <code><![CDATA[sprintf(
-                'ALTER TABLE %s ADD COLUMN %s %s%s %s;',
-                $this->db->quoteIdentifier($table),
-                $this->db->quoteIdentifier($colName),
-                $type,
-                $default,
-                $null
-            )]]></code>
-      <code><![CDATA[sprintf(
-                'ALTER TABLE %s CHANGE COLUMN %s %s %s%s %s;',
-                $this->db->quoteIdentifier($table),
-                $this->db->quoteIdentifier($existingColName),
-                $this->db->quoteIdentifier($colName),
-                $type,
-                $default,
-                $null
-            )]]></code>
+      <code><![CDATA[sprintf('ALTER TABLE %s %s', $this->db->quoteIdentifier($table), implode(', ', $changes))]]></code>
     </TaintedSql>
   </file>
   <file src="models/DataObject/ClassDefinition/Layout.php">

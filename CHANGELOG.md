@@ -39,6 +39,8 @@
 - [BUGFIX] The email log keeps the text of emails sent without HTML
 - [BUGFIX] Listings and filters find an object and its children by an object brick that moved to another field
 - [BUGFIX] Textarea editables without a value no longer throw an error
+- [ENHANCEMENT] Saving a class, object brick or field collection needs fewer database statements
+- [BUGFIX] Indexed class fields can become text fields on MySQL
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

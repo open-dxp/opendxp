@@ -848,32 +848,16 @@ QUERY;
             $container = $this->model->getClass();
         }
 
+        $columns = [];
         $localizedFieldDefinition = $container->getFieldDefinition('localizedfields', ['suppressEnrichment' => true]);
         if ($localizedFieldDefinition instanceof DataObject\ClassDefinition\Data\Localizedfields) {
             foreach ($localizedFieldDefinition->getFieldDefinitions(['suppressEnrichment' => true]) as $value) {
-                if (!$value instanceof ResourcePersistenceAwareInterface) {
-                    continue;
-                }
-                if (!$value->getColumnType()) {
-                    continue;
-                }
-                $key = $value->getName();
-                if (is_array($value->getColumnType())) {
-                    // if a datafield requires more than one column
-                    foreach ($value->getColumnType() as $fkey => $fvalue) {
-                        $this->addModifyColumn($table, $key . '__' . $fkey, $fvalue, '', 'NULL');
-                        $protectedColumns[] = $key . '__' . $fkey;
-                    }
-                } else {
-                    $this->addModifyColumn($table, $key, $value->getColumnType(), '', 'NULL');
-                    $protectedColumns[] = $key;
-                }
-                $this->addIndexToField($value, $table, 'getColumnType', true, true);
+                $columns += $this->getFieldColumns($value);
             }
         }
 
-        $this->removeIndices($table, $columnsToRemove, $protectedColumns);
-        $this->removeUnusedColumns($table, $columnsToRemove, $protectedColumns);
+        $this->updateColumns($table, $columns, uniqueWith: ['language']);
+        $this->removeUnusedColumns($table, $columnsToRemove, [...$protectedColumns, ...array_keys($columns)]);
 
         $validLanguages = Tool::getValidLanguages();
 
@@ -895,9 +879,6 @@ QUERY;
                 ));
 
                 $this->handleEncryption($this->model->getClass(), [$queryTable]);
-
-                // create object table if not exists
-                $protectedColumns = ['ooo_id', 'language'];
 
                 $existingColumns = $this->getValidTableColumns($queryTable, false); // no caching of table definition
                 $columnsToRemove = $existingColumns;
@@ -921,29 +902,13 @@ QUERY;
                     }
                 }
 
-                // add non existing columns in the table
+                $columns = [];
                 foreach ($fieldDefinitions as $value) {
-                    if ($value instanceof DataObject\ClassDefinition\Data\QueryResourcePersistenceAwareInterface) {
-                        $key = $value->getName();
-
-                        // if a datafield requires more than one column in the query table
-                        if (is_array($value->getQueryColumnType())) {
-                            foreach ($value->getQueryColumnType() as $fkey => $fvalue) {
-                                $this->addModifyColumn($queryTable, $key.'__'.$fkey, $fvalue, '', 'NULL');
-                                $protectedColumns[] = $key.'__'.$fkey;
-                            }
-                        } elseif ($value->getQueryColumnType()) {
-                            $this->addModifyColumn($queryTable, $key, $value->getQueryColumnType(), '', 'NULL');
-                            $protectedColumns[] = $key;
-                        }
-
-                        // add indices
-                        $this->addIndexToField($value, $queryTable, 'getQueryColumnType');
-                    }
+                    $columns += $this->getFieldColumns($value, true);
                 }
 
-                // remove unused columns in the table
-                $this->removeUnusedColumns($queryTable, $columnsToRemove, $protectedColumns);
+                $this->updateColumns($queryTable, $columns, true);
+                $this->removeUnusedColumns($queryTable, $columnsToRemove, ['ooo_id', 'language', ...array_keys($columns)]);
 
                 if ($container instanceof DataObject\ClassDefinition) {
                     $this->updateCompositeIndices($queryTable, 'localized_query', $this->model->getClass()->getCompositeIndices());
