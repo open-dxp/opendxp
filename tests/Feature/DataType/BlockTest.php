@@ -106,9 +106,11 @@ function storedStepWith(object $value): string
 }
 
 /**
- * Reads the guide out of the cache. The class definition stays in the runtime cache, so its block tips is still lazy.
+ * Reads the guide out of the cache. The other guides are cached as well.
+ *
+ * The class definition stays in the runtime cache, so its block tips is still lazy.
  */
-function cachedCopyWithLazyTips(TestGuide $guide): TestGuide
+function cachedCopyWithLazyTips(TestGuide $guide, TestGuide ...$otherGuides): TestGuide
 {
     $classId = $guide->getClassId();
     useApplicationCache();
@@ -116,7 +118,9 @@ function cachedCopyWithLazyTips(TestGuide $guide): TestGuide
         ->getFieldDefinition('localizedfields')
         ->getFieldDefinition('tips')
         ->setLazyLoading(true);
-    cacheAsAnEarlierRequest($guide);
+    foreach ([$guide, ...$otherGuides] as $cachedGuide) {
+        cacheAsAnEarlierRequest($cachedGuide);
+    }
     RuntimeCache::clear([sprintf('class_%s', $classId)]);
 
     return TestGuide::getById($guide->getId());
@@ -181,7 +185,8 @@ it('inherits a lazy localized block from the cache', function () {
         ->withParent($parent)
         ->create();
 
-    $cached = cachedCopyWithLazyTips($child);
+    // The parent takes over the context of the child, so it has to come from the cache too.
+    $cached = cachedCopyWithLazyTips($child, $parent);
 
     expect($cached->getTips('de')[0]['tipText']->getData())->toBe('Tipp');
 });
