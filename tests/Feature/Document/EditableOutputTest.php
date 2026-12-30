@@ -115,7 +115,7 @@ it('links a navigation page to no script URL', function () {
 });
 
 it('does render an empty string in textareas if the value is null', function () {
-    $textarea = (new Editable\Textarea())->setDataFromEditmode(null);
+    $textarea = (new Editable\Textarea())->setDataFromResource(null);
     expect($textarea->frontend())->toBe('');
 });
 
