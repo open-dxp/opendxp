@@ -150,3 +150,70 @@ it('finds an object by its brick in each of two fields', function () {
         ->and(findBikeKeys("MoveMotor.power = '500 W'"))
         ->toBe(['two-motors']);
 });
+
+it('finds the descendants by the moved brick in the field that allows it now', function () {
+    $parent = createBike('a-parent', parentId: 1);
+    setMotor($parent, 'bricks', '250 W');
+    $parent->save();
+    $child = createBike('b-child', parentId: $parent->getId());
+    $child->save();
+    createBike('c-grandchild', parentId: $child->getId())->save();
+    allowMotorIn('extras');
+
+    $parent = Elements::refresh($parent);
+    setMotor($parent, 'extras', '500 W');
+    $parent->save();
+
+    expect(findBikeKeys("(MoveMotor.power = '500 W' AND MoveMotor.fieldname = 'extras')"))
+        ->toBe([
+            'a-parent',
+            'b-child',
+            'c-grandchild',
+        ])
+        ->and(findBikeKeys("MoveMotor.fieldname = 'bricks'"))
+        ->toBe([]);
+});
+
+it('keeps the value of a child with its own moved brick', function () {
+    $parent = createBike('a-parent', parentId: 1);
+    setMotor($parent, 'bricks', '250 W');
+    $parent->save();
+    $child = createBike('b-child', parentId: $parent->getId());
+    $child->save();
+    allowMotorIn('extras');
+    $child = Elements::refresh($child);
+    setMotor($child, 'extras', '750 W');
+    $child->save();
+
+    $parent = Elements::refresh($parent);
+    setMotor($parent, 'extras', '500 W');
+    $parent->save();
+
+    expect(findBikeKeys("MoveMotor.power = '750 W'"))
+        ->toBe(['b-child'])
+        ->and(findBikeKeys('MoveMotor.id IS NOT NULL'))
+        ->toBe([
+            'a-parent',
+            'b-child',
+        ]);
+});
+
+it('finds a child by its own value after the brick moved to another field and back', function () {
+    $parent = createBike('a-parent', parentId: 1);
+    setMotor($parent, 'bricks', '250 W');
+    $parent->save();
+    $child = createBike('b-child', parentId: $parent->getId());
+    setMotor($child, 'bricks', '750 W');
+    $child->save();
+    allowMotorIn('extras');
+    $parent = Elements::refresh($parent);
+    setMotor($parent, 'extras', '500 W');
+    $parent->save();
+    allowMotorIn('bricks');
+
+    $parent = Elements::refresh($parent);
+    setMotor($parent, 'bricks', '250 W');
+    $parent->save();
+
+    expect(findBikeKeys("MoveMotor.power = '750 W'"))->toBe(['b-child']);
+});
