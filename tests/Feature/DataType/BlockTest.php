@@ -20,7 +20,9 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Carbon\CarbonPeriodImmutable;
 use Exception;
+use OpenDxp\Cache\RuntimeCache;
 use OpenDxp\Model\Asset;
+use OpenDxp\Model\DataObject\ClassDefinition;
 use OpenDxp\Model\DataObject\Data\BlockElement;
 use OpenDxp\Model\DataObject\Data\Consent;
 use OpenDxp\Model\DataObject\Data\ElementMetadata;
@@ -103,6 +105,23 @@ function storedStepWith(object $value): string
     return serialize([['title' => $title]]);
 }
 
+/**
+ * Reads the guide out of the cache. The class definition stays in the runtime cache, so its block tips is still lazy.
+ */
+function cachedCopyWithLazyTips(TestGuide $guide): TestGuide
+{
+    $classId = $guide->getClassId();
+    useApplicationCache();
+    ClassDefinition::getById($classId)
+        ->getFieldDefinition('localizedfields')
+        ->getFieldDefinition('tips')
+        ->setLazyLoading(true);
+    cacheAsAnEarlierRequest($guide);
+    RuntimeCache::clear([sprintf('class_%s', $classId)]);
+
+    return TestGuide::getById($guide->getId());
+}
+
 it('keeps the references of a block through a save from the cache', function () {
     $page = DocumentPageFactory::createOne();
     $image = AssetImageFactory::createOne();
@@ -144,14 +163,27 @@ it('reads a lazy localized block from the cache', function () {
     $guide = TestGuideFactory::new()
         ->withLocalizedValues('tips', ['de' => [['tipText' => new BlockElement('tipText', 'input', 'Tipp')]]])
         ->create();
-    $guide->getClass()->getFieldDefinition('localizedfields')->getFieldDefinition('tips')->setLazyLoading(true);
 
-    $cached = cachedCopyOf($guide);
+    $cached = cachedCopyWithLazyTips($guide);
 
-    expect($cached->getTips('de')[0]['tipText']->getData())
-        ->toBe('Tipp')
-        ->and($cached->getTips('en'))
-        ->toBe([]);
+    // A language without the block comes first, because reading a block marks it as loaded in every language.
+    expect($cached->getTips('en'))
+        ->toBe([])
+        ->and($cached->getTips('de')[0]['tipText']->getData())
+        ->toBe('Tipp');
+});
+
+it('inherits a lazy localized block from the cache', function () {
+    $parent = TestGuideFactory::new()
+        ->withLocalizedValues('tips', ['de' => [['tipText' => new BlockElement('tipText', 'input', 'Tipp')]]])
+        ->create();
+    $child = TestGuideFactory::new()
+        ->withParent($parent)
+        ->create();
+
+    $cached = cachedCopyWithLazyTips($child);
+
+    expect($cached->getTips('de')[0]['tipText']->getData())->toBe('Tipp');
 });
 
 it('reads the current relation of a block through another object', function () {
