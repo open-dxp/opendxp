@@ -47,7 +47,7 @@ class Textarea extends Model\Document\Editable implements EditmodeDataInterface
 
     public function frontend()
     {
-        if(!$text = $this->text){
+        if(!$text = (string) $this->text){
             return '';
         }
         
