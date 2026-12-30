@@ -49,10 +49,10 @@ class Textarea extends Model\Document\Editable implements EditmodeDataInterface
     {
         $text = (string) $this->text;
 
-        if($text === ''){
+        if ($text === '') {
             return '';
         }
-        
+
         $config = $this->getConfig();
         if (!isset($config['htmlspecialchars']) || $config['htmlspecialchars'] !== false) {
             $text = htmlspecialchars($text);
