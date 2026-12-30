@@ -20,6 +20,7 @@ use Exception;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
+use League\Flysystem\StorageAttributes;
 use League\Flysystem\UnableToMoveFile;
 use League\Flysystem\UnableToProvideChecksum;
 use League\Flysystem\UnableToRetrieveMetadata;
@@ -525,7 +526,6 @@ class Asset extends Element\AbstractElement
                         $updatedChildren = $this->getDao()->updateChildPaths($oldPath);
 
                         // then update thumbnails
-                        // TODO: determine if failure on moving thumbnails should be ignored
                         $this->relocateThumbnails($oldPath);
 
                         // finally move the actual assets themselves
@@ -533,11 +533,19 @@ class Asset extends Element\AbstractElement
                         // on potentially a remote service.
                         // With new data, update() has written the file under the new path and removed the old one.
                         if (!$this->getDataChanged()) {
-                            try {
-                                $storage->move($oldPath, $this->getRealFullPath());
-                            } catch (UnableToMoveFile) {
-                                //update children, if unable to move parent
-                                $this->updateChildPaths($storage, $oldPath);
+                            if ($this->getType() === 'folder') {
+                                try {
+                                    $storage->move($oldPath, $this->getRealFullPath());
+                                } catch (UnableToMoveFile) {
+                                    // Object storages such as S3 have no directories to move.
+                                    $originals = $this->copyDirectory($storage, $oldPath, $this->getRealFullPath());
+                                    // A connection lost while copying has to fail before the old files are deleted.
+                                    Db::get()->executeQuery('SELECT 1');
+                                    // Another request can write into the old directory while its files are copied.
+                                    $this->deleteFiles($storage, $originals);
+                                }
+                            } else {
+                                $this->moveFile($storage, $oldPath, $this->getRealFullPath());
                             }
                         }
                     }
@@ -664,11 +672,22 @@ class Asset extends Element\AbstractElement
                 ));
             }
 
+            $parentPath = $parent->getCurrentFullPath();
+            // A folder restored from the recycle bin has an ID but no path in the database yet.
+            $currentPath = $this->getType() === 'folder' ? $this->getCurrentFullPath() : null;
+
+            if ($currentPath && str_starts_with($parentPath, $currentPath . '/')) {
+                throw new Exception(sprintf(
+                    '%s cannot be saved. It cannot be moved into its own subfolder.',
+                    Element\Service::getMessageSubject($this)
+                ));
+            }
+
             // use the parent's path from the database here (getCurrentFullPath),
             //to ensure the path really exists and does not rely on the path
             // that is currently in the parent asset (in memory),
             //because this might have changed but wasn't not saved
-            $this->setPath(str_replace('//', '/', $parent->getCurrentFullPath() . '/'));
+            $this->setPath(str_replace('//', '/', $parentPath . '/'));
         } elseif ($this->getId() == 1) {
             // some data in root node should always be the same
             $this->setParentId(0);
@@ -1695,60 +1714,60 @@ class Asset extends Element\AbstractElement
     /**
      * @throws FilesystemException
      */
-    private function updateChildPaths(
-        FilesystemOperator $storage,
-        string $oldPath,
-        ?string $newPath = null,
-        bool $skipError = false
-    ): void {
-        if ($newPath === null) {
-            $newPath = $this->getRealFullPath();
+    private function moveFile(FilesystemOperator $storage, string $oldPath, string $newPath): void
+    {
+        try {
+            $storage->move($oldPath, $newPath);
+        } catch (UnableToMoveFile $exception) {
+            // An asset can lack its file, and a restarted transaction has already moved it.
+            if ($storage->fileExists($oldPath)) {
+                throw $exception;
+            }
         }
+    }
+
+    /**
+     * Returns the paths of the files it copied.
+     *
+     * @return list<string>
+     *
+     * @throws FilesystemException
+     */
+    private function copyDirectory(FilesystemOperator $storage, string $oldPath, string $newPath): array
+    {
+        $files = $storage->listContents($oldPath, FilesystemOperator::LIST_DEEP)
+            ->filter(fn (StorageAttributes $attributes) => $attributes->isFile());
+        $originals = [];
+        $copies = [];
 
         try {
-            $movedFiles = [];
-            $children = $storage->listContents($oldPath, true);
-            $totalChildren = iterator_count($children);
-
-            if ($totalChildren > 0) {
-                /** @var \League\Flysystem\StorageAttributes $child */
-                foreach ($children as $child) {
-                    if ($child instanceof \League\Flysystem\FileAttributes) {
-                        $src  = $child['path'];
-                        $dest = str_replace($oldPath, $newPath, '/' . $src);
-                        $storage->move($src, $dest);
-                        $movedFiles[$dest] = $src;
-                    }
-                }
-
-                $movedCount = count($movedFiles);
-
-                if ($movedCount === $totalChildren) {
-                    $storage->deleteDirectory($oldPath);
-                } else {
-                    Logger::info(
-                        sprintf(
-                            'Moved %d/%d files from %s to %s. No exception was thrown for %d files,
-                            so the source directory was not deleted.',
-                            $movedCount, $totalChildren, $oldPath, $newPath, $totalChildren - $movedCount
-                        )
-                    );
-                }
+            foreach ($files as $file) {
+                $original = '/' . $file->path();
+                $copy = $newPath . substr($original, strlen($oldPath));
+                $copies[] = $copy;
+                $storage->copy($original, $copy);
+                $originals[] = $original;
             }
-        } catch (Throwable $e) {
-            Logger::error(sprintf('Asset Move to %s failed: %s', $newPath, $e->getMessage()));
+        } catch (FilesystemException $exception) {
+            $this->deleteFiles($storage, $copies);
 
-            if ($skipError) {
-                return;
+            throw $exception;
+        }
+
+        return $originals;
+    }
+
+    /**
+     * @param list<string> $paths
+     */
+    private function deleteFiles(FilesystemOperator $storage, array $paths): void
+    {
+        foreach ($paths as $path) {
+            try {
+                $storage->delete($path);
+            } catch (FilesystemException $exception) {
+                Logger::error(sprintf('Unable to delete %s: %s', $path, $exception->getMessage()));
             }
-
-            // rollback moved files
-            foreach ($movedFiles as $src => $dest) {
-                $storage->move($src, $dest);
-            }
-
-            // trigger database rollback
-            throw $e;
         }
     }
 
@@ -1757,11 +1776,11 @@ class Asset extends Element\AbstractElement
      */
     private function relocateThumbnails(string $oldPath): void
     {
-        if ($this instanceof Folder) {
+        if ($this->getType() === 'folder') {
             $oldThumbnailsPath = $oldPath;
             $newThumbnailsPath = $this->getRealFullPath();
         } else {
-            $oldThumbnailsPath = dirname($oldPath) . '/' . $this->getId();
+            $oldThumbnailsPath = rtrim(dirname($oldPath), '/') . '/' . $this->getId();
             $newThumbnailsPath = $this->getRealPath() . $this->getId();
         }
 
@@ -1787,11 +1806,15 @@ class Asset extends Element\AbstractElement
                 }
 
                 try {
-                    $storage->move($oldThumbnailsPath, $newThumbnailsPath);
-                } catch (UnableToMoveFile) {
-                    //update children, if unable to move parent
-                    //if there is an error, we can ignore it
-                    $this->updateChildPaths($storage, $oldPath, null, true);
+                    try {
+                        $storage->move($oldThumbnailsPath, $newThumbnailsPath);
+                    } catch (UnableToMoveFile) {
+                        $originals = $this->copyDirectory($storage, $oldThumbnailsPath, $newThumbnailsPath);
+                        $this->deleteFiles($storage, $originals);
+                    }
+                } catch (FilesystemException $exception) {
+                    Logger::error(sprintf('Unable to move %s: %s', $oldThumbnailsPath, $exception->getMessage()));
+                    $this->getDao()->deleteTreeFromThumbnailCache();
                 }
             }
         }

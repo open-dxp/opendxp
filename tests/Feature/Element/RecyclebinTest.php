@@ -17,11 +17,13 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Element;
 
 use Exception;
+use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\Document;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Recyclebin;
 use OpenDxp\Model\Element\Recyclebin\Item;
+use OpenDxp\Test\Factory\AssetFolderFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\TestFoundation\Admin;
@@ -83,6 +85,16 @@ it('restores a deleted document', function () {
     recycled($page->getFullPath())->restore();
 
     expect(Document::getById($page->getId()))->toBeInstanceOf(Document\Page::class);
+});
+
+it('restores a deleted asset folder', function () {
+    $folder = AssetFolderFactory::createOne();
+    Item::create($folder, $this->user);
+    $folder->delete();
+
+    recycled($folder->getFullPath())->restore();
+
+    expect(Asset::getById($folder->getId()))->toBeInstanceOf(Asset\Folder::class);
 });
 
 it('restores nothing when the user may not publish in the parent folder', function () {

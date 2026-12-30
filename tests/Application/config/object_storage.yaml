@@ -1,0 +1,18 @@
+imports:
+    - { resource: test.yaml }
+
+services:
+    test.asset_storage_adapter:
+        class: OpenDxp\Tests\Application\Storage\MockObjectStorageAdapter
+        public: true
+
+    test.thumbnail_storage_adapter:
+        class: OpenDxp\Tests\Application\Storage\MockObjectStorageAdapter
+        public: true
+
+flysystem:
+    storages:
+        opendxp.asset.storage:
+            adapter: test.asset_storage_adapter
+        opendxp.thumbnail.storage:
+            adapter: test.thumbnail_storage_adapter

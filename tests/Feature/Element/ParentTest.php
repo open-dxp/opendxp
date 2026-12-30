@@ -19,6 +19,7 @@ namespace OpenDxp\Tests\Feature\Element;
 use Exception;
 use OpenDxp\Db;
 use OpenDxp\Test\Elements;
+use OpenDxp\Test\Factory\AssetFolderFactory;
 
 it('refuses to be saved without a parent', function (string $factory, string $type, ?int $parentId) {
     $unsaved = $factory::new()
@@ -103,6 +104,32 @@ it('refuses a parent that another process deleted', function (string $factory, s
         sprintf('Its parent %d does not exist.', $parent->getId()),
     );
 })->with('elements to move');
+
+it('refuses to move an asset folder into its own subfolder', function () {
+    $folder = AssetFolderFactory::createOne();
+    $subfolder = AssetFolderFactory::new()
+        ->withParent($folder)
+        ->create();
+    $folder->setParentId($subfolder->getId());
+
+    expect(fn () => $folder->save())->toThrow(
+        Exception::class,
+        sprintf(
+            'Asset %s (ID %d) cannot be saved. It cannot be moved into its own subfolder.',
+            $folder->getRealFullPath(),
+            $folder->getId(),
+        ),
+    );
+});
+
+it('moves an asset folder into a folder whose name starts the same', function () {
+    $folder = AssetFolderFactory::createOne(['filename' => 'products']);
+    $target = AssetFolderFactory::createOne(['filename' => 'products-archive']);
+
+    $folder->setParentId($target->getId())->save();
+
+    expect($folder->getRealFullPath())->toBe('/products-archive/products');
+});
 
 it('refuses a parent that does not exist', function (string $factory, string $type) {
     $unsaved = $factory::new()
