@@ -42,4 +42,4 @@ it('removes the compiled files of a saved definition from OPcache', function (
     'a class' => [fn () => ClassDefinition::getByName('TestFieldTypes')],
     'a field collection' => [fn () => Fieldcollection\Definition::getByKey('TestFeature')],
     'an object brick' => [fn () => Objectbrick\Definition::getByKey('TestFieldTypesBrick')],
-]);
+])->skip(fn () => opcache_get_status() === false, 'OPcache does not run in this process');
