@@ -24,6 +24,7 @@ use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Helper\Mail as MailHelper;
 use OpenDxp\Mail\Mailer;
 use OpenDxp\Mail\SensitiveValues;
+use OpenDxp\Model\Tool\Email\Blocklist;
 use OpenDxp\Tool\DomCrawler;
 use Override;
 use Symfony\Component\Mailer\MailerInterface;
@@ -43,6 +44,8 @@ class Mail extends Email
      * If true - emails are logged in the database and on the file-system
      */
     private bool $loggingEnable = true;
+
+    private bool $blocked = false;
 
     /**
      * @var string[]
@@ -457,6 +460,8 @@ class Mail extends Email
      */
     public function send(?MailerInterface $mailer = null): static
     {
+        $this->blocked = false;
+
         $bodyHtmlRendered = $this->getBodyHtmlRendered();
         if ($bodyHtmlRendered) {
             $this->html($bodyHtmlRendered);
@@ -495,33 +500,8 @@ class Mail extends Email
      */
     public function sendWithoutRendering(?MailerInterface $mailer = null): static
     {
+        $this->blocked = false;
         $this->renderedSubject = $this->getSubject();
-
-        // filter email addresses
-
-        // ... Remove headers that would otherwise be duplicated
-        // $message->getHeaders()->remove('To');
-        // $message->getHeaders()->remove('Subject'); ....
-
-        $recipients = [];
-
-        foreach (['To', 'Cc', 'Bcc', 'ReplyTo'] as $key) {
-
-            $getterName = 'get' . $key;
-            $addresses = $this->$getterName();
-
-            if ($addresses) {
-                $addresses = $this->filterLogAddresses($addresses);
-                /** @var MailboxListHeader|null $header */
-                $header = $this->getHeaders()->get(strtolower($key));
-                if ($header) {
-                    $header->setAddresses($addresses);
-                }
-            }
-
-            $addresses = $this->$getterName();
-            $recipients[$key] = $addresses;
-        }
 
         $sendingFailedException = null;
         if (!$mailer instanceof \Symfony\Component\Mailer\MailerInterface) {
@@ -544,7 +524,30 @@ class Mail extends Email
 
         OpenDxp::getEventDispatcher()->dispatch($event, MailEvents::PRE_SEND);
 
-        if ($event->hasArgument('mailer') && !$sendingFailedException) {
+        $recipients = [
+            'To' => $this->getTo(),
+            'Cc' => $this->getCc(),
+            'Bcc' => $this->getBcc(),
+        ];
+
+        if ($event->hasArgument('mailer')) {
+            $allowedRecipients = array_map($this->filterBlockedAddresses(...), $recipients);
+            $this->blocked = array_filter($recipients) !== [] && array_filter($allowedRecipients) === [];
+
+            // A blocked mail keeps its recipients, so the email log shows them.
+            if (!$this->blocked) {
+                $recipients = $allowedRecipients;
+                foreach ($recipients as $key => $addresses) {
+                    /** @var MailboxListHeader|null $header */
+                    $header = $this->getHeaders()->get($key);
+                    $header?->setAddresses($addresses);
+                }
+            }
+        }
+
+        $recipients['ReplyTo'] = $this->getReplyTo();
+
+        if ($event->hasArgument('mailer') && !$sendingFailedException && !$this->blocked) {
             $mailer = $event->getArgument('mailer');
 
             try {
@@ -561,8 +564,11 @@ class Mail extends Email
 
             OpenDxp::getEventDispatcher()->dispatch($event, MailEvents::PRE_LOG);
 
+            $error = $sendingFailedException?->getMessage()
+                ?? ($this->blocked ? 'Blocked: All recipients are on the email blocklist.' : null);
+
             try {
-                $this->lastLogEntry = MailHelper::logEmail($this, $recipients, $sendingFailedException instanceof Exception ? $sendingFailedException->getMessage() : null);
+                $this->lastLogEntry = MailHelper::logEmail($this, $recipients, $error);
             } catch (Exception) {
                 Logger::emerg("Couldn't log Email");
             }
@@ -576,31 +582,33 @@ class Mail extends Email
     }
 
     /**
-     * @param array<Address|string> $addresses
+     * @param Address[] $addresses
      *
-     * @return array<Address|string>
+     * @return Address[]
      */
-    private function filterLogAddresses(array $addresses): array
+    private function filterBlockedAddresses(array $addresses): array
     {
-        foreach ($addresses as $addrKey => $address) {
-            if ($address instanceof Address) {
-                // remove address if blocklisted
-                if (Model\Tool\Email\Blocklist::getByAddress($address->getAddress())) {
-                    unset($addrKey);
-                }
-            } elseif (Model\Tool\Email\Blocklist::getByAddress($addrKey)) {
-                // remove address if blocklisted
-                unset($addresses[$addrKey]);
+        return array_filter($addresses, static function (Address $address): bool {
+            if (!self::isOnBlocklist($address)) {
+                return true;
             }
-        }
 
-        return $addresses;
+            Logger::info('Email recipient {address} is on the email blocklist.', ['address' => $address->getAddress()]);
+
+            return false;
+        });
+    }
+
+    public static function isOnBlocklist(Address $address): bool
+    {
+        // The blocklist dialog stores only ASCII addresses.
+        return Blocklist::getByAddress($address->getEncodedAddress()) instanceof Blocklist;
     }
 
     /**
-     * @param array<string, array<Address|string>> $recipients
+     * @param array<string, Address[]> $recipients
      *
-     * @return array<string, array<Address|string>>
+     * @return array<string, Address[]>
      */
     private function getDebugMailRecipients(array $recipients): array
     {
@@ -614,10 +622,6 @@ class Mail extends Email
                 $recipients[$key] = $header->getAddresses();
 
                 $headers->remove($headerName);
-            }
-
-            if ($recipients[$key]) {
-                $recipients[$key] = $this->filterLogAddresses($recipients[$key]);
             }
         }
 
@@ -869,6 +873,14 @@ class Mail extends Email
     public function setOriginalData(?array $originalData): void
     {
         $this->originalData = $originalData;
+    }
+
+    /**
+     * Tells whether the last send() sent nothing because all recipients are on the email blocklist.
+     */
+    public function wasBlocked(): bool
+    {
+        return $this->blocked;
     }
 
     public function getLastLogEntry(): Model\Tool\Email\Log
