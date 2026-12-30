@@ -23,8 +23,10 @@ use OpenDxp\Mail;
 use OpenDxp\Model\Element\Note;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetDocumentFactory;
+use OpenDxp\Test\Factory\DocumentEmailFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Tests\Factory\TestFieldTypesFactory;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Header\Headers;
 use Symfony\Component\Mime\Part\TextPart;
 
@@ -99,6 +101,27 @@ it('keeps an address that was added to it', function (Closure $add, Closure $rea
         fn (Mail $mail) => $mail->addReplyTo('john@doe.com'),
         fn (Mail $mail) => $mail->getReplyTo(),
     ],
+]);
+
+it('sends an email document to a recipient with a quoted name', function (string $name) {
+    $recipient = new Address('john@doe.com', $name);
+    $mail = new Mail();
+
+    $mail->setDocument(DocumentEmailFactory::createOne([
+        'to' => $recipient->toString() . ', Jane Doe <jane@doe.com>; jim@doe.com (Jim)',
+    ]));
+
+    expect($mail->getTo())->toEqual([
+        $recipient,
+        new Address('jane@doe.com', 'Jane Doe'),
+        new Address('jim@doe.com', 'Jim'),
+    ]);
+})->with([
+    'a plain name' => 'John Doe',
+    'a comma' => 'Doe, John',
+    'a semicolon' => 'Doe; John',
+    'quotes' => 'John "Johnny, J" Doe',
+    'a backslash' => 'Doe\\John\\',
 ]);
 
 it('holds no address once the recipients were cleared', function (Closure $read) {
