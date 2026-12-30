@@ -17,9 +17,12 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Mail;
 
 use Closure;
+use OpenDxp\Event\MailEvents;
+use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Mail;
 use OpenDxp\Model\Tool\Email\Log;
 use OpenDxp\Test\Factory\DocumentEmailFactory;
+use OpenDxp\TestFoundation\Container;
 use OpenDxp\Tests\Application\Brick\GreetingBrick;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
@@ -279,4 +282,38 @@ it('does not embed a stylesheet from a private network', function () {
     $mail->html('<link rel="stylesheet" href="http://127.0.0.1:8099/mail.css"><p>Hi</p>');
 
     expect($mail->getBodyHtmlRendered())->not->toContain('color: red');
+});
+
+it('sends a mail without html and text without a text part', function () {
+    $mail = new Mail();
+    $mail->addTo('john@doe.com');
+    $mail->subject('Export');
+    $mail->attach('a,b', 'export.csv', 'text/csv');
+
+    $mail->send(new Mailer(Transport::fromDsn('null://null')));
+
+    expect($mail->getTextBody())->toBeNull();
+});
+
+it('logs a text that a listener completes', function () {
+    $listener = static function (MailEvent $event): void {
+        $mail = $event->getMail();
+        $mail->text($mail->getTextBody() . ' Unsubscribe: https://doe.com/ab12cd34');
+    };
+    $dispatcher = Container::get('event_dispatcher');
+    $dispatcher->addListener(MailEvents::PRE_SEND, $listener);
+    $mail = new Mail();
+    $mail->addTo('john@doe.com');
+    $mail->html('<p>Your code is {{ code }}.</p>');
+    $mail->setParams(['code' => 'ab12cd34']);
+    $mail->addSensitiveValues('ab12cd34');
+
+    try {
+        $mail->send(new Mailer(Transport::fromDsn('null://null')));
+    } finally {
+        $dispatcher->removeListener(MailEvents::PRE_SEND, $listener);
+    }
+
+    $log = Log::getById($mail->getLastLogEntry()->getId());
+    expect($log->getTextLog())->toBe('Your code is ***. Unsubscribe: https://doe.com/***');
 });
