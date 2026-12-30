@@ -15,6 +15,8 @@
 
 namespace OpenDxp\Model\DataObject\Objectbrick\Data;
 
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\ParameterType;
 use Exception;
 use OpenDxp\Db;
 use OpenDxp\Db\Helper;
@@ -124,12 +126,13 @@ class Dao extends Model\Dao\AbstractDao
             $data['fieldname'] = $this->model->getFieldname();
 
             $this->inheritanceHelper->resetFieldsToCheck();
-            $inheritanceEnabled = $object->getClass()->getAllowInherit();
-            $oldData = !$inheritanceEnabled ? null : $this->db->fetchAssociative(
+            $oldRows = $this->db->fetchAllAssociative(
                 sprintf('SELECT * FROM %s WHERE id = ?', $querytable),
                 [$object->getId()]
             );
+            $oldData = $oldRows[0] ?? false;
 
+            $inheritanceEnabled = $object->getClass()->getAllowInherit();
             $parentData = null;
             if ($inheritanceEnabled) {
                 // get the next suitable parent for inheritance
@@ -234,6 +237,8 @@ class Dao extends Model\Dao\AbstractDao
                 }
             }
 
+            // Deleting before the parent row is locked could cause a deadlock with a save of the parent.
+            $this->moveRowsOfFormerFields($object, $querytable, $oldRows);
             Helper::insertOrUpdateByPrimaryKey($this->db, $querytable, $data);
 
             if ($inheritanceEnabled) {
@@ -374,5 +379,73 @@ class Dao extends Model\Dao\AbstractDao
             ),
             $params
         );
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     */
+    private function moveRowsOfFormerFields(DataObject\Concrete $object, string $queryTable, array $rows): void
+    {
+        $formerFields = [];
+        foreach ($rows as $row) {
+            $field = $object->getClass()->getFieldDefinition($row['fieldname'], ['suppressEnrichment' => true]);
+
+            if (
+                !$field instanceof DataObject\ClassDefinition\Data\Objectbricks ||
+                !in_array($this->model->getType(), $field->getAllowedTypes(), true)
+            ) {
+                $formerFields[] = $row['fieldname'];
+            }
+        }
+
+        if ($formerFields === []) {
+            return;
+        }
+
+        $this->db->executeStatement(
+            sprintf('DELETE FROM %s WHERE id = ? AND fieldname IN (?)', $queryTable),
+            [$object->getId(), $formerFields],
+            [ParameterType::INTEGER, ArrayParameterType::STRING]
+        );
+
+        if ($object->getClass()->getAllowInherit()) {
+            // A row of a second former field would be a duplicate after the first one moved.
+            $this->db->executeStatement(
+                sprintf('UPDATE IGNORE %s SET fieldname = ? WHERE id IN (?) AND fieldname IN (?)', $queryTable),
+                [$this->model->getFieldname(), $this->getInheritingIds($object, $queryTable), $formerFields],
+                [ParameterType::STRING, ArrayParameterType::INTEGER, ArrayParameterType::STRING]
+            );
+        }
+    }
+
+    /**
+     * Returns the descendants up to the first one with a row in the current field. Its own save moves the rows below it.
+     *
+     * @return list<int>
+     */
+    private function getInheritingIds(DataObject\Concrete $object, string $queryTable): array
+    {
+        $query = <<<'SQL'
+            WITH RECURSIVE descendants(id) AS (
+                SELECT child.id
+                FROM objects child
+                LEFT JOIN %1$s brick ON brick.id = child.id AND brick.fieldname = :fieldname
+                WHERE child.parentId = :id
+                AND brick.id IS NULL
+                UNION ALL
+                SELECT child.id
+                FROM objects child
+                INNER JOIN descendants ON child.parentId = descendants.id
+                LEFT JOIN %1$s brick ON brick.id = child.id AND brick.fieldname = :fieldname
+                WHERE brick.id IS NULL
+            )
+            SELECT id
+            FROM descendants
+            SQL;
+
+        return $this->db->fetchFirstColumn(sprintf($query, $queryTable), [
+            'id' => $object->getId(),
+            'fieldname' => $this->model->getFieldname(),
+        ]);
     }
 }
