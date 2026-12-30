@@ -60,6 +60,8 @@ trait Dao
      */
     protected function updateColumns(string $table, array $columns, bool $query = false, array $uniqueWith = []): void
     {
+        // the runtime cache can hold the columns of a deleted table with the same name
+        $this->resetValidTableColumnsCache($table);
         $existingColumns = [];
         foreach ($this->getValidTableColumns($table, false) as $column) {
             $existingColumns[strtolower($column)] = $column;
@@ -93,8 +95,9 @@ trait Dao
 
         // an index has to go first, a column with an index cannot become a text column
         $this->alterTable($table, $dropIndexes);
-        $this->alterTable($table, $addColumns);
+        // smaller columns make room for new ones in a table close to the row size limit
         $this->alterTable($table, $changeColumns);
+        $this->alterTable($table, $addColumns);
         $this->alterTable($table, $addIndexes);
     }
 

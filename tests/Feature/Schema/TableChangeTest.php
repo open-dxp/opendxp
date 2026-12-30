@@ -133,6 +133,33 @@ it('changes each table with one statement per kind of change', function () {
         ->and($statements)->toBe(6 * (3 + count(Tool::getValidLanguages())) + 1);
 });
 
+it('adds a column that only fits into the row after another column shrinks', function () {
+    // a row holds up to 65535 bytes, a character takes up to 4
+    $long = fn (string $name) => schemaField(Data\Input::class, $name)->setColumnLength(15000);
+    $class = createSchemaClass('TC', 'TableChange');
+    saveSchemaFields($class, [$long('f_old')]);
+
+    saveSchemaFields($class, [schemaField(Data\Input::class, 'f_old'), $long('f_new')]);
+
+    expect(schemaColumns('object_store_TC'))->toBe(['f_new' => 'varchar', 'f_old' => 'varchar']);
+});
+
+it('creates a deleted object brick again', function () {
+    createSchemaClass('TC', 'TableChange', ['ChangeBrick']);
+    $brick = createSchemaBrick('ChangeBrick', 'TableChange');
+    $layout = $brick->getLayoutDefinitions();
+    $layout->addChild(schemaField(Data\Input::class, 'f_input'));
+    $brick->setLayoutDefinitions($layout);
+    $brick->save();
+    // a save without changes leaves the columns in the runtime cache
+    $brick->save();
+    $brick->delete();
+
+    $brick->save();
+
+    expect(schemaColumns('object_brick_store_ChangeBrick_TC'))->toBe(['f_input' => 'varchar']);
+});
+
 it('keeps the indexes of an object brick that does not change', function () {
     createSchemaClass('TC', 'TableChange', ['ChangeBrick']);
     $brick = createSchemaBrick('ChangeBrick', 'TableChange');
