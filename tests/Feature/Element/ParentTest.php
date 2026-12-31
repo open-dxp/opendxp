@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace OpenDxp\Tests\Feature\Element;
 
 use Exception;
+use OpenDxp\Db;
+use OpenDxp\Test\Elements;
 
 it('refuses to be saved without a parent', function (string $factory, string $type, ?int $parentId) {
     $unsaved = $factory::new()
@@ -53,6 +55,54 @@ it('refuses to be its own parent', function (string $factory, string $type) {
         ),
     );
 })->with('element types');
+
+it('refuses to be moved below its descendants', function (string $factory, string $type) {
+    $element = $factory::createOne();
+    $child = $factory::new()
+        ->withParent($element)
+        ->create();
+    $grandchild = $factory::new()
+        ->withParent($child)
+        ->create();
+    $path = $element->getRealFullPath();
+    $moved = Elements::refresh($element);
+    $moved->setParentId($grandchild->getId());
+
+    expect(fn () => $moved->save())
+        ->toThrow(
+            Exception::class,
+            sprintf(
+                '%s %s (ID %d) cannot be saved. It cannot be moved below one of its descendants.',
+                ucfirst($type),
+                $path,
+                $moved->getId(),
+            ),
+        )
+        ->and(Elements::refresh($moved)->getRealFullPath())
+        ->toBe($path);
+})->with('elements to move');
+
+it('moves below an element whose key starts the same', function (string $factory) {
+    $moved = $factory::createOne(['key' => 'products']);
+    $target = $factory::createOne(['key' => 'products-archive']);
+    $moved->setParentId($target->getId());
+
+    $moved->save();
+
+    expect($moved->getRealFullPath())->toBe('/products-archive/products');
+})->with('elements to move');
+
+it('refuses a parent that another process deleted', function (string $factory, string $type) {
+    $moved = $factory::createOne();
+    $parent = $factory::createOne();
+    Db::get()->delete(sprintf('%ss', $type), ['id' => $parent->getId()]);
+    $moved->setParentId($parent->getId());
+
+    expect(fn () => $moved->save())->toThrow(
+        Exception::class,
+        sprintf('Its parent %d does not exist.', $parent->getId()),
+    );
+})->with('elements to move');
 
 it('refuses a parent that does not exist', function (string $factory, string $type) {
     $unsaved = $factory::new()

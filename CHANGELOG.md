@@ -43,6 +43,7 @@
 - [ENHANCEMENT] Saving a class, object brick or field collection needs fewer database statements
 - [BUGFIX] Indexed class fields can become text fields on MySQL
 - [BUGFIX] Changes to classes, field collections, object bricks and select options apply right after saving
+- [BUGFIX] Documents and data objects can no longer be moved below their own children or a deleted parent
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

@@ -45,7 +45,7 @@ use Throwable;
  * @method \OpenDxp\Model\Document\Dao getDao()
  * @method bool __isBasedOnLatestData()
  * @method int getChildAmount($user = null)
- * @method string getCurrentFullPath()
+ * @method string|null getCurrentFullPath()
  */
 class Document extends Element\AbstractElement
 {
@@ -435,7 +435,10 @@ class Document extends Element\AbstractElement
             }
 
             $parent = Document::getById($this->getParentId());
-            if (!$parent) {
+            // use the parent's path from the database here (getCurrentFullPath), to ensure the path really exists and does not rely on the path
+            // that is currently in the parent object (in memory), because this might have changed but wasn't not saved
+            $parentPath = $parent?->getCurrentFullPath();
+            if (!$parentPath) {
                 throw new Exception(sprintf(
                     '%s cannot be saved. Its parent %d does not exist.',
                     Element\Service::getMessageSubject($this),
@@ -443,9 +446,17 @@ class Document extends Element\AbstractElement
                 ));
             }
 
-            // use the parent's path from the database here (getCurrentFullPath), to ensure the path really exists and does not rely on the path
-            // that is currently in the parent object (in memory), because this might have changed but wasn't not saved
-            $this->setPath(str_replace('//', '/', $parent->getCurrentFullPath() . '/'));
+            $currentPath = $this->getId() ? $this->getCurrentFullPath() : null;
+
+            // An element restored from the recycle bin has an ID but no path in the database yet.
+            if ($currentPath && str_starts_with($parentPath, $currentPath . '/')) {
+                throw new Exception(sprintf(
+                    '%s cannot be saved. It cannot be moved below one of its descendants.',
+                    Element\Service::getMessageSubject($this)
+                ));
+            }
+
+            $this->setPath(str_replace('//', '/', $parentPath . '/'));
 
             if (strlen($this->getKey()) < 1) {
                 throw new Exception(sprintf(
