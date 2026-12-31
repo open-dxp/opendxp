@@ -28,7 +28,11 @@ final class MockObjectStorageAdapter implements FilesystemAdapter
     /** @var list<string> */
     private array $undeletablePaths = [];
 
+    private bool $canMoveDirectories = false;
+
     private ?Closure $copyListener = null;
+
+    private ?Closure $deleteListener = null;
 
     /**
      * @param Closure(): void $listener
@@ -36,6 +40,22 @@ final class MockObjectStorageAdapter implements FilesystemAdapter
     public function onCopy(Closure $listener): void
     {
         $this->copyListener = $listener;
+    }
+
+    /**
+     * @param Closure(): void $listener
+     */
+    public function onDelete(Closure $listener): void
+    {
+        $this->deleteListener = $listener;
+    }
+
+    /**
+     * Moves directories like a local storage.
+     */
+    public function allowMovingDirectories(): void
+    {
+        $this->canMoveDirectories = true;
     }
 
     public function failToCopy(string ...$paths): void
@@ -103,6 +123,10 @@ final class MockObjectStorageAdapter implements FilesystemAdapter
         }
 
         unset($this->contents[$path]);
+
+        if ($this->deleteListener) {
+            ($this->deleteListener)();
+        }
     }
 
     public function deleteDirectory(string $path): void
@@ -154,6 +178,15 @@ final class MockObjectStorageAdapter implements FilesystemAdapter
 
     public function move(string $source, string $destination, Config $config): void
     {
+        if ($this->canMoveDirectories && $this->directoryExists($source)) {
+            foreach ($this->getKeysBelow($source) as $key) {
+                $this->contents[$destination . substr($key, strlen($source))] = $this->contents[$key];
+                unset($this->contents[$key]);
+            }
+
+            return;
+        }
+
         try {
             $this->copy($source, $destination, $config);
         } catch (UnableToCopyFile $exception) {
