@@ -23,6 +23,7 @@ use OpenDxp\Tests\TestCase\CacheTestCase;
 use OpenDxp\Tests\TestCase\GenericExecutionEngineTestCase;
 use OpenDxp\Tests\TestCase\HttpCacheTestCase;
 use OpenDxp\Tests\TestCase\InstallerTestCase;
+use OpenDxp\Tests\TestCase\ObjectStorageTestCase;
 use OpenDxp\Tests\TestCase\SchemaTestCase;
 use OpenDxp\Tests\TestCase\SearchTestCase;
 use OpenDxp\Tests\TestCase\SiteDeclarationTestCase;
@@ -72,6 +73,7 @@ pest()->extend(GenericExecutionEngineTestCase::class)->in('Feature/GenericExecut
 pest()->extend(HttpCacheTestCase::class)->in('Feature/HttpCache');
 pest()->extend(InstallerTestCase::class)->in('Feature/Installer');
 pest()->extend(WithoutRollbackTestCase::class)->in('Feature/Maintenance');
+pest()->extend(ObjectStorageTestCase::class)->in('Feature/ObjectStorage');
 pest()->extend(SchemaTestCase::class)->in('Feature/Schema');
 pest()->extend(SearchTestCase::class)->in('Feature/Search');
 pest()->extend(SiteDeclarationTestCase::class)->in('Feature/SiteDeclaration');

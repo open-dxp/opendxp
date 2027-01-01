@@ -332,6 +332,22 @@ class Dao extends Model\Element\Dao
         return $path;
     }
 
+    /**
+     * Keeps a free path free until the transaction ends.
+     */
+    public function isPathTakenForUpdate(string $path): bool
+    {
+        return (bool) $this->db->fetchOne(
+            'SELECT id FROM assets WHERE `path` = ? AND filename = ? FOR UPDATE',
+            [rtrim(dirname($path), '/') . '/', basename($path)],
+        );
+    }
+
+    public function lock(): void
+    {
+        $this->db->fetchOne('SELECT id FROM assets WHERE id = ? FOR UPDATE', [$this->model->getId()]);
+    }
+
     public function getVersionCountForUpdate(): int
     {
         if (!$this->model->getId()) {
@@ -667,5 +683,24 @@ class Dao extends Model\Element\Dao
 
         $this->db->delete('assets_image_thumbnail_cache', $where);
         unset(self::$thumbnailStatusCache[$assetId]);
+    }
+
+    /**
+     * Deletes the entries of the asset and of every asset below it.
+     */
+    public function deleteTreeFromThumbnailCache(): void
+    {
+        $this->db->executeStatement(
+            <<<'SQL'
+                DELETE FROM assets_image_thumbnail_cache
+                WHERE cid = ?
+                OR cid IN (SELECT id FROM assets WHERE `path` LIKE ?)
+                SQL,
+            [
+                $this->model->getId(),
+                Helper::escapeLike($this->model->getRealFullPath()) . '/%',
+            ],
+        );
+        self::$thumbnailStatusCache = [];
     }
 }

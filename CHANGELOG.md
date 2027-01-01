@@ -47,6 +47,10 @@
 - [BUGFIX] Class fields can become text fields when their composite index is removed at the same time
 - [BUGFIX] Deleted classes, object bricks and field collections can be created again in the same process
 - [BUGFIX] Classes, field collections and custom layouts load with their latest changes in the same process
+- [BUGFIX] Asset folders with files can be moved and renamed on object storages such as S3
+- [BUGFIX] Moved assets keep their thumbnails on object storages such as S3
+- [BUGFIX] Asset folders can no longer be moved into their own subfolders
+- [BUGFIX] Assets keep their files when saving fails after a move
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
