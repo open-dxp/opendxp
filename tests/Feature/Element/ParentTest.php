@@ -18,8 +18,12 @@ namespace OpenDxp\Tests\Feature\Element;
 
 use Exception;
 use OpenDxp\Db;
+use OpenDxp\Model\Document;
+use OpenDxp\Model\Document\Snippet;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetFolderFactory;
+use OpenDxp\Test\Factory\DocumentFolderFactory;
+use OpenDxp\Test\Factory\DocumentPageFactory;
 
 it('refuses to be saved without a parent', function (string $factory, string $type, ?int $parentId) {
     $unsaved = $factory::new()
@@ -146,3 +150,39 @@ it('refuses a parent that does not exist', function (string $factory, string $ty
         ),
     );
 })->with('element types');
+
+it('keeps its parent when a version from before the move is published', function (
+    string $factory,
+    string $folderFactory,
+) {
+    $folder = $folderFactory::createOne();
+    $element = $factory::createOne();
+    $version = $element->saveVersion();
+    $moved = Elements::refresh($element);
+    $moved->setParentId($folder->getId())->save();
+
+    $version->loadData()->save();
+
+    expect(Elements::refresh($element))
+        ->getParentId()
+        ->toBe($folder->getId())
+        ->getRealFullPath()
+        ->toBe($moved->getRealFullPath());
+})->with('elements with folders');
+
+it('keeps its parent when a version from before a page became a snippet is published', function () {
+    $folder = DocumentFolderFactory::createOne();
+    $page = DocumentPageFactory::createOne();
+    $version = $page->saveVersion();
+    $snippet = new Snippet();
+    $snippet
+        ->setId($page->getId())
+        ->setKey($page->getKey())
+        ->setParentId($folder->getId())
+        ->save();
+
+    $version->loadData()->save();
+
+    $published = Document::getById($page->getId(), ['force' => true]);
+    expect($published->getParentId())->toBe($folder->getId());
+});

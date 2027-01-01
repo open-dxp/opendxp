@@ -51,6 +51,7 @@
 - [BUGFIX] Moved assets keep their thumbnails on object storages such as S3
 - [BUGFIX] Asset folders can no longer be moved into their own subfolders
 - [BUGFIX] Assets keep their files when saving fails after a move
+- [BUGFIX] Moved documents and data objects stay in their folder when an older version or open draft is published
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent
