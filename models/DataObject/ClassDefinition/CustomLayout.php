@@ -84,24 +84,14 @@ class CustomLayout extends Model\AbstractModel
      */
     public static function getByName(string $name): ?CustomLayout
     {
-        $cacheKey = 'customlayout_' . $name;
-
         try {
-            $customLayout = RuntimeCache::get($cacheKey);
-            if (!$customLayout) {
-                throw new Exception('Custom Layout in registry is null');
-            }
-        } catch (Exception) {
-            try {
-                $customLayout = new self();
-                $customLayout->getDao()->getByName($name);
-                RuntimeCache::set($cacheKey, $customLayout);
-            } catch (Model\Exception\NotFoundException) {
-                return null;
-            }
-        }
+            $customLayout = new self();
+            $customLayout->getDao()->getByName($name);
 
-        return $customLayout;
+            return self::getById($customLayout->getId());
+        } catch (Model\Exception\NotFoundException) {
+            return null;
+        }
     }
 
     /**
@@ -183,12 +173,10 @@ class CustomLayout extends Model\AbstractModel
 
         $this->getDao()->save();
 
-        foreach ([$this->getId(), $this->getName()] as $identifier) {
-            $cacheKey = 'customlayout_' . $identifier;
-            // another instance in the runtime cache has the old layout
-            if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
-                RuntimeCache::getInstance()->offsetUnset($cacheKey);
-            }
+        $cacheKey = 'customlayout_' . $this->getId();
+        // another instance in the runtime cache has the old layout
+        if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
+            RuntimeCache::getInstance()->offsetUnset($cacheKey);
         }
 
         // empty custom layout cache
@@ -254,7 +242,6 @@ class CustomLayout extends Model\AbstractModel
 
         $this->getDao()->delete();
         RuntimeCache::getInstance()->offsetUnset('customlayout_' . $this->getId());
-        RuntimeCache::getInstance()->offsetUnset('customlayout_' . $this->getName());
     }
 
     public function exists(): bool

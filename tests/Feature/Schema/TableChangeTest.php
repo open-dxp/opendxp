@@ -91,11 +91,14 @@ function schemaCompositeIndexes(array $columns): array
     );
 }
 
-function createSchemaCustomLayout(string $description): void
-{
+function createSchemaCustomLayout(
+    string $description,
+    string $id = 'TCLayout',
+    string $name = 'TableChangeLayout',
+): void {
     $layout = CustomLayout::create([
-        'id' => 'TCLayout',
-        'name' => 'TableChangeLayout',
+        'id' => $id,
+        'name' => $name,
         'classId' => 'TC',
         'description' => $description,
     ]);
@@ -297,6 +300,33 @@ it('finds a custom layout with the description it was saved with last', function
 
     expect(CustomLayout::getById('TCLayout')->getDescription())->toBe('new')
         ->and(CustomLayout::getByName('TableChangeLayout')->getDescription())->toBe('new');
+});
+
+it('finds a renamed custom layout only by its new name', function () {
+    createSchemaClass('TC', 'TableChange');
+    createSchemaCustomLayout('layout');
+
+    CustomLayout::getByName('TableChangeLayout')
+        ->setName('RenamedLayout')
+        ->save();
+
+    expect(CustomLayout::getByName('TableChangeLayout'))
+        ->toBeNull()
+        ->and(CustomLayout::getByName('RenamedLayout')->getId())
+        ->toBe('TCLayout');
+});
+
+it('finds a custom layout by its ID when another custom layout has this ID as its name', function () {
+    createSchemaClass('TC', 'TableChange');
+    createSchemaCustomLayout('layout', id: 'TCLayout');
+    createSchemaCustomLayout('other', id: 'TCOther', name: 'TCLayout');
+
+    $byName = CustomLayout::getByName('TCLayout');
+
+    expect($byName->getId())
+        ->toBe('TCOther')
+        ->and(CustomLayout::getById('TCLayout')->getName())
+        ->toBe('TableChangeLayout');
 });
 
 it('keeps a custom layout that was created again when its class is saved', function () {
