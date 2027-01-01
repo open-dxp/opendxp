@@ -18,9 +18,11 @@ namespace OpenDxp\Tests\Feature\Element;
 
 use Exception;
 use OpenDxp\Model\DataObject;
+use OpenDxp\Model\Document;
 use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Element\Recyclebin;
 use OpenDxp\Model\Element\Recyclebin\Item;
+use OpenDxp\Test\Factory\DocumentPageFactory;
 use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\TestFoundation\Admin;
 use OpenDxp\TestFoundation\Container;
@@ -71,6 +73,16 @@ it('restores a deleted element', function () {
     recycled($object->getFullPath())->restore();
 
     expect(DataObject::getById($object->getId()))->toBeInstanceOf($object::class);
+});
+
+it('restores a deleted document', function () {
+    $page = DocumentPageFactory::createOne();
+    Item::create($page, $this->user);
+    $page->delete();
+
+    recycled($page->getFullPath())->restore();
+
+    expect(Document::getById($page->getId()))->toBeInstanceOf(Document\Page::class);
 });
 
 it('restores nothing when the user may not publish in the parent folder', function () {

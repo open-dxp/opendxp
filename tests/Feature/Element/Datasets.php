@@ -42,3 +42,9 @@ dataset('element types', [
     'a document' => [DocumentPageFactory::class, 'document'],
     'an object' => [TestFieldTypesFactory::class, 'object'],
 ]);
+
+dataset('elements to move', [
+    'a document folder' => [DocumentFolderFactory::class, 'document'],
+    'an object folder' => [DataObjectFolderFactory::class, 'object'],
+    'an object' => [TestFieldTypesFactory::class, 'object'],
+]);
