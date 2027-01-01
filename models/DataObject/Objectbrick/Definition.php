@@ -541,6 +541,8 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
             }
         }
 
+        RuntimeCache::getInstance()->offsetUnset('objectbrick_' . $this->getKey());
+
         $this->dispatchEvent(new ObjectbrickDefinitionEvent($this), ObjectbrickDefinitionEvents::POST_DELETE);
     }
 

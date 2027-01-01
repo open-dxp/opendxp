@@ -84,24 +84,14 @@ class CustomLayout extends Model\AbstractModel
      */
     public static function getByName(string $name): ?CustomLayout
     {
-        $cacheKey = 'customlayout_' . $name;
-
         try {
-            $customLayout = RuntimeCache::get($cacheKey);
-            if (!$customLayout) {
-                throw new Exception('Custom Layout in registry is null');
-            }
-        } catch (Exception) {
-            try {
-                $customLayout = new self();
-                $customLayout->getDao()->getByName($name);
-                RuntimeCache::set($cacheKey, $customLayout);
-            } catch (Model\Exception\NotFoundException) {
-                return null;
-            }
-        }
+            $customLayout = new self();
+            $customLayout->getDao()->getByName($name);
 
-        return $customLayout;
+            return self::getById($customLayout->getId());
+        } catch (Model\Exception\NotFoundException) {
+            return null;
+        }
     }
 
     /**
@@ -183,6 +173,12 @@ class CustomLayout extends Model\AbstractModel
 
         $this->getDao()->save();
 
+        $cacheKey = 'customlayout_' . $this->getId();
+        // another instance in the runtime cache has the old layout
+        if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
+            RuntimeCache::getInstance()->offsetUnset($cacheKey);
+        }
+
         // empty custom layout cache
         try {
             Cache::clearTag('customlayout_' . $this->getId());
@@ -245,6 +241,7 @@ class CustomLayout extends Model\AbstractModel
         }
 
         $this->getDao()->delete();
+        RuntimeCache::getInstance()->offsetUnset('customlayout_' . $this->getId());
     }
 
     public function exists(): bool

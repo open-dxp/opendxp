@@ -65,7 +65,7 @@ abstract class AbstractDao implements DaoInterface
     {
         $cacheKey = self::CACHEKEY . $table;
 
-        if (RuntimeCache::isRegistered($cacheKey)) {
+        if ($cache && RuntimeCache::isRegistered($cacheKey)) {
             $allColumns = RuntimeCache::get($cacheKey);
         } else {
             $allColumns = Cache::load($cacheKey);

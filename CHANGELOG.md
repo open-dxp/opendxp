@@ -44,6 +44,9 @@
 - [BUGFIX] Indexed class fields can become text fields on MySQL
 - [BUGFIX] Changes to classes, field collections, object bricks and select options apply right after saving
 - [BUGFIX] Documents and data objects can no longer be moved below their own children or a deleted parent
+- [BUGFIX] Class fields can become text fields when their composite index is removed at the same time
+- [BUGFIX] Deleted classes, object bricks and field collections can be created again in the same process
+- [BUGFIX] Classes, field collections and custom layouts load with their latest changes in the same process
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

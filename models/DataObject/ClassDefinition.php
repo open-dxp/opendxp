@@ -428,6 +428,12 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
 
         $this->generateClassFiles($saveDefinitionFile);
 
+        $cacheKey = 'class_' . $this->getId();
+        // another instance in the runtime cache has the old fields
+        if (RuntimeCache::isRegistered($cacheKey) && RuntimeCache::get($cacheKey) !== $this) {
+            RuntimeCache::getInstance()->offsetUnset($cacheKey);
+        }
+
         foreach ($fieldDefinitions as $fd) {
             if ($fd instanceof \OpenDxp\Model\DataObject\ClassDefinition\Data\ClassSavedInterface) {
                 $fd->classSaved($this);
@@ -604,6 +610,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         }
 
         $this->getDao()->delete();
+        RuntimeCache::getInstance()->offsetUnset('class_' . $this->getId());
 
         $this->dispatchEvent(new ClassDefinitionEvent($this), DataObjectClassDefinitionEvents::POST_DELETE);
     }

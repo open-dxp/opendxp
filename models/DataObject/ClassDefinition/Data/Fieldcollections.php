@@ -625,6 +625,7 @@ class Fieldcollections extends Data implements CustomResourcePersistingInterface
                 unset($this->allowedTypes[$i]);
             }
         }
+        $this->allowedTypes = array_values($this->allowedTypes);
     }
 
     public function setDisallowAddRemove(bool $disallowAddRemove): void
