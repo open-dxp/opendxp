@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\DataObject\ClassBuilder;
 
+use OpenDxp\File;
 use OpenDxp\Model\DataObject\Fieldcollection\Definition;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -32,6 +33,6 @@ class PHPFieldCollectionClassDumper implements PHPFieldCollectionClassDumperInte
         $classFilePath = $definition->getPhpClassFile();
         $phpClass = $this->classBuilder->buildClass($definition);
 
-        $this->filesystem->dumpFile($classFilePath, $phpClass);
+        File::putPhpFile($classFilePath, $phpClass);
     }
 }

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\DataObject\ClassBuilder;
 
+use OpenDxp\File;
 use OpenDxp\Model\DataObject\Objectbrick\Definition;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -83,7 +84,7 @@ class PHPObjectBrickContainerClassDumper implements PHPObjectBrickContainerClass
                     }
 
                     $file = $folder . '/' . ucfirst($fieldname) . '.php';
-                    $this->filesystem->dumpFile($file, $containerClass);
+                    File::putPhpFile($file, $containerClass);
                 }
             }
         }

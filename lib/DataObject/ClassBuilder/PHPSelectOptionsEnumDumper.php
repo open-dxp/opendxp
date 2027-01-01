@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\DataObject\ClassBuilder;
 
+use OpenDxp\File;
 use OpenDxp\Model\DataObject\SelectOptions\Config;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -32,6 +33,6 @@ class PHPSelectOptionsEnumDumper implements PHPSelectOptionsEnumDumperInterface
         $filePath = $config->getPhpClassFile();
         $enum = $this->enumBuilder->buildEnum($config);
 
-        $this->filesystem->dumpFile($filePath, $enum);
+        File::putPhpFile($filePath, $enum);
     }
 }

@@ -25,6 +25,7 @@ use OpenDxp\DataObject\ClassBuilder\PHPObjectBrickContainerClassDumperInterface;
 use OpenDxp\Event\Model\DataObject\ObjectbrickDefinitionEvent;
 use OpenDxp\Event\ObjectbrickDefinitionEvents;
 use OpenDxp\Event\Traits\RecursionBlockingEventDispatchHelperTrait;
+use OpenDxp\File;
 use OpenDxp\Logger;
 use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
@@ -32,7 +33,6 @@ use OpenDxp\Model\DataObject\ClassDefinition\Data;
 use OpenDxp\Model\DataObject\ClassDefinition\Data\FieldDefinitionEnrichmentInterface;
 use OpenDxp\Tool;
 use Override;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 
 /**
@@ -299,8 +299,7 @@ class Definition extends Model\DataObject\Fieldcollection\Definition
 
             $data .= 'return ' . $exportedClass . ";\n";
 
-            $filesystem = new Filesystem();
-            $filesystem->dumpFile($definitionFile, $data);
+            File::putPhpFile($definitionFile, $data);
         }
 
         OpenDxp::getContainer()->get(PHPObjectBrickClassDumperInterface::class)->dumpPHPClasses($this);

@@ -42,6 +42,7 @@
 - [BUGFIX] Textarea editables without a value no longer throw an error
 - [ENHANCEMENT] Saving a class, object brick or field collection needs fewer database statements
 - [BUGFIX] Indexed class fields can become text fields on MySQL
+- [BUGFIX] Changes to classes, field collections, object bricks and select options apply right after saving
 
 ## 1.5.10
 - [BUGFIX] An exception at the end of a request, such as a failing cache write, is logged and no longer printed. In debug mode its output was appended to a response that was already sent

@@ -24,11 +24,11 @@ use OpenDxp\DataObject\ClassBuilder\PHPFieldCollectionClassDumperInterface;
 use OpenDxp\Event\FieldcollectionDefinitionEvents;
 use OpenDxp\Event\Model\DataObject\FieldcollectionDefinitionEvent;
 use OpenDxp\Event\Traits\RecursionBlockingEventDispatchHelperTrait;
+use OpenDxp\File;
 use OpenDxp\Model;
 use OpenDxp\Model\DataObject;
 use OpenDxp\Model\DataObject\ClassDefinition\Data;
 use OpenDxp\Model\DataObject\ClassDefinition\Data\FieldDefinitionEnrichmentInterface;
-use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @method \OpenDxp\Model\DataObject\Fieldcollection\Definition\Dao getDao()
@@ -211,8 +211,7 @@ class Definition extends Model\AbstractModel
 
             $data .= 'return ' . $exportedClass . ";\n";
 
-            $filesystem = new Filesystem();
-            $filesystem->dumpFile($definitionFile, $data);
+            File::putPhpFile($definitionFile, $data);
         }
 
         OpenDxp::getContainer()->get(PHPFieldCollectionClassDumperInterface::class)->dumpPHPClass($this);
