@@ -645,12 +645,13 @@ abstract class AbstractElement extends Model\AbstractModel implements ElementInt
     public function __wakeup(): void
     {
         if ($this->isInDumpState()) {
-            // set current key and path this is necessary because the serialized data can have a different path than the original element ( element was renamed or moved )
-            $originalElement = static::getById($this->getId());
+            // set current key, parent and path, this is necessary because the serialized data can have a different path than the original element (element was renamed or moved)
+            $originalElement = Service::getElementById(Service::getElementType($this), $this->getId());
 
             if ($originalElement && !self::$doNotRestoreKeyAndPath) {
-                // set key and path for DataObject and Document (assets have different wakeup call)
+                // set key, parent and path for DataObject and Document (assets have different wakeup call)
                 $this->setKey($originalElement->getKey());
+                $this->setParentId($originalElement->getParentId());
                 $this->setPath($originalElement->getRealPath());
             }
         }
