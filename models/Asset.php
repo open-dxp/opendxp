@@ -1627,11 +1627,12 @@ class Asset extends Element\AbstractElement
     public function __wakeup(): void
     {
         if ($this->isInDumpState()) {
-            // set current parent and path, this is necessary because the serialized data can have a different path than the original element (element was moved)
+            // set current parent, path and lock, this is necessary because the original element can have changed since the data was serialized (element was moved or locked)
             $originalElement = Asset::getById($this->getId());
             if ($originalElement) {
                 $this->setParentId($originalElement->getParentId());
                 $this->setPath($originalElement->getRealPath());
+                $this->setLocked($originalElement->getLocked());
             }
         }
 
